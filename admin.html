@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>إدارة الورشة | لوحة المدير</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css" />
+  <style>
+    .admin-wrap {
+      max-width: 900px;
+      margin: 24px auto;
+      padding: 0 16px 40px;
+    }
+    .admin-card {
+      background: #18181b;
+      border: 1px solid #27272a;
+      border-radius: 16px;
+      padding: 20px;
+      margin-bottom: 16px;
+    }
+    .booking-item {
+      background: #111115;
+      border: 1px solid #27272a;
+      border-radius: 14px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .due-alert {
+      border-color: #f59e0b !important;
+      background: #1a150b !important;
+    }
+    .row-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+    .btn-danger {
+      background: #7f1d1d;
+      color: #fecaca;
+      padding: 10px 14px;
+      border-radius: 12px;
+      border: 1px solid #991b1b;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn-secondary {
+      background: #27272a;
+      color: #f4f4f5;
+      padding: 10px 14px;
+      border-radius: 12px;
+      border: 1px solid #3f3f46;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn-reminder {
+      background: #14532d;
+      color: #bbf7d0;
+      padding: 10px 14px;
+      border-radius: 12px;
+      border: 1px solid #166534;
+      font-weight: 700;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .hidden {
+      display: none !important;
+    }
+  </style>
+</head>
+<body>
+  <div class="admin-wrap">
+    <h1 style="font-size: 24px; font-weight: 900; margin-bottom: 16px;">لوحة تحكم المدير — متابعة وتحديث الحجوزات</h1>
+
+    <!-- شاشة الدخول -->
+    <div id="adminLoginBox" class="admin-card">
+      <p style="color: #a1a1aa; font-size: 14px; margin-top: 0;">أدخل رمز الدخول الخاص بالمدير لفتح قائمة الحجوزات:</p>
+      <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+        <input type="password" id="adminPassInput" placeholder="رمز المدير" style="flex: 1; min-width: 180px;" />
+        <button type="button" id="adminLoginBtn" class="btn-orange">دخول</button>
+      </div>
+      <p id="adminLoginError" class="hidden" style="color: #f87171; font-size: 13px; margin: 10px 0 0;"></p>
+    </div>
+
+    <!-- محتوى اللوحة بعد الدخول -->
+    <div id="adminPanelContent" class="hidden">
+      <div class="admin-card" style="display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;">
+        <button type="button" id="refreshBookingsBtn" class="btn-orange">تحديث الحجوزات</button>
+        <button type="button" id="adminLogoutBtn" class="btn-secondary">تسجيل خروج</button>
+      </div>
+
+      <div id="adminBookingsList" style="display: flex; flex-direction: column; gap: 14px;"></div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script>
+    const ADMIN_CODE = "shaima";
+    const SB_URL = "https://hxcnvvdgwgeekmdkblxo.supabase.co";
+    const SB_KEY = "sb_publishable_XNUxOuEz5CCDknGvQU1miQ_ASTL94Ei";
+
+    const STEP_TEXT = {
+      1: "1. تم استلام السيارة في الورشة",
+      2: "2. الفحص الفني والكمبيوتر",
+      3: "3. جاري تنفيذ أعمال الصيانة",
+      4: "4. الفحص النهائي وتجربة القيادة",
+      5: "5. السيارة جاهزة للتسليم"
+    };
+
+    const sbClient = window.supabase ? window.supabase.createClient(SB_URL, SB_KEY) : null;
+
+    const passInput = document.getElementById("adminPassInput");
+    const loginBtn = document.getElementById("adminLoginBtn");
+    const errorEl = document.getElementById("adminLoginError");
+    const loginBox = document.getElementById("adminLoginBox");
+    const panelContent = document.getElementById("adminPanelContent");
+    const logoutBtn = document.getElementById("adminLogoutBtn");
+    const refreshBtn = document.getElementById("refreshBookingsBtn");
+    const listEl = document.getElementById("adminBookingsList");
+
+    function showErr(msg) {
+      errorEl.textContent = msg;
+      errorEl.classList.remove("hidden");
+    }
+
+    function clearErr() {
+      errorEl.textContent = "";
+      errorEl.classList.add("hidden");
+    }
+
+    function cleanPhoneForWhatsApp(rawPhone) {
+      let digits = String(rawPhone || "").replace(/\D/g, "");
+      if (digits.startsWith("00")) digits = digits.slice(2);
+      // إذا كان رقم يمني محلي يبدأ بـ 7 بطول 9 أرقام أضف مفتاح 967
+      if (digits.length === 9 && digits.startsWith("7")) {
+        digits = "967" + digits;
+      }
+      return digits;
+    }
+
+    function isReminderDue(dateStr) {
+      if (!dateStr) return false;
+      const target = new Date(dateStr + "T00:00:00");
+      if (Number.isNaN(target.getTime())) return false;
+      const today = new Date();
+      today.setHours(0, 0, 0, 0);
+      const diffDays = Math.ceil((target - today) / (1000 * 60 * 60 * 24));
+      return diffDays <= 7;
+    }
+
+    async function fetchBookings() {
+      if (!sbClient) {
+        listEl.innerHTML = '<p style="color:#f87171;">تعذر تهيئة اتصال Supabase. تحقق من الاتصال بالإنترنت.</p>';
+        return;
+      }
+
+      listEl.innerHTML = '<p style="color:#a1a1aa;">جاري تحميل الحجوزات...</p>';
+
+      const { data, error } = await sbClient
+        .from("bookings")
+        .select("*")
+        
+
+      if (error) {
+        listEl.innerHTML = `<p style="color:#f87171;">تعذر جلب الحجوزات: ${error.message}</p>`;
+        return;
+      }
+
+      if (!data || data.length === 0) {
+        listEl.innerHTML = '<p style="color:#a1a1aa;">لا توجد حجوزات مسجلة حالياً.</p>';
+        return;
+      }
+
+      listEl.innerHTML = "";
+
+      data.forEach((row) => {
+        const card = document.createElement("div");
+        const dueSoon = isReminderDue(row.next_service_date);
+        card.className = "booking-item" + (dueSoon ? " due-alert" : "");
+        const currentStep = Number(row.status_step) || 1;
+        const nextDateVal = row.next_service_date || "";
+
+        card.innerHTML = `
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+            <strong style="color:#fbbf24; font-size:15px;">كود التتبع: ${row.booking_code}</strong>
+            <span style="font-size:12px; color:#a1a1aa;">تاريخ الحجز: ${row.booking_date || "-"}</span>
+          </div>
+          ${dueSoon ? `<div style="font-size:12px; color:#fbbf24; font-weight:700;">تنبيه: موعد إعادة الصيانة قريب أو مستحق (${nextDateVal})</div>` : ""}
+          <div style="font-size:14px; color:#f4f4f5;">
+            <strong>العميل:</strong> ${row.customer_name} | <strong>الجوال:</strong> ${row.phone}
+          </div>
+          <div style="font-size:14px; color:#d4d4d8;">
+            <strong>السيارة:</strong> ${row.car_model} — <strong>الخدمة:</strong> ${row.service_type}
+          </div>
+          ${row.notes ? `<div style="font-size:13px; color:#a1a1aa;"><strong>ملاحظات:</strong> ${row.notes}</div>` : ""}
+
+          <div class="row-actions" style="margin-top:4px;">
+            <select class="step-select" data-id="${row.id}" style="flex:1; min-width:210px;">
+              ${[1, 2, 3, 4, 5]
+                .map((n) => `<option value="${n}" ${currentStep === n ? "selected" : ""}>${STEP_TEXT[n]}</option>`)
+                .join("")}
+            </select>
+            <button type="button" class="save-step-btn btn-orange" data-id="${row.id}">حفظ الحالة</button>
+            <button type="button" class="del-btn btn-danger" data-id="${row.id}">حذف</button>
+          </div>
+
+          <div class="row-actions" style="margin-top:4px; padding-top:10px; border-top:1px solid #27272a;">
+            <label style="font-size:13px; color:#d4d4d8;">موعد الصيانة القادمة:</label>
+            <input type="date" class="next-date-input" data-id="${row.id}" value="${nextDateVal}" style="min-width:160px;" />
+            <button type="button" class="save-date-btn btn-secondary" data-id="${row.id}">حفظ الموعد</button>
+            <button type="button" class="send-reminder-btn btn-reminder" data-id="${row.id}">إرسال تذكير واتساب</button>
+          </div>
+          <p class="row-msg" data-id="${row.id}" style="font-size:12px; margin:0;"></p>
+        `;
+
+        listEl.appendChild(card);
+      });
+
+      attachRowEvents(data);
+    }
+
+    function attachRowEvents(rowsData) {
+      const rowsMap = new Map(rowsData.map((r) => [String(r.id), r]));
+
+      document.querySelectorAll(".save-step-btn").forEach((btn) => {
+        btn.addEventListener("click", async () => {
+          const id = btn.getAttribute("data-id");
+          const sel = listEl.querySelector(`.step-select[data-id="${id}"]`);
+          const msgEl = listEl.querySelector(`.row-msg[data-id="${id}"]`);
+          const nextStep = Number(sel.value);
+
+          btn.disabled = true;
+          btn.textContent = "جاري الحفظ...";
+
+          const { error } = await sbClient
+            .from("bookings")
+            .update({ status_step: nextStep })
+            .eq("id", id);
+
+          btn.disabled = false;
+          btn.textContent = "حفظ الحالة";
+
+          if (error) {
+            msgEl.style.color = "#f87171";
+            msgEl.textContent = `فشل التحديث: ${error.message}`;
+          } else {
+            msgEl.style.color = "#4ade80";
+            msgEl.textContent = `تم التحديث إلى: ${STEP_TEXT[nextStep]}`;
+          }
+        });
+      });
+
+      document.querySelectorAll(".save-date-btn").forEach((btn) => {
+        btn.addEventListener("click", async () => {
+          const id = btn.getAttribute("data-id");
+          const dateInput = listEl.querySelector(`.next-date-input[data-id="${id}"]`);
+          const msgEl = listEl.querySelector(`.row-msg[data-id="${id}"]`);
+          const nextDate = dateInput.value || null;
+
+          btn.disabled = true;
+          btn.textContent = "جاري الحفظ...";
+
+          const { error } = await sbClient
+            .from("bookings")
+            .update({ next_service_date: nextDate })
+            .eq("id", id);
+
+          btn.disabled = false;
+          btn.textContent = "حفظ الموعد";
+
+          if (error) {
+            msgEl.style.color = "#f87171";
+            msgEl.textContent = `تعذر حفظ الموعد: ${error.message}`;
+          } else {
+            const existing = rowsMap.get(String(id));
+            if (existing) existing.next_service_date = nextDate;
+            msgEl.style.color = "#4ade80";
+            msgEl.textContent = nextDate
+              ? `تم حفظ موعد الصيانة القادمة: ${nextDate}`
+              : "تم مسح موعد الصيانة القادمة.";
+          }
+        });
+      });
+
+      document.querySelectorAll(".send-reminder-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const id = btn.getAttribute("data-id");
+          const dateInput = listEl.querySelector(`.next-date-input[data-id="${id}"]`);
+          const msgEl = listEl.querySelector(`.row-msg[data-id="${id}"]`);
+          const row = rowsMap.get(String(id));
+          if (!row) return;
+
+          const phoneClean = cleanPhoneForWhatsApp(row.phone);
+          if (!phoneClean) {
+            msgEl.style.color = "#f87171";
+            msgEl.textContent = "رقم جوال العميل غير متوفر أو غير صالح.";
+            return;
+          }
+
+          const reminderDate = dateInput.value || row.next_service_date || "قريباً";
+          const text =
+            `مرحباً ${row.customer_name}، نذكرك من مركز لمسات الرياض  (TP) بموعد إعادة صيانة سيارتك (${row.car_model} - ${row.service_type}) بتاريخ: ${reminderDate}. رقم التتبع الخاص بك: ${row.booking_code}. نسعد بخدمتك دائماً.`;
+
+          const waUrl = `https://wa.me/${phoneClean}?text=${encodeURIComponent(text)}`;
+          window.open(waUrl, "_blank");
+          msgEl.style.color = "#4ade80";
+          msgEl.textContent = "تم تجهيز رسالة التذكير وفتح واتساب.";
+        });
+      });
+
+      document.querySelectorAll(".del-btn").forEach((btn) => {
+        btn.addEventListener("click", async () => {
+          const id = btn.getAttribute("data-id");
+          if (!confirm("هل أنت متأكد من حذف هذا الحجز نهائياً؟")) return;
+
+          btn.disabled = true;
+          btn.textContent = "جاري الحذف...";
+
+          const { error } = await sbClient
+            .from("bookings")
+            .delete()
+            .eq("id", id);
+
+          if (error) {
+            btn.disabled = false;
+            btn.textContent = "حذف";
+            alert(`تعذر الحذف: ${error.message}`);
+          } else {
+            fetchBookings();
+          }
+        });
+      });
+    }
+
+    function handleLogin() {
+      clearErr();
+      const val = (passInput.value || "").trim();
+      if (val === ADMIN_CODE) {
+        loginBox.classList.add("hidden");
+        panelContent.classList.remove("hidden");
+        fetchBookings();
+      } else {
+        showErr("رمز الدخول غير صحيح.");
+      }
+    }
+
+    loginBtn.addEventListener("click", handleLogin);
+    passInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") handleLogin();
+    });
+
+    logoutBtn.addEventListener("click", () => {
+      passInput.value = "";
+      panelContent.classList.add("hidden");
+      loginBox.classList.remove("hidden");
+    });
+
+    refreshBtn.addEventListener("click", fetchBookings);
+  </script>
+</body>
+</html>
