@@ -1,7 +1,6 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-  <meta name="google-site-verification" content="x2VWSJ609iP3cni8BadeqglEc0JOlB1ALAc8hiQoD0o" />
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>لمسات الرياض | مركز صيانة السيارات الحديثة وفحص الكمبيوتر</title>
@@ -14,8 +13,44 @@
   <meta property="og:title" content="لمسات الرياض | لصيانة السيارات الحديثة">
   <meta property="og:description" content="عناية فائقة وأداء رياضي لسيارتك بأيدي خبراء — احجز موعد صيانة وتابع حالة سيارتك.">
   <meta property="og:type" content="website">
-  <meta property="og:url" content="https://my-garag.netlify.app/">
-  <meta property="og:image" content="https://my-garag.netlify.app/logo.jpg">
+  <meta property="og:url" content="https://lamsat-riyadh.netlify.app/">
+  <meta property="og:image" content="https://lamsat-riyadh.netlify.app/logo.jpg">
+
+  <!-- 1. أيقونة الموقع التي تظهر بجانب الاسم في نتائج بحث جوجل -->
+  <link rel="icon" type="image/jpeg" href="https://lamsat-riyadh.netlify.app/logo.jpg">
+  <link rel="apple-touch-icon" href="https://lamsat-riyadh.netlify.app/logo.jpg">
+
+  <!-- 2. البيانات المنظمة (Schema) لتعريف الورشة لمحرك بحث جوجل -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "AutoRepair",
+    "name": "لمسات الرياض | مركز صيانة السيارات الحديثة",
+    "image": "https://lamsat-riyadh.netlify.app/logo.jpg",
+    "url": "https://lamsat-riyadh.netlify.app/",
+    "telephone": "+966533938607",
+    "address": {
+      "@type": "PostalAddress",
+      "streetAddress": "شارع الغرابي",
+      "addressLocality": "الرياض",
+      "addressRegion": "منطقة الرياض",
+      "addressCountry": "SA"
+    },
+    "openingHoursSpecification": {
+      "@type": "OpeningHoursSpecification",
+      "dayOfWeek": [
+        "Saturday",
+        "Sunday",
+        "Monday",
+        "Tuesday",
+        "Wednesday",
+        "Thursday"
+      ],
+      "opens": "08:00",
+      "closes": "20:00"
+    }
+  }
+  </script>
 
   <script src="https://cdn.tailwindcss.com"></script>
   <!-- مكتبة Supabase -->
@@ -23,7 +58,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
 </head>
-<body class="bg-zinc-950 text-zinc-100">
+<body class="bg-zinc-950 text-zinc-100" data-workshop-id="6baa29ba-b90d-461d-97c7-37bce896106c">
 
   <!-- الشريط العلوي -->
   <nav class="sticky top-0 z-50 bg-zinc-950/90 backdrop-blur border-b border-zinc-800 px-4 py-4">
@@ -32,7 +67,8 @@
         <div style="width: 40px; height: 40px; min-width: 40px; min-height: 40px; border-radius: 12px; overflow: hidden; border: 1px solid rgba(249, 115, 22, 0.35); background: #09090b; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
           <img
             src="logo.jpg"
-            alt="شعار لمسات الرياض"
+            alt="شعار الورشة"
+            data-workshop-image
             style="width: 100%; height: 100%; object-fit: cover; display: block;"
             onerror="this.style.display='none'; this.nextElementSibling.style.display='block';"
           />
@@ -50,7 +86,7 @@
           </svg>
         </div>
         <div style="display: flex; flex-direction: column; justify-content: center;">
-          <span class="text-lg font-black text-zinc-100 leading-none whitespace-nowrap">
+          <span class="text-lg font-black text-zinc-100 leading-none whitespace-nowrap" data-workshop-name>
             لمسات <span class="text-orange-500">الرياض</span>
           </span>
           <span class="text-[11px] font-bold text-zinc-400 leading-tight mt-1 whitespace-nowrap">لصيانة السيارات الحديثة</span>
@@ -59,7 +95,7 @@
 
       <div class="hidden md:flex gap-6 text-sm font-semibold text-zinc-300">
         <a href="#services" class="hover:text-orange-500">الخدمات</a>
-        <a href="#calculator" class="hover:text-orange-500">حاسبة التكلفة</a>
+        <a href="#gallery" class="hover:text-orange-500">معرض الأعمال</a>
         <a href="#booking" class="hover:text-orange-500">حجز موعد</a>
         <a href="#track" class="hover:text-orange-500">تتبع سيارتك</a>
         <a href="#reviews" class="hover:text-orange-500">التقييمات</a>
@@ -84,7 +120,7 @@
     </p>
     <div class="flex flex-wrap justify-center gap-4">
       <a href="#booking" class="bg-orange-500 hover:bg-orange-600 text-zinc-950 font-black px-8 py-3.5 rounded-xl transition">احجز موعد صيانة</a>
-      <a href="#services" class="bg-zinc-900 hover:bg-zinc-800 border border-zinc-700 font-bold px-8 py-3.5 rounded-xl transition">استكشف خدماتنا</a>
+      <a href="#services" class="bg-zinc-900 hover:bg-zinc-800 border border-zinc-700 font-bold px-8 py-3.5 rounded-xl transition">اكتشف خدماتنا</a>
     </div>
   </header>
 
@@ -110,33 +146,14 @@
     </div>
   </section>
 
-  <!-- حاسبة التكلفة -->
-  <section id="calculator" class="max-w-4xl mx-auto px-4 py-12">
-    <div class="bg-zinc-900 border border-zinc-800 p-6 md:p-8 rounded-2xl">
-      <h2 class="text-2xl font-black mb-6">حاسبة التكلفة التقديرية</h2>
-      <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
-        <div>
-          <label class="block text-sm text-zinc-400 mb-2">فئة السيارة</label>
-          <select id="carSize" class="w-full bg-zinc-950 border border-zinc-800 rounded-xl p-3 text-white">
-            <option value="1">سيدان / صغيرة (معامل 1x)</option>
-            <option value="1.3">دفع رباعي SUV (معامل 1.3x)</option>
-            <option value="1.6">سيارة فارهة / رياضية (معامل 1.6x)</option>
-          </select>
-        </div>
-        <div>
-          <label class="block text-sm text-zinc-400 mb-2">الخدمة المطلوبة</label>
-          <select id="servicePrice" class="w-full bg-zinc-950 border border-zinc-800 rounded-xl p-3 text-white">
-            <option value="50">فحص كمبيوتر شامل (50$)</option>
-            <option value="80">تغيير زيوت وفلاتر (80$)</option>
-            <option value="150">صيانة فرامل كاملة (150$)</option>
-            <option value="220">صيانة تكييف وتعبئة فريون (220$)</option>
-          </select>
-        </div>
-      </div>
-      <div class="flex justify-between items-center bg-zinc-950 p-4 rounded-xl border border-zinc-800">
-        <span class="text-zinc-400">التكلفة التقديرية:</span>
-        <span id="totalCost" class="text-2xl font-black text-orange-500">50 $</span>
-      </div>
+  <!-- معرض الصور والفيديوهات (مرتبط بجدول media_gallery في Supabase) -->
+  <section id="gallery" class="max-w-6xl mx-auto px-4 py-12">
+    <div class="flex flex-wrap justify-between items-center gap-3 mb-8">
+      <h2 class="text-2xl md:text-3xl font-black border-r-4 border-orange-500 pr-3 mb-0">أحدث أعمال الصيانة والفحص داخل الورشة</h2>
+    </div>
+
+    <div id="dynamicGalleryGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+      <p class="text-zinc-400 text-sm col-span-full">جاري تحميل أعمال الورشة...</p>
     </div>
   </section>
 
@@ -177,7 +194,7 @@
 
       <div class="flex gap-2 mb-6">
         <input type="text" id="trackCodeInput" placeholder="مثال: TP-2026" class="flex-1 bg-zinc-950 border border-zinc-800 rounded-xl p-3 uppercase">
-        <button id="trackBtn" class="bg-orange-500 hover:bg-orange-600 text-zinc-950 font-bold px-6 rounded-xl transition">بحث</button>
+        <button type="button" id="trackBtn" class="bg-orange-500 hover:bg-orange-600 text-zinc-950 font-bold px-6 rounded-xl transition">بحث</button>
       </div>
 
       <div id="trackResult" class="hidden space-y-4">
@@ -256,11 +273,43 @@
     </div>
   </section>
 
+  <!-- موقع الورشة على خريطة جوجل -->
+  <section id="location-map" class="max-w-6xl mx-auto px-4 py-12">
+    <div class="bg-zinc-900 border border-zinc-800 rounded-2xl p-6 md:p-8 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-6">
+      <div class="flex items-start gap-4">
+        <div class="w-12 h-12 rounded-xl bg-orange-500/10 border border-orange-500/30 text-orange-400 flex items-center justify-center shrink-0">
+          <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z" />
+            <circle cx="12" cy="10" r="3" />
+          </svg>
+        </div>
+        <div>
+          <span class="text-xs font-bold text-orange-400">موقع الورشة</span>
+          <h2 class="text-2xl md:text-3xl font-black mt-1">موقعنا على خريطة جوجل</h2>
+          <p id="mapLocationLabel" class="text-zinc-300 text-sm md:text-base mt-2" data-workshop-location>
+            المملكة العربية السعودية - الرياض - شارع الغرابي
+          </p>
+        </div>
+      </div>
+
+      <a
+        id="openGoogleMapsBtn"
+        href="https://www.google.com/maps/search/?api=1&query=24.6333,46.7167"
+        target="_blank"
+        rel="noopener noreferrer"
+        class="bg-orange-500 hover:bg-orange-600 text-zinc-950 font-black px-6 py-3.5 rounded-xl text-sm transition shrink-0 w-full sm:w-auto text-center"
+      >
+        فتح في خرائط جوجل
+      </a>
+    </div>
+  </section>
+
   <footer class="border-t border-zinc-900 bg-zinc-950 py-10 px-4 text-sm">
     <div class="max-w-6xl mx-auto flex flex-col md:flex-row justify-between items-center gap-4 text-center md:text-right">
       <div class="space-y-1 text-zinc-400">
         <div>
-          <span class="text-zinc-200 font-bold">الموقع:</span> المملكة العربية السعودية - الرياض - شارع الغرابي
+          <span class="text-zinc-200 font-bold">الموقع:</span>
+          <span data-workshop-location>المملكة العربية السعودية - الرياض - شارع الغرابي</span>
         </div>
         <div>
           <span class="text-zinc-200 font-bold">رقم التواصل:</span>
@@ -271,11 +320,52 @@
       </div>
 
       <div class="text-zinc-500">
-        © 2026 مركز لمسات الرياض لصيانة السيارات الحديثة - جميع الحقوق محفوظة
+        © 2026 <span data-workshop-name>مركز لمسات الرياض</span> لصيانة السيارات الحديثة - جميع الحقوق محفوظة
       </div>
     </div>
   </footer>
 
+  <script>
+    (() => {
+      const p = new URLSearchParams(window.location.search);
+      const name = (p.get('name') || '').trim();
+      const loc = (p.get('loc') || '').trim();
+      const icon = (p.get('icon') || '').trim();
+      const img = (p.get('img') || '').trim();
+
+      if (name) {
+        document.title = name;
+        document.querySelectorAll('[data-workshop-name], .workshop-name-text').forEach((el) => {
+          el.textContent = name;
+        });
+      }
+
+      if (icon) {
+        document.querySelectorAll('link[rel="icon"], link[rel="apple-touch-icon"]').forEach((linkEl) => {
+          linkEl.href = icon;
+        });
+        if (!document.querySelector('link[rel="icon"]')) {
+          const linkEl = document.createElement('link');
+          linkEl.rel = 'icon';
+          linkEl.href = icon;
+          document.head.appendChild(linkEl);
+        }
+      }
+
+      if (img) {
+        document.querySelectorAll('img[data-workshop-image], .workshop-hero-img').forEach((el) => {
+          el.style.display = 'block';
+          el.src = img;
+        });
+      }
+
+      if (loc) {
+        document.querySelectorAll('[data-workshop-location], .workshop-location-text').forEach((el) => {
+          el.textContent = loc;
+        });
+      }
+    })();
+  </script>
   <script src="app.js"></script>
 </body>
 </html>
