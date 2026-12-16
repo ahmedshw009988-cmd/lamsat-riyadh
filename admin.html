@@ -1,371 +1,839 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>لمسات الرياض | مركز صيانة السيارات الحديثة وفحص الكمبيوتر</title>
-  <meta name="description" content="مركز لمسات الرياض لصيانة السيارات الحديثة: فحص كمبيوتر OBD2، برمجة المفاتيح، ميكانيكا وكهرباء، وسمكرة ودهان فرن بأحدث الأجهزة.">
-  <meta name="keywords" content="لمسات الرياض, صيانة سيارات, فحص كمبيوتر سيارات, برمجة مفاتيح, ميكانيكا وكهرباء, سمكرة ودهان, ورشة سيارات">
-  <meta name="robots" content="index, follow">
-  <link rel="canonical" href="https://lamsat-riyadh.netlify.app/">
-
-  <!-- لإظهار اسم الموقع وشعاره عند مشاركة الرابط في واتساب -->
-  <meta property="og:title" content="لمسات الرياض | لصيانة السيارات الحديثة">
-  <meta property="og:description" content="عناية فائقة وأداء رياضي لسيارتك بأيدي خبراء — احجز موعد صيانة وتابع حالة سيارتك.">
-  <meta property="og:type" content="website">
-  <meta property="og:url" content="https://lamsat-riyadh.netlify.app/">
-  <meta property="og:image" content="https://lamsat-riyadh.netlify.app/logo.jpg">
-
-  <!-- 1. أيقونة الموقع التي تظهر بجانب الاسم في نتائج بحث جوجل -->
-  <link rel="icon" type="image/jpeg" href="https://lamsat-riyadh.netlify.app/logo.jpg">
-  <link rel="apple-touch-icon" href="https://lamsat-riyadh.netlify.app/logo.jpg">
-
-  <!-- 2. البيانات المنظمة (Schema) لتعريف الورشة لمحرك بحث جوجل -->
-  <script type="application/ld+json">
-  {
-    "@context": "https://schema.org",
-    "@type": "AutoRepair",
-    "name": "لمسات الرياض | مركز صيانة السيارات الحديثة",
-    "image": "https://lamsat-riyadh.netlify.app/logo.jpg",
-    "url": "https://lamsat-riyadh.netlify.app/",
-    "telephone": "+966533938607",
-    "address": {
-      "@type": "PostalAddress",
-      "streetAddress": "شارع الغرابي",
-      "addressLocality": "الرياض",
-      "addressRegion": "منطقة الرياض",
-      "addressCountry": "SA"
-    },
-    "openingHoursSpecification": {
-      "@type": "OpeningHoursSpecification",
-      "dayOfWeek": [
-        "Saturday",
-        "Sunday",
-        "Monday",
-        "Tuesday",
-        "Wednesday",
-        "Thursday"
-      ],
-      "opens": "08:00",
-      "closes": "20:00"
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>إدارة الورشة | لوحة المدير</title>
+  <link rel="icon" type="image/jpeg" href="https://lamsat-riyadh.netlify.app/logo.jpg" />
+  <link rel="apple-touch-icon" href="https://lamsat-riyadh.netlify.app/logo.jpg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css" />
+  <style>
+    .admin-wrap {
+      max-width: 900px;
+      margin: 24px auto;
+      padding: 0 16px 40px;
     }
-  }
-  </script>
-
-  <script src="https://cdn.tailwindcss.com"></script>
-  <!-- مكتبة Supabase -->
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css">
+    .admin-header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    .admin-logo-box {
+      width: 44px;
+      height: 44px;
+      min-width: 44px;
+      min-height: 44px;
+      border-radius: 12px;
+      overflow: hidden;
+      border: 1px solid rgba(249, 115, 22, 0.35);
+      background: #09090b;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .admin-card {
+      background: #18181b;
+      border: 1px solid #27272a;
+      border-radius: 16px;
+      padding: 20px;
+      margin-bottom: 16px;
+    }
+    .booking-item {
+      background: #111115;
+      border: 1px solid #27272a;
+      border-radius: 14px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .due-alert {
+      border-color: #f59e0b !important;
+      background: #1a150b !important;
+    }
+    .row-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+    .btn-preset {
+      background: #1f2937;
+      color: #e5e7eb;
+      padding: 7px 11px;
+      border-radius: 10px;
+      border: 1px solid #374151;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn-preset:hover {
+      border-color: #f97316;
+      color: #fbbf24;
+    }
+    .btn-danger {
+      background: #7f1d1d;
+      color: #fecaca;
+      padding: 10px 14px;
+      border-radius: 12px;
+      border: 1px solid #991b1b;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn-secondary {
+      background: #27272a;
+      color: #f4f4f5;
+      padding: 10px 14px;
+      border-radius: 12px;
+      border: 1px solid #3f3f46;
+      font-weight: 700;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .btn-secondary:hover {
+      border-color: #f97316;
+      color: #fbbf24;
+    }
+    .btn-reminder {
+      background: #14532d;
+      color: #bbf7d0;
+      padding: 10px 14px;
+      border-radius: 12px;
+      border: 1px solid #166534;
+      font-weight: 700;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .hidden {
+      display: none !important;
+    }
+  </style>
 </head>
-<body class="bg-zinc-950 text-zinc-100" data-workshop-id="6baa29ba-b90d-461d-97c7-37bce896106c">
+<body data-workshop-id="6baa29ba-b90d-461d-97c7-37bce896106c">
+  <div class="admin-wrap">
+    <div class="admin-header">
+      <div class="admin-logo-box">
+        <img
+          src="logo.jpg"
+          alt="شعار لمسات الرياض"
+          style="width: 100%; height: 100%; object-fit: cover; display: block;"
+          onerror="this.style.display='none'; this.nextElementSibling.style.display='block';"
+        />
+        <svg
+          style="display:none; width:22px; height:22px;"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="#f97316"
+          stroke-width="2.3"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <path d="M12 14l4-4" />
+          <path d="M3.34 19a10 10 0 1 1 17.32 0" />
+        </svg>
+      </div>
+      <h1 style="font-size: 22px; font-weight: 900; margin: 0;">لوحة تحكم المدير — إدارة الحجوزات والمعرض</h1>
+    </div>
 
-  <!-- الشريط العلوي -->
-  <nav class="sticky top-0 z-50 bg-zinc-950/90 backdrop-blur border-b border-zinc-800 px-4 py-4">
-    <div class="max-w-6xl mx-auto flex justify-between items-center gap-3">
-      <div style="display: flex; flex-direction: row; align-items: center; gap: 10px; flex-shrink: 0;">
-        <div style="width: 40px; height: 40px; min-width: 40px; min-height: 40px; border-radius: 12px; overflow: hidden; border: 1px solid rgba(249, 115, 22, 0.35); background: #09090b; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
-          <img
-            src="logo.jpg"
-            alt="شعار الورشة"
-            data-workshop-image
-            style="width: 100%; height: 100%; object-fit: cover; display: block;"
-            onerror="this.style.display='none'; this.nextElementSibling.style.display='block';"
-          />
-          <svg
-            style="display:none; width:22px; height:22px;"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="#f97316"
-            stroke-width="2.3"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-          >
-            <path d="M12 14l4-4" />
-            <path d="M3.34 19a10 10 0 1 1 17.32 0" />
-          </svg>
+    <!-- شاشة الدخول -->
+    <div id="adminLoginBox" class="admin-card">
+      <p style="color: #a1a1aa; font-size: 14px; margin-top: 0;">سجّل الدخول بحساب مالك الورشة (البريد الإلكتروني وكلمة المرور):</p>
+      <form id="adminLoginForm" style="display: flex; flex-direction: column; gap: 10px;">
+        <input type="email" id="adminEmailInput" placeholder="البريد الإلكتروني" required style="width: 100%;" />
+        <input type="password" id="adminPassInput" placeholder="كلمة المرور" required style="width: 100%;" />
+        <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+          <button type="submit" id="adminLoginBtn" class="btn-orange">دخول</button>
+          <a href="https://lamsat-riyadh.netlify.app/" class="btn-secondary">الذهاب إلى الموقع</a>
         </div>
-        <div style="display: flex; flex-direction: column; justify-content: center;">
-          <span class="text-lg font-black text-zinc-100 leading-none whitespace-nowrap" data-workshop-name>
-            لمسات <span class="text-orange-500">الرياض</span>
-          </span>
-          <span class="text-[11px] font-bold text-zinc-400 leading-tight mt-1 whitespace-nowrap">لصيانة السيارات الحديثة</span>
-        </div>
-      </div>
-
-      <div class="hidden md:flex gap-6 text-sm font-semibold text-zinc-300">
-        <a href="#services" class="hover:text-orange-500">الخدمات</a>
-        <a href="#gallery" class="hover:text-orange-500">معرض الأعمال</a>
-        <a href="#booking" class="hover:text-orange-500">حجز موعد</a>
-        <a href="#track" class="hover:text-orange-500">تتبع سيارتك</a>
-        <a href="#reviews" class="hover:text-orange-500">التقييمات</a>
-      </div>
-
-      <a href="#booking" class="bg-orange-500 hover:bg-orange-600 text-zinc-950 font-bold px-4 py-2 rounded-lg text-sm transition shrink-0 whitespace-nowrap">
-        احجز الآن
-      </a>
-    </div>
-  </nav>
-
-  <!-- القسم الرئيسي -->
-  <header class="max-w-6xl mx-auto px-4 py-16 text-center">
-    <span class="inline-block bg-orange-500/10 text-orange-400 border border-orange-500/30 px-4 py-1.5 rounded-full text-xs font-bold mb-5">
-      مركز معتمد بأحدث أجهزة الفحص العالمية وضمان شامل
-    </span>
-    <h1 class="text-4xl md:text-6xl font-black leading-tight mb-6">
-      عناية فائقة وأداء رياضي <span class="text-orange-500">لسيارتك</span> بأيدي خبراء
-    </h1>
-    <p class="text-zinc-400 max-w-2xl mx-auto mb-8 text-base md:text-lg leading-relaxed">
-      نجمع بين الخبرة الهندسية المتقدمة وأحدث تقنيات التشخيص بالكمبيوتر لتقديم صيانة ميكانيكية، كهربائية، وسمكرة بمعايير الوكالة وبأسعار تنافسية شفافة.
-    </p>
-    <div class="flex flex-wrap justify-center gap-4">
-      <a href="#booking" class="bg-orange-500 hover:bg-orange-600 text-zinc-950 font-black px-8 py-3.5 rounded-xl transition">احجز موعد صيانة</a>
-      <a href="#services" class="bg-zinc-900 hover:bg-zinc-800 border border-zinc-700 font-bold px-8 py-3.5 rounded-xl transition">اكتشف خدماتنا</a>
-    </div>
-  </header>
-
-  <!-- الخدمات -->
-  <section id="services" class="max-w-6xl mx-auto px-4 py-12">
-    <h2 class="text-2xl md:text-3xl font-black mb-8 border-r-4 border-orange-500 pr-3">خدماتنا الاحترافية</h2>
-    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
-      <div class="bg-zinc-900 border border-zinc-800 p-6 rounded-2xl hover:border-orange-500/50 transition">
-        <div class="text-orange-500 text-2xl font-black mb-2">01</div>
-        <h3 class="text-xl font-bold mb-2">ميكانيكا وكهرباء</h3>
-        <p class="text-zinc-400 text-sm">توضيب محركات، صيانة نواقل الحركة (الجيربوكس)، وإصلاح الأعطال الكهربائية المعقدة.</p>
-      </div>
-      <div class="bg-zinc-900 border border-zinc-800 p-6 rounded-2xl hover:border-orange-500/50 transition">
-        <div class="text-orange-500 text-2xl font-black mb-2">02</div>
-        <h3 class="text-xl font-bold mb-2">فحص كمبيوتر وبرمجة</h3>
-        <p class="text-zinc-400 text-sm">كشف الأعطال بأحدث أجهزة OBD2، برمجة المفاتيح، وإعادة ضبط حساسات السيارة.</p>
-      </div>
-      <div class="bg-zinc-900 border border-zinc-800 p-6 rounded-2xl hover:border-orange-500/50 transition">
-        <div class="text-orange-500 text-2xl font-black mb-2">03</div>
-        <h3 class="text-xl font-bold mb-2">سمكرة ودهان فرن</h3>
-        <p class="text-zinc-400 text-sm">إصلاح الصدمات بدون دهان (PDR) ورش دهان حراري مطابق للون الوكالة.</p>
-      </div>
-    </div>
-  </section>
-
-  <!-- معرض الصور والفيديوهات (مرتبط بجدول media_gallery في Supabase) -->
-  <section id="gallery" class="max-w-6xl mx-auto px-4 py-12">
-    <div class="flex flex-wrap justify-between items-center gap-3 mb-8">
-      <h2 class="text-2xl md:text-3xl font-black border-r-4 border-orange-500 pr-3 mb-0">أحدث أعمال الصيانة والفحص داخل الورشة</h2>
-    </div>
-
-    <div id="dynamicGalleryGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-      <p class="text-zinc-400 text-sm col-span-full">جاري تحميل أعمال الورشة...</p>
-    </div>
-  </section>
-
-  <!-- الحجز والتتبع (متصل بـ Supabase) -->
-  <section class="max-w-6xl mx-auto px-4 py-12 grid grid-cols-1 lg:grid-cols-2 gap-8">
-
-    <!-- نموذج الحجز -->
-    <div id="booking" class="bg-zinc-900 border border-zinc-800 p-6 md:p-8 rounded-2xl">
-      <h2 class="text-2xl font-black mb-2">احجز موعدك الآن</h2>
-      <p class="text-zinc-400 text-sm mb-6">يتم حفظ بيانات حجزك مباشرة في قاعدة البيانات وإعطاؤك كود تتبع.</p>
-
-      <form id="bookingForm" class="space-y-4">
-        <input type="text" id="customerName" placeholder="الاسم الكامل" required class="w-full bg-zinc-950 border border-zinc-800 rounded-xl p-3">
-        <input type="tel" id="customerPhone" placeholder="رقم الهاتف" required class="w-full bg-zinc-950 border border-zinc-800 rounded-xl p-3">
-        <input type="text" id="carModel" placeholder="نوع وموديل السيارة (مثال: هيونداي سوناتا 2022)" required class="w-full bg-zinc-950 border border-zinc-800 rounded-xl p-3">
-        <select id="serviceType" class="w-full bg-zinc-950 border border-zinc-800 rounded-xl p-3">
-          <option value="صيانة دورية">صيانة دورية</option>
-          <option value="فحص كمبيوتر">فحص كمبيوتر</option>
-          <option value="ميكانيكا وكهرباء">ميكانيكا وكهرباء</option>
-          <option value="سمكرة ودهان">سمكرة ودهان</option>
-        </select>
-        <input type="date" id="bookingDate" required class="w-full bg-zinc-950 border border-zinc-800 rounded-xl p-3">
-        <textarea id="notes" rows="2" placeholder="وصف المشكلة أو ملاحظات إضافية..." class="w-full bg-zinc-950 border border-zinc-800 rounded-xl p-3"></textarea>
-
-        <button type="submit" id="submitBtn" class="w-full bg-orange-500 hover:bg-orange-600 text-zinc-950 font-black py-3.5 rounded-xl transition">
-          تأكيد الحجز
-        </button>
       </form>
-
-      <!-- رسالة نجاح الحجز -->
-      <div id="bookingResult" class="hidden mt-4 p-4 bg-emerald-500/10 border border-emerald-500/30 rounded-xl text-emerald-400 text-sm"></div>
+      <p id="adminLoginError" class="hidden" style="color: #f87171; font-size: 13px; margin: 10px 0 0;"></p>
     </div>
 
-    <!-- تتبع حالة السيارة -->
-    <div id="track" class="bg-zinc-900 border border-zinc-800 p-6 md:p-8 rounded-2xl">
-      <h2 class="text-2xl font-black mb-2">تتبع حالة سيارتك</h2>
-      <p class="text-zinc-400 text-sm mb-6">أدخل رقم الحجز المرجعي (جرب الرقم التجريبي: <code class="text-orange-400">TP-2026</code>)</p>
-
-      <div class="flex gap-2 mb-6">
-        <input type="text" id="trackCodeInput" placeholder="مثال: TP-2026" class="flex-1 bg-zinc-950 border border-zinc-800 rounded-xl p-3 uppercase">
-        <button type="button" id="trackBtn" class="bg-orange-500 hover:bg-orange-600 text-zinc-950 font-bold px-6 rounded-xl transition">بحث</button>
-      </div>
-
-      <div id="trackResult" class="hidden space-y-4">
-        <div class="bg-zinc-950 p-4 rounded-xl border border-zinc-800">
-          <div class="text-xs text-zinc-400">السيارة / العميل</div>
-          <div id="resCarInfo" class="font-bold text-lg text-white"></div>
-          <div id="resService" class="text-sm text-orange-400 mt-1"></div>
+    <!-- محتوى اللوحة بعد الدخول -->
+    <div id="adminPanelContent" class="hidden">
+      <div class="admin-card" style="display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;">
+        <div style="display: flex; gap: 8px; flex-wrap: wrap; align-items: center;">
+          <button type="button" id="refreshBookingsBtn" class="btn-orange">تحديث البيانات</button>
+          <a href="https://lamsat-riyadh.netlify.app/" class="btn-secondary">الذهاب إلى الموقع</a>
+          <span id="adminUserEmail" style="font-size: 12px; color: #a1a1aa;"></span>
         </div>
-
-        <!-- مراحل الصيانة -->
-        <div id="stepsContainer" class="space-y-2 text-sm"></div>
+        <button type="button" id="adminLogoutBtn" class="btn-secondary">تسجيل خروج</button>
       </div>
 
-      <div id="trackError" class="hidden p-4 bg-red-500/10 border border-red-500/30 rounded-xl text-red-400 text-sm"></div>
+      <!-- موقع الورشة على خريطة جوجل -->
+      <div class="admin-card">
+        <h2 style="font-size: 18px; font-weight: 900; margin: 0 0 12px; color: #ffffff;">موقع الورشة على خريطة جوجل</h2>
+        <form id="mapSettingsForm" style="display: flex; flex-direction: column; gap: 10px;">
+          <input type="text" id="mapLocationLabelInput" placeholder="وصف الموقع (مثال: الرياض - شارع الغرابي)" style="width: 100%;" />
+          <input type="text" id="mapUrlInput" placeholder="الصق رابط خرائط جوجل أو الإحداثيات (مثال: 24.6333,46.7167)" style="width: 100%;" />
+          <button type="submit" id="saveMapBtn" class="btn-orange">حفظ موقع الخريطة</button>
+        </form>
+        <p id="mapSaveMsg" style="font-size: 13px; margin: 10px 0 0;"></p>
+      </div>
+
+      <!-- إضافة صورة أو فيديو لأعمال الورشة -->
+      <div class="admin-card">
+        <h2 style="font-size: 18px; font-weight: 900; margin: 0 0 12px; color: #ffffff;">إضافة صورة أو فيديو لأعمال الورشة</h2>
+        <form id="mediaUploadForm" style="display: flex; flex-direction: column; gap: 10px;">
+          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px;">
+            <select id="mediaType" style="width: 100%;">
+              <option value="image">صورة</option>
+              <option value="video">فيديو</option>
+            </select>
+            <input type="text" id="mediaCategory" placeholder="نوع الخدمة (مثال: سمكرة ودهان)" style="width: 100%;" />
+          </div>
+          <input type="text" id="mediaTitle" placeholder="عنوان العمل (مثال: رش فرن سوناتا 2023)" required style="width: 100%;" />
+          <input type="text" id="mediaDesc" placeholder="وصف مختصر (اختياري)" style="width: 100%;" />
+          <input type="file" id="mediaFileInput" accept="image/*,video/*" required style="width: 100%;" />
+          <button type="submit" id="mediaUploadBtn" class="btn-orange">رفع ونشر في المعرض</button>
+        </form>
+        <p id="mediaUploadMsg" style="font-size: 13px; margin: 10px 0 0;"></p>
+
+        <div id="adminMediaList" style="display: flex; flex-direction: column; gap: 10px; margin-top: 16px;"></div>
+      </div>
+
+      <!-- قائمة الحجوزات -->
+      <div id="adminBookingsList" style="display: flex; flex-direction: column; gap: 14px;"></div>
     </div>
+  </div>
 
-  </section>
-
-  <!-- تقييمات العملاء -->
-  <section id="reviews" class="max-w-6xl mx-auto px-4 py-12">
-    <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 24px;">
-      <h2 style="margin-bottom: 0;">آراء وتقييمات العملاء</h2>
-      <div style="display: flex; align-items: center; gap: 10px; background: #18181b; border: 1px solid #27272a; padding: 8px 16px; border-radius: 12px;">
-        <span id="avgRating" style="color: #f97316; font-weight: 900; font-size: 18px;">★ 4.9</span>
-        <span id="reviewsCount" style="color: #a1a1aa; font-size: 13px; font-weight: 700;">تقييمات معتمدة</span>
-      </div>
-    </div>
-
-    <!-- قائمة التقييمات -->
-    <div id="reviewsList" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 20px; margin-bottom: 32px;">
-      <div style="background: #18181b; border: 1px solid #27272a; border-radius: 16px; padding: 24px;">
-        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
-          <span style="color: #f97316; font-size: 15px;">★★★★★</span>
-          <span style="color: #71717a; font-size: 12px;">فحص كمبيوتر</span>
-        </div>
-        <p style="color: #d4d4d8; font-size: 14px; margin: 0 0 16px 0;">تشخيص دقيق جداً للعطل خلال وقت قصير، وشرح واضح للنتائج قبل البدء بأي إصلاح.</p>
-        <div style="color: #ffffff; font-weight: 800; font-size: 14px;">أحمد المنصور</div>
-      </div>
-
-      <div style="background: #18181b; border: 1px solid #27272a; border-radius: 16px; padding: 24px;">
-        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
-          <span style="color: #f97316; font-size: 15px;">★★★★★</span>
-          <span style="color: #71717a; font-size: 12px;">صيانة دورية</span>
-        </div>
-        <p style="color: #d4d4d8; font-size: 14px; margin: 0 0 16px 0;">التزام بالمواعيد وأسعار واضحة، والسيارة أداؤها ممتاز بعد تغيير الزيوت والفلاتر.</p>
-        <div style="color: #ffffff; font-weight: 800; font-size: 14px;">سالم الحربي</div>
-      </div>
-    </div>
-
-    <!-- نموذج إضافة تقييم جديد -->
-    <div style="background: #18181b; border: 1px solid #27272a; border-radius: 16px; padding: 24px; max-width: 600px; margin: 0 auto;">
-      <h3 style="font-size: 18px; font-weight: 900; margin: 0 0 6px 0; color: #ffffff;">شاركنا تجربتك</h3>
-      <p style="color: #a1a1aa; font-size: 13px; margin: 0 0 16px 0;">رأيك يساعدنا على تطوير خدماتنا باستمرار.</p>
-
-      <form id="reviewForm" style="display: flex; flex-direction: column; gap: 12px;">
-        <input type="text" id="revName" placeholder="اسمك الكريم" required>
-        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
-          <select id="revService">
-            <option value="صيانة دورية">صيانة دورية</option>
-            <option value="فحص كمبيوتر">فحص كمبيوتر</option>
-            <option value="ميكانيكا وكهرباء">ميكانيكا وكهرباء</option>
-            <option value="سمكرة ودهان">سمكرة ودهان</option>
-          </select>
-          <select id="revRating">
-            <option value="5">★★★★★ (5/5 ممتاز)</option>
-            <option value="4">★★★★☆ (4/5 جيد جداً)</option>
-            <option value="3">★★★☆☆ (3/5 جيد)</option>
-            <option value="2">★★☆☆☆ (2/5 مقبول)</option>
-            <option value="1">★☆☆☆☆ (1/5 ضعيف)</option>
-          </select>
-        </div>
-        <textarea id="revComment" rows="3" placeholder="اكتب تعليقك عن الخدمة..." required></textarea>
-        <button type="submit" id="revSubmitBtn">نشر التقييم</button>
-      </form>
-      <div id="revMessage" class="hidden" style="margin-top: 12px; padding: 12px; border-radius: 12px; font-size: 13px;"></div>
-    </div>
-  </section>
-
-  <!-- موقع الورشة على خريطة جوجل -->
-  <section id="location-map" class="max-w-6xl mx-auto px-4 py-12">
-    <div class="bg-zinc-900 border border-zinc-800 rounded-2xl p-6 md:p-8 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-6">
-      <div class="flex items-start gap-4">
-        <div class="w-12 h-12 rounded-xl bg-orange-500/10 border border-orange-500/30 text-orange-400 flex items-center justify-center shrink-0">
-          <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z" />
-            <circle cx="12" cy="10" r="3" />
-          </svg>
-        </div>
-        <div>
-          <span class="text-xs font-bold text-orange-400">موقع الورشة</span>
-          <h2 class="text-2xl md:text-3xl font-black mt-1">موقعنا على خريطة جوجل</h2>
-          <p id="mapLocationLabel" class="text-zinc-300 text-sm md:text-base mt-2" data-workshop-location>
-            المملكة العربية السعودية - الرياض - شارع الغرابي
-          </p>
-        </div>
-      </div>
-
-      <a
-        id="openGoogleMapsBtn"
-        href="https://www.google.com/maps/search/?api=1&query=24.6333,46.7167"
-        target="_blank"
-        rel="noopener noreferrer"
-        class="bg-orange-500 hover:bg-orange-600 text-zinc-950 font-black px-6 py-3.5 rounded-xl text-sm transition shrink-0 w-full sm:w-auto text-center"
-      >
-        فتح في خرائط جوجل
-      </a>
-    </div>
-  </section>
-
-  <footer class="border-t border-zinc-900 bg-zinc-950 py-10 px-4 text-sm">
-    <div class="max-w-6xl mx-auto flex flex-col md:flex-row justify-between items-center gap-4 text-center md:text-right">
-      <div class="space-y-1 text-zinc-400">
-        <div>
-          <span class="text-zinc-200 font-bold">الموقع:</span>
-          <span data-workshop-location>المملكة العربية السعودية - الرياض - شارع الغرابي</span>
-        </div>
-        <div>
-          <span class="text-zinc-200 font-bold">رقم التواصل:</span>
-          <a href="tel:+966533938607" dir="ltr" class="text-orange-400 hover:text-orange-300 font-bold inline-block">+966 53 393 8607</a>
-          <span class="mx-2 text-zinc-700">|</span>
-          <a href="https://wa.me/966533938607" target="_blank" rel="noopener noreferrer" class="text-emerald-400 hover:text-emerald-300 font-semibold">واتساب</a>
-        </div>
-      </div>
-
-      <div class="text-zinc-500">
-        © 2026 <span data-workshop-name>مركز لمسات الرياض</span> لصيانة السيارات الحديثة - جميع الحقوق محفوظة
-      </div>
-    </div>
-  </footer>
-
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script>
-    (() => {
-      const p = new URLSearchParams(window.location.search);
-      const name = (p.get('name') || '').trim();
-      const loc = (p.get('loc') || '').trim();
-      const icon = (p.get('icon') || '').trim();
-      const img = (p.get('img') || '').trim();
+    const SB_URL = "https://hxcnvvdgwgeekmdkblxo.supabase.co";
+    const SB_KEY = "sb_publishable_XNUxOuEz5CCDknGvQU1miQ_ASTL94Ei";
+    const DEFAULT_WORKSHOP_ID = "6baa29ba-b90d-461d-97c7-37bce896106c";
+    const BUCKET_NAME = "workshop-assets";
 
-      if (name) {
-        document.title = name;
-        document.querySelectorAll('[data-workshop-name], .workshop-name-text').forEach((el) => {
-          el.textContent = name;
-        });
+    function resolveWorkshopId() {
+      const params = new URLSearchParams(window.location.search);
+      const fromUrl = (params.get("workshop") || params.get("workshop_id") || "").trim();
+      if (fromUrl) return fromUrl;
+
+      const fromBody = (document.body?.dataset?.workshopId || "").trim();
+      if (fromBody) return fromBody;
+
+      return DEFAULT_WORKSHOP_ID;
+    }
+
+    const WORKSHOP_ID = resolveWorkshopId();
+
+    const STEP_TEXT = {
+      1: "1. تم استلام السيارة في الورشة",
+      2: "2. الفحص الفني والكمبيوتر",
+      3: "3. جاري تنفيذ أعمال الصيانة",
+      4: "4. الفحص النهائي وتجربة القيادة",
+      5: "5. السيارة جاهزة للتسليم"
+    };
+
+    const sbClient = window.supabase ? window.supabase.createClient(SB_URL, SB_KEY) : null;
+
+    const loginForm = document.getElementById("adminLoginForm");
+    const emailInput = document.getElementById("adminEmailInput");
+    const passInput = document.getElementById("adminPassInput");
+    const loginBtn = document.getElementById("adminLoginBtn");
+    const errorEl = document.getElementById("adminLoginError");
+    const loginBox = document.getElementById("adminLoginBox");
+    const panelContent = document.getElementById("adminPanelContent");
+    const userEmailEl = document.getElementById("adminUserEmail");
+    const logoutBtn = document.getElementById("adminLogoutBtn");
+    const refreshBtn = document.getElementById("refreshBookingsBtn");
+    const listEl = document.getElementById("adminBookingsList");
+
+    const mapSettingsForm = document.getElementById("mapSettingsForm");
+    const mapLocationLabelInput = document.getElementById("mapLocationLabelInput");
+    const mapUrlInput = document.getElementById("mapUrlInput");
+    const saveMapBtn = document.getElementById("saveMapBtn");
+    const mapSaveMsg = document.getElementById("mapSaveMsg");
+
+    const mediaUploadForm = document.getElementById("mediaUploadForm");
+    const mediaUploadBtn = document.getElementById("mediaUploadBtn");
+    const mediaUploadMsg = document.getElementById("mediaUploadMsg");
+    const adminMediaList = document.getElementById("adminMediaList");
+
+    function escapeHtml(str) {
+      return String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function showErr(msg) {
+      if (!errorEl) return;
+      errorEl.textContent = msg;
+      errorEl.classList.remove("hidden");
+    }
+
+    function clearErr() {
+      if (!errorEl) return;
+      errorEl.textContent = "";
+      errorEl.classList.add("hidden");
+    }
+
+    function showPanel(emailText) {
+      if (userEmailEl && emailText) {
+        userEmailEl.textContent = `الحساب: ${emailText}`;
       }
+      loginBox?.classList.add("hidden");
+      panelContent?.classList.remove("hidden");
+      loadAdminMapSettings();
+      fetchBookings();
+      loadAdminMedia();
+    }
 
-      if (icon) {
-        document.querySelectorAll('link[rel="icon"], link[rel="apple-touch-icon"]').forEach((linkEl) => {
-          linkEl.href = icon;
-        });
-        if (!document.querySelector('link[rel="icon"]')) {
-          const linkEl = document.createElement('link');
-          linkEl.rel = 'icon';
-          linkEl.href = icon;
-          document.head.appendChild(linkEl);
+    function showLogin() {
+      if (userEmailEl) userEmailEl.textContent = "";
+      panelContent?.classList.add("hidden");
+      loginBox?.classList.remove("hidden");
+    }
+
+    async function loadAdminMapSettings() {
+      if (!sbClient) return;
+      const { data } = await sbClient
+        .from("workshop_settings")
+        .select("map_url, location_label")
+        .eq("workshop_id", WORKSHOP_ID)
+        .maybeSingle();
+
+      if (data) {
+        if (mapLocationLabelInput) mapLocationLabelInput.value = data.location_label || "";
+        if (mapUrlInput) mapUrlInput.value = data.map_url || "";
+      }
+    }
+
+    if (mapSettingsForm) {
+      mapSettingsForm.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        if (!sbClient) return;
+
+        const labelVal = (mapLocationLabelInput?.value || "").trim();
+        const urlVal = (mapUrlInput?.value || "").trim();
+
+        if (!labelVal && !urlVal) {
+          if (mapSaveMsg) {
+            mapSaveMsg.style.color = "#f87171";
+            mapSaveMsg.textContent = "أدخل وصف الموقع أو رابط/إحداثيات الخريطة أولاً.";
+          }
+          return;
         }
+
+        if (saveMapBtn) {
+          saveMapBtn.disabled = true;
+          saveMapBtn.textContent = "جاري الحفظ...";
+        }
+        if (mapSaveMsg) mapSaveMsg.textContent = "";
+
+        const { error } = await sbClient
+          .from("workshop_settings")
+          .upsert(
+            [{
+              workshop_id: WORKSHOP_ID,
+              location_label: labelVal || null,
+              map_url: urlVal || null,
+              updated_at: new Date().toISOString()
+            }],
+            { onConflict: "workshop_id" }
+          );
+
+        if (saveMapBtn) {
+          saveMapBtn.disabled = false;
+          saveMapBtn.textContent = "حفظ موقع الخريطة";
+        }
+
+        if (mapSaveMsg) {
+          if (error) {
+            mapSaveMsg.style.color = "#f87171";
+            mapSaveMsg.textContent = "تعذر حفظ الموقع: " + error.message;
+          } else {
+            mapSaveMsg.style.color = "#4ade80";
+            mapSaveMsg.textContent = "تم حفظ موقع الورشة على الخريطة بنجاح.";
+          }
+        }
+      });
+    }
+
+    function cleanPhoneForWhatsApp(rawPhone) {
+      let digits = String(rawPhone || "").replace(/\D/g, "");
+      if (digits.startsWith("00")) digits = digits.slice(2);
+      if (digits.length === 9 && digits.startsWith("7")) {
+        digits = "967" + digits;
+      }
+      return digits;
+    }
+
+    function addMonthsToToday(monthsToAdd) {
+      const now = new Date();
+      const target = new Date(now.getFullYear(), now.getMonth() + monthsToAdd, now.getDate());
+      const yyyy = target.getFullYear();
+      const mm = String(target.getMonth() + 1).padStart(2, "0");
+      const dd = String(target.getDate()).padStart(2, "0");
+      return `${yyyy}-${mm}-${dd}`;
+    }
+
+    function isReminderDue(dateStr) {
+      if (!dateStr) return false;
+      const parts = dateStr.split("-").map(Number);
+      if (parts.length !== 3 || parts.some(Number.isNaN)) return false;
+
+      const now = new Date();
+      const todayUtc = Date.UTC(now.getFullYear(), now.getMonth(), now.getDate());
+      const targetUtc = Date.UTC(parts[0], parts[1] - 1, parts[2]);
+      const diffDays = Math.round((targetUtc - todayUtc) / (1000 * 60 * 60 * 24));
+      return diffDays <= 7;
+    }
+
+    function extractStoragePath(publicUrl) {
+      const marker = `/object/public/${BUCKET_NAME}/`;
+      const idx = String(publicUrl || "").indexOf(marker);
+      if (idx === -1) return null;
+      return decodeURIComponent(publicUrl.slice(idx + marker.length).split("?")[0]);
+    }
+
+    async function loadAdminMedia() {
+      if (!adminMediaList || !sbClient) return;
+      adminMediaList.innerHTML = '<p style="color:#a1a1aa; font-size:13px;">جاري تحميل عناصر المعرض...</p>';
+
+      const { data, error } = await sbClient
+        .from("media_gallery")
+        .select("*")
+        .order("id", { ascending: false });
+
+      if (error) {
+        adminMediaList.innerHTML = `<p style="color:#f87171; font-size:13px;">تعذر تحميل المعرض: ${escapeHtml(error.message)}</p>`;
+        return;
       }
 
-      if (img) {
-        document.querySelectorAll('img[data-workshop-image], .workshop-hero-img').forEach((el) => {
-          el.style.display = 'block';
-          el.src = img;
-        });
+      const items = Array.isArray(data)
+        ? data.filter((item) => !item.workshop_id || String(item.workshop_id) === String(WORKSHOP_ID))
+        : [];
+
+      if (items.length === 0) {
+        adminMediaList.innerHTML = '<p style="color:#a1a1aa; font-size:13px;">لا توجد صور أو فيديوهات منشورة في المعرض حالياً.</p>';
+        return;
       }
 
-      if (loc) {
-        document.querySelectorAll('[data-workshop-location], .workshop-location-text').forEach((el) => {
-          el.textContent = loc;
+      adminMediaList.innerHTML = items.map((item) => `
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; background:#111115; border:1px solid #27272a; padding:12px; border-radius:12px;">
+          <div>
+            <strong style="color:#fbbf24; font-size:14px;">${item.media_type === "video" ? "فيديو" : "صورة"}: ${escapeHtml(item.title)}</strong>
+            <div style="font-size:12px; color:#a1a1aa;">${escapeHtml(item.category || "")}</div>
+          </div>
+          <button type="button" class="del-media-btn btn-danger" data-id="${escapeHtml(item.id)}" data-url="${escapeHtml(item.media_url)}">حذف</button>
+        </div>
+      `).join("");
+
+      adminMediaList.querySelectorAll(".del-media-btn").forEach((btn) => {
+        btn.addEventListener("click", async () => {
+          const id = btn.getAttribute("data-id");
+          const url = btn.getAttribute("data-url");
+          if (!confirm("هل أنت متأكد من حذف هذا العنصر من المعرض؟")) return;
+
+          btn.disabled = true;
+          btn.textContent = "جاري الحذف...";
+
+          const storagePath = extractStoragePath(url);
+          if (storagePath) {
+            await sbClient.storage.from(BUCKET_NAME).remove([storagePath]);
+          }
+
+          const { error: delError } = await sbClient
+            .from("media_gallery")
+            .delete()
+            .eq("id", id)
+            .eq("workshop_id", WORKSHOP_ID);
+
+          if (delError) {
+            btn.disabled = false;
+            btn.textContent = "حذف";
+            alert("تعذر حذف العنصر: " + delError.message);
+          } else {
+            loadAdminMedia();
+          }
         });
+      });
+    }
+
+    if (mediaUploadForm) {
+      mediaUploadForm.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        if (!sbClient) return;
+
+        const fileInput = document.getElementById("mediaFileInput");
+        const file = fileInput?.files?.[0];
+        if (!file) return;
+
+        const mediaType = document.getElementById("mediaType")?.value || "image";
+        if (mediaType === "video" && file.size > 25 * 1024 * 1024) {
+          if (mediaUploadMsg) {
+            mediaUploadMsg.style.color = "#f87171";
+            mediaUploadMsg.textContent = "حجم الفيديو كبير جداً. يُفضّل أن يكون أقل من 25 ميجابايت.";
+          }
+          return;
+        }
+
+        if (mediaUploadBtn) {
+          mediaUploadBtn.disabled = true;
+          mediaUploadBtn.textContent = "جاري الرفع...";
+        }
+        if (mediaUploadMsg) mediaUploadMsg.textContent = "";
+
+        const ext = (file.name.split(".").pop() || (mediaType === "video" ? "mp4" : "jpg")).toLowerCase();
+        const filePath = `${WORKSHOP_ID}/${mediaType}s/${Date.now()}-${Math.floor(Math.random() * 10000)}.${ext}`;
+
+        const { error: uploadError } = await sbClient.storage
+          .from(BUCKET_NAME)
+          .upload(filePath, file, { cacheControl: "3600", upsert: false });
+
+        if (uploadError) {
+          if (mediaUploadBtn) {
+            mediaUploadBtn.disabled = false;
+            mediaUploadBtn.textContent = "رفع ونشر في المعرض";
+          }
+          if (mediaUploadMsg) {
+            mediaUploadMsg.style.color = "#f87171";
+            mediaUploadMsg.textContent = "فشل رفع الملف: " + uploadError.message;
+          }
+          return;
+        }
+
+        const { data: urlData } = sbClient.storage.from(BUCKET_NAME).getPublicUrl(filePath);
+        const publicUrl = urlData?.publicUrl;
+
+        const payload = {
+          workshop_id: WORKSHOP_ID,
+          media_type: mediaType,
+          category: document.getElementById("mediaCategory")?.value.trim() || "أعمال الورشة",
+          title: document.getElementById("mediaTitle")?.value.trim() || "",
+          description: document.getElementById("mediaDesc")?.value.trim() || "",
+          media_url: publicUrl
+        };
+
+        const { error: insertError } = await sbClient.from("media_gallery").insert([payload]);
+
+        if (mediaUploadBtn) {
+          mediaUploadBtn.disabled = false;
+          mediaUploadBtn.textContent = "رفع ونشر في المعرض";
+        }
+
+        if (insertError) {
+          if (mediaUploadMsg) {
+            mediaUploadMsg.style.color = "#f87171";
+            mediaUploadMsg.textContent = "تم رفع الملف لكن تعذر حفظ بياناته: " + insertError.message;
+          }
+        } else {
+          if (mediaUploadMsg) {
+            mediaUploadMsg.style.color = "#4ade80";
+            mediaUploadMsg.textContent = "تم نشر العنصر في معرض الأعمال بنجاح.";
+          }
+          mediaUploadForm.reset();
+          loadAdminMedia();
+        }
+      });
+    }
+
+    async function fetchBookings() {
+      if (!listEl) return;
+      if (!sbClient) {
+        listEl.innerHTML = '<p style="color:#f87171;">تعذر تهيئة اتصال Supabase. تحقق من الاتصال بالإنترنت.</p>';
+        return;
       }
-    })();
+
+      listEl.innerHTML = '<p style="color:#a1a1aa;">جاري تحميل الحجوزات...</p>';
+
+      const { data, error } = await sbClient
+        .from("bookings")
+        .select("*")
+        .eq("workshop_id", WORKSHOP_ID)
+        .order("id", { ascending: false });
+
+      if (error) {
+        listEl.innerHTML = `<p style="color:#f87171;">تعذر جلب الحجوزات: ${escapeHtml(error.message)}</p>`;
+        return;
+      }
+
+      if (!data || data.length === 0) {
+        listEl.innerHTML = '<p style="color:#a1a1aa;">لا توجد حجوزات مسجلة حالياً لهذه الورشة.</p>';
+        return;
+      }
+
+      listEl.innerHTML = "";
+
+      data.forEach((row) => {
+        const card = document.createElement("div");
+        const dueSoon = isReminderDue(row.next_service_date);
+        card.className = "booking-item" + (dueSoon ? " due-alert" : "");
+        const currentStep = Number(row.status_step) || 1;
+        const nextDateVal = row.next_service_date || "";
+
+        card.innerHTML = `
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+            <strong style="color:#fbbf24; font-size:15px;">كود التتبع: ${escapeHtml(row.booking_code)}</strong>
+            <span style="font-size:12px; color:#a1a1aa;">تاريخ الحجز: ${escapeHtml(row.booking_date || "-")}</span>
+          </div>
+          ${dueSoon ? `<div style="font-size:12px; color:#fbbf24; font-weight:700;">تنبيه: موعد إعادة الصيانة قريب أو مستحق (${escapeHtml(nextDateVal)})</div>` : ""}
+          <div style="font-size:14px; color:#f4f4f5;">
+            <strong>العميل:</strong> ${escapeHtml(row.customer_name)} | <strong>الجوال:</strong> ${escapeHtml(row.phone)}
+          </div>
+          <div style="font-size:14px; color:#d4d4d8;">
+            <strong>السيارة:</strong> ${escapeHtml(row.car_model)} — <strong>الخدمة:</strong> ${escapeHtml(row.service_type)}
+          </div>
+          ${row.notes ? `<div style="font-size:13px; color:#a1a1aa;"><strong>ملاحظات:</strong> ${escapeHtml(row.notes)}</div>` : ""}
+
+          <div class="row-actions" style="margin-top:4px;">
+            <select class="step-select" data-id="${escapeHtml(row.id)}" style="flex:1; min-width:210px;">
+              ${[1, 2, 3, 4, 5]
+                .map((n) => `<option value="${n}" ${currentStep === n ? "selected" : ""}>${escapeHtml(STEP_TEXT[n])}</option>`)
+                .join("")}
+            </select>
+            <button type="button" class="save-step-btn btn-orange" data-id="${escapeHtml(row.id)}">حفظ الحالة</button>
+            <button type="button" class="del-btn btn-danger" data-id="${escapeHtml(row.id)}">حذف</button>
+          </div>
+
+          <div class="row-actions" style="margin-top:4px; padding-top:10px; border-top:1px solid #27272a;">
+            <label style="font-size:13px; color:#d4d4d8;">موعد الصيانة القادمة:</label>
+            <input type="date" class="next-date-input" data-id="${escapeHtml(row.id)}" value="${escapeHtml(nextDateVal)}" style="min-width:160px;" />
+            <button type="button" class="btn-preset preset-date-btn" data-id="${escapeHtml(row.id)}" data-months="3">+3 أشهر</button>
+            <button type="button" class="btn-preset preset-date-btn" data-id="${escapeHtml(row.id)}" data-months="6">+6 أشهر</button>
+            <button type="button" class="btn-preset preset-date-btn" data-id="${escapeHtml(row.id)}" data-months="12">+سنة</button>
+            <button type="button" class="save-date-btn btn-secondary" data-id="${escapeHtml(row.id)}">حفظ الموعد</button>
+            <button type="button" class="send-reminder-btn btn-reminder" data-id="${escapeHtml(row.id)}">إرسال تذكير واتساب</button>
+          </div>
+          <p class="row-msg" data-id="${escapeHtml(row.id)}" style="font-size:12px; margin:0;"></p>
+        `;
+
+        listEl.appendChild(card);
+      });
+
+      attachRowEvents(data);
+    }
+
+    function attachRowEvents(rowsData) {
+      if (!listEl || !sbClient) return;
+      const rowsMap = new Map(rowsData.map((r) => [String(r.id), r]));
+
+      listEl.querySelectorAll(".preset-date-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const id = btn.getAttribute("data-id");
+          const months = Number(btn.getAttribute("data-months")) || 3;
+          const dateInput = listEl.querySelector(`.next-date-input[data-id="${id}"]`);
+          const msgEl = listEl.querySelector(`.row-msg[data-id="${id}"]`);
+          if (!dateInput) return;
+
+          const calculated = addMonthsToToday(months);
+          dateInput.value = calculated;
+          if (msgEl) {
+            msgEl.style.color = "#fbbf24";
+            msgEl.textContent = `تم اختيار موعد بعد ${months} أشهر (${calculated}) — اضغط "حفظ الموعد" للتأكيد.`;
+          }
+        });
+      });
+
+      listEl.querySelectorAll(".save-step-btn").forEach((btn) => {
+        btn.addEventListener("click", async () => {
+          const id = btn.getAttribute("data-id");
+          const sel = listEl.querySelector(`.step-select[data-id="${id}"]`);
+          const msgEl = listEl.querySelector(`.row-msg[data-id="${id}"]`);
+          const nextStep = Number(sel?.value) || 1;
+
+          btn.disabled = true;
+          btn.textContent = "جاري الحفظ...";
+
+          const { error } = await sbClient
+            .from("bookings")
+            .update({ status_step: nextStep })
+            .eq("id", id)
+            .eq("workshop_id", WORKSHOP_ID);
+
+          btn.disabled = false;
+          btn.textContent = "حفظ الحالة";
+
+          if (msgEl) {
+            if (error) {
+              msgEl.style.color = "#f87171";
+              msgEl.textContent = `فشل التحديث: ${error.message}`;
+            } else {
+              msgEl.style.color = "#4ade80";
+              msgEl.textContent = `تم التحديث إلى: ${STEP_TEXT[nextStep]}`;
+            }
+          }
+        });
+      });
+
+      listEl.querySelectorAll(".save-date-btn").forEach((btn) => {
+        btn.addEventListener("click", async () => {
+          const id = btn.getAttribute("data-id");
+          const dateInput = listEl.querySelector(`.next-date-input[data-id="${id}"]`);
+          const msgEl = listEl.querySelector(`.row-msg[data-id="${id}"]`);
+          const nextDate = dateInput?.value || null;
+
+          btn.disabled = true;
+          btn.textContent = "جاري الحفظ...";
+
+          const { error } = await sbClient
+            .from("bookings")
+            .update({ next_service_date: nextDate })
+            .eq("id", id)
+            .eq("workshop_id", WORKSHOP_ID);
+
+          btn.disabled = false;
+          btn.textContent = "حفظ الموعد";
+
+          if (msgEl) {
+            if (error) {
+              msgEl.style.color = "#f87171";
+              msgEl.textContent = `تعذر حفظ الموعد: ${error.message}`;
+            } else {
+              const existing = rowsMap.get(String(id));
+              if (existing) existing.next_service_date = nextDate;
+              msgEl.style.color = "#4ade80";
+              msgEl.textContent = nextDate
+                ? `تم حفظ موعد الصيانة القادمة: ${nextDate}`
+                : "تم مسح موعد الصيانة القادمة.";
+            }
+          }
+        });
+      });
+
+      listEl.querySelectorAll(".send-reminder-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const id = btn.getAttribute("data-id");
+          const dateInput = listEl.querySelector(`.next-date-input[data-id="${id}"]`);
+          const msgEl = listEl.querySelector(`.row-msg[data-id="${id}"]`);
+          const row = rowsMap.get(String(id));
+          if (!row) return;
+
+          const phoneClean = cleanPhoneForWhatsApp(row.phone);
+          if (!phoneClean) {
+            if (msgEl) {
+              msgEl.style.color = "#f87171";
+              msgEl.textContent = "رقم جوال العميل غير متوفر أو غير صالح.";
+            }
+            return;
+          }
+
+          const reminderDate = dateInput?.value || row.next_service_date || "قريباً";
+          const text =
+            `مرحباً ${row.customer_name}، نذكرك من مركز لمسات الرياض (TP) بموعد إعادة صيانة سيارتك (${row.car_model} - ${row.service_type}) بتاريخ: ${reminderDate}. رقم التتبع الخاص بك: ${row.booking_code}. نسعد بخدمتك دائماً.`;
+
+          const waUrl = `https://wa.me/${phoneClean}?text=${encodeURIComponent(text)}`;
+          window.open(waUrl, "_blank", "noopener,noreferrer");
+          if (msgEl) {
+            msgEl.style.color = "#4ade80";
+            msgEl.textContent = "تم تجهيز رسالة التذكير وفتح واتساب.";
+          }
+        });
+      });
+
+      listEl.querySelectorAll(".del-btn").forEach((btn) => {
+        btn.addEventListener("click", async () => {
+          const id = btn.getAttribute("data-id");
+          if (!confirm("هل أنت متأكد من حذف هذا الحجز نهائياً؟")) return;
+
+          btn.disabled = true;
+          btn.textContent = "جاري الحذف...";
+
+          const { error } = await sbClient
+            .from("bookings")
+            .delete()
+            .eq("id", id)
+            .eq("workshop_id", WORKSHOP_ID);
+
+          if (error) {
+            btn.disabled = false;
+            btn.textContent = "حذف";
+            alert(`تعذر الحذف: ${error.message}`);
+          } else {
+            fetchBookings();
+          }
+        });
+      });
+    }
+
+    async function handleLoginSubmit(e) {
+      e.preventDefault();
+      clearErr();
+
+      if (!sbClient) {
+        showErr("تعذر تهيئة اتصال Supabase.");
+        return;
+      }
+
+      const email = (emailInput?.value || "").trim();
+      const password = passInput?.value || "";
+
+      if (!email || !password) {
+        showErr("يرجى إدخال البريد الإلكتروني وكلمة المرور.");
+        return;
+      }
+
+      if (loginBtn) {
+        loginBtn.disabled = true;
+        loginBtn.textContent = "جاري الدخول...";
+      }
+
+      const { data, error } = await sbClient.auth.signInWithPassword({
+        email,
+        password
+      });
+
+      if (loginBtn) {
+        loginBtn.disabled = false;
+        loginBtn.textContent = "دخول";
+      }
+
+      if (error) {
+        showErr(`فشل تسجيل الدخول: ${error.message}`);
+        return;
+      }
+
+      if (passInput) passInput.value = "";
+      showPanel(data?.user?.email || email);
+    }
+
+    async function checkExistingSession() {
+      if (!sbClient) return;
+      const { data } = await sbClient.auth.getSession();
+      const session = data?.session;
+      if (session?.user) {
+        showPanel(session.user.email || "");
+      }
+    }
+
+    if (loginForm) {
+      loginForm.addEventListener("submit", handleLoginSubmit);
+    }
+
+    if (logoutBtn) {
+      logoutBtn.addEventListener("click", async () => {
+        if (sbClient) {
+          await sbClient.auth.signOut();
+        }
+        if (passInput) passInput.value = "";
+        showLogin();
+      });
+    }
+
+    if (refreshBtn) {
+      refreshBtn.addEventListener("click", () => {
+        loadAdminMapSettings();
+        fetchBookings();
+        loadAdminMedia();
+      });
+    }
+
+    checkExistingSession();
   </script>
-  <script src="app.js"></script>
 </body>
 </html>
