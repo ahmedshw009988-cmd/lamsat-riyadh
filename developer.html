@@ -1,0 +1,745 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>إدارة الورش | واجهة المبرمج</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css" />
+  <style>
+    .dev-wrap {
+      max-width: 940px;
+      margin: 24px auto;
+      padding: 0 16px 48px;
+    }
+    .dev-card {
+      background: #18181b;
+      border: 1px solid #27272a;
+      border-radius: 16px;
+      padding: 20px;
+      margin-bottom: 16px;
+    }
+    .dev-title {
+      font-size: 22px;
+      font-weight: 900;
+      margin: 0 0 6px;
+    }
+    .dev-sub {
+      color: #a1a1aa;
+      font-size: 13px;
+      margin: 0;
+    }
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .result-box {
+      margin-top: 12px;
+      padding: 14px;
+      border-radius: 12px;
+      background: #111827;
+      border: 1px solid #374151;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      font-size: 13px;
+    }
+    .link-strip {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: #09090b;
+      border: 1px solid #27272a;
+      border-radius: 10px;
+      padding: 8px 10px;
+    }
+    .mono-ltr {
+      direction: ltr;
+      text-align: left;
+      font-size: 12px;
+      color: #fbbf24;
+      word-break: break-all;
+      flex: 1;
+    }
+    .workshop-row {
+      background: #111115;
+      border: 1px solid #27272a;
+      border-radius: 14px;
+      padding: 14px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .btn-secondary {
+      background: #27272a;
+      color: #f4f4f5;
+      padding: 9px 13px;
+      border-radius: 11px;
+      border: 1px solid #3f3f46;
+      font-weight: 700;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+    }
+    .btn-secondary:hover {
+      border-color: #f97316;
+      color: #fbbf24;
+    }
+    .btn-danger {
+      background: rgba(239, 68, 68, 0.14);
+      color: #f87171;
+      padding: 9px 13px;
+      border-radius: 11px;
+      border: 1px solid rgba(239, 68, 68, 0.35);
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+    }
+    .btn-danger:hover {
+      background: rgba(239, 68, 68, 0.25);
+      color: #fca5a5;
+    }
+    .btn-copy {
+      background: #1f2937;
+      color: #e5e7eb;
+      padding: 7px 11px;
+      border-radius: 9px;
+      border: 1px solid #374151;
+      font-weight: 700;
+      cursor: pointer;
+      font-size: 12px;
+    }
+    .btn-copy:hover {
+      border-color: #f97316;
+      color: #fbbf24;
+    }
+    .edit-box {
+      margin-top: 14px;
+      padding: 16px;
+      border-radius: 14px;
+      background: #111115;
+      border: 1px solid #f97316;
+    }
+    .hidden {
+      display: none !important;
+    }
+  </style>
+</head>
+<body>
+  <div class="dev-wrap">
+    <div class="dev-card">
+      <h1 class="dev-title">واجهة المبرمج — إضافة وتخصيص الورش</h1>
+      <p class="dev-sub">أضف ورشاً جديدة وخصّص الاسم والأيقونة والصورة والمكان وعدّلها أو احذفها وولّد روابطها مع نسخ سريع.</p>
+    </div>
+
+    <!-- تسجيل الدخول -->
+    <div id="devLoginBox" class="dev-card">
+      <p class="dev-sub" style="margin-bottom: 12px;">سجّل الدخول بحسابك في Supabase للوصول إلى إدارة الورش:</p>
+      <form id="devLoginForm" style="display: flex; flex-direction: column; gap: 10px;">
+        <input type="email" id="devEmail" placeholder="البريد الإلكتروني" required style="width: 100%;" />
+        <input type="password" id="devPassword" placeholder="كلمة المرور" required style="width: 100%;" />
+        <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+          <button type="submit" id="devLoginBtn" class="btn-orange">دخول</button>
+          <a href="./admin.html" class="btn-secondary">لوحة الإدارة</a>
+          <a href="./index.html" class="btn-secondary">صفحة الزوار</a>
+        </div>
+      </form>
+      <p id="devLoginErr" class="hidden" style="color: #f87171; font-size: 13px; margin: 10px 0 0;"></p>
+    </div>
+
+    <!-- محتوى واجهة المبرمج -->
+    <div id="devPanel" class="hidden">
+      <div class="dev-card" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
+        <div style="display: flex; gap: 8px; flex-wrap: wrap; align-items: center;">
+          <span id="devUserBadge" style="font-size: 12px; color: #a1a1aa;"></span>
+          <a href="./admin.html" class="btn-secondary">لوحة الإدارة</a>
+          <a href="./index.html" class="btn-secondary">صفحة الزوار</a>
+        </div>
+        <button type="button" id="devLogoutBtn" class="btn-secondary">تسجيل خروج</button>
+      </div>
+
+      <!-- نموذج إضافة وتخصيص ورشة -->
+      <div class="dev-card">
+        <h2 style="font-size: 16px; font-weight: 800; margin: 0 0 8px;">إضافة ورشة جديدة وتخصيص بياناتها</h2>
+        <p class="dev-sub" style="margin-bottom: 12px;">
+          أدخل اسم الورشة، ويمكنك تحديد الأيقونة والصورة من المعرض أو عبر رابط مباشر، وتحديد مكان الورشة ليتم تضمينها تلقائياً في الروابط المولّدة.
+        </p>
+        <form id="createWorkshopForm">
+          <div class="form-grid">
+            <input type="text" id="wsNameInput" placeholder="اسم الورشة (مثال: ورشة النور)" required />
+            <input type="text" id="wsLocationInput" placeholder="مكان الورشة (مثال: صنعاء - شارع الستين)" />
+            <input type="url" id="wsIconInput" placeholder="رابط أيقونة الموقع Favicon (اختياري)" dir="ltr" />
+            <input type="url" id="wsImageInput" placeholder="رابط صورة داخل الموقع (اختياري)" dir="ltr" />
+            <input type="text" id="wsOwnerInput" placeholder="owner_id (اختياري - افتراضياً حسابك)" dir="ltr" />
+          </div>
+
+          <div class="form-grid" style="margin-top: 4px;">
+            <label class="btn-secondary" style="cursor: pointer; justify-content: flex-start; gap: 8px;">
+              <span>اختيار أيقونة من المعرض</span>
+              <input type="file" id="wsIconFile" accept="image/*" style="display: none;" />
+            </label>
+
+            <label class="btn-secondary" style="cursor: pointer; justify-content: flex-start; gap: 8px;">
+              <span>اختيار صورة الموقع من المعرض</span>
+              <input type="file" id="wsImageFile" accept="image/*" style="display: none;" />
+            </label>
+          </div>
+          <p id="uploadAssetMsg" class="hidden" style="font-size: 12px; margin: 6px 0 10px;"></p>
+
+          <button type="submit" id="createWorkshopBtn" class="btn-orange">حفظ وإضافة الورشة</button>
+        </form>
+        <p id="createWsMsg" class="hidden" style="font-size: 13px; margin: 10px 0 0;"></p>
+        <div id="newWsLinksBox" class="result-box hidden"></div>
+      </div>
+
+      <!-- قائمة الورش الحالية -->
+      <div class="dev-card">
+        <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 12px;">
+          <h2 style="font-size: 16px; font-weight: 800; margin: 0;">الورش المرتبطة بحسابك</h2>
+          <button type="button" id="reloadWsBtn" class="btn-secondary">تحديث القائمة</button>
+        </div>
+
+        <p id="listActionMsg" class="hidden" style="font-size: 13px; margin: 0 0 10px;"></p>
+
+        <!-- صندوق تعديل الورشة -->
+        <div id="editWorkshopBox" class="edit-box hidden">
+          <h3 style="font-size: 15px; font-weight: 800; margin: 0 0 10px; color: #fbbf24;">تعديل بيانات الورشة</h3>
+          <form id="editWorkshopForm">
+            <input type="hidden" id="editWsId" />
+            <div class="form-grid">
+              <input type="text" id="editWsName" placeholder="اسم الورشة" required />
+              <input type="text" id="editWsLocation" placeholder="مكان الورشة (اختياري)" />
+              <input type="url" id="editWsIcon" placeholder="رابط الأيقونة Favicon (اختياري)" dir="ltr" />
+              <input type="url" id="editWsImage" placeholder="رابط صورة داخل الموقع (اختياري)" dir="ltr" />
+            </div>
+            <div class="form-grid" style="margin-top: 4px;">
+              <label class="btn-secondary" style="cursor: pointer; justify-content: flex-start; gap: 8px;">
+                <span>تغيير الأيقونة من المعرض</span>
+                <input type="file" id="editWsIconFile" accept="image/*" style="display: none;" />
+              </label>
+              <label class="btn-secondary" style="cursor: pointer; justify-content: flex-start; gap: 8px;">
+                <span>تغيير صورة الموقع من المعرض</span>
+                <input type="file" id="editWsImageFile" accept="image/*" style="display: none;" />
+              </label>
+            </div>
+            <div style="display: flex; gap: 8px; flex-wrap: wrap; margin-top: 6px;">
+              <button type="submit" id="saveEditWsBtn" class="btn-orange">حفظ التعديلات</button>
+              <button type="button" id="cancelEditWsBtn" class="btn-secondary">إلغاء</button>
+            </div>
+          </form>
+        </div>
+
+        <div id="workshopsListEl" style="display: flex; flex-direction: column; gap: 10px; margin-top: 10px;">
+          <p class="dev-sub">جاري تحميل الورش...</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script>
+    const SB_URL = "https://hxcnvvdgwgeekmdkblxo.supabase.co";
+    const SB_KEY = "sb_publishable_XNUxOuEz5CCDknGvQU1miQ_ASTL94Ei";
+    const STORAGE_BUCKET = "workshop-assets";
+    const sbClient = window.supabase ? window.supabase.createClient(SB_URL, SB_KEY) : null;
+
+    const loginBox = document.getElementById("devLoginBox");
+    const loginForm = document.getElementById("devLoginForm");
+    const emailInput = document.getElementById("devEmail");
+    const passInput = document.getElementById("devPassword");
+    const loginBtn = document.getElementById("devLoginBtn");
+    const loginErr = document.getElementById("devLoginErr");
+
+    const devPanel = document.getElementById("devPanel");
+    const userBadge = document.getElementById("devUserBadge");
+    const logoutBtn = document.getElementById("devLogoutBtn");
+
+    const createForm = document.getElementById("createWorkshopForm");
+    const wsNameInput = document.getElementById("wsNameInput");
+    const wsLocationInput = document.getElementById("wsLocationInput");
+    const wsIconInput = document.getElementById("wsIconInput");
+    const wsImageInput = document.getElementById("wsImageInput");
+    const wsOwnerInput = document.getElementById("wsOwnerInput");
+    const wsIconFile = document.getElementById("wsIconFile");
+    const wsImageFile = document.getElementById("wsImageFile");
+    const uploadAssetMsg = document.getElementById("uploadAssetMsg");
+    const createBtn = document.getElementById("createWorkshopBtn");
+    const createMsg = document.getElementById("createWsMsg");
+    const newWsLinksBox = document.getElementById("newWsLinksBox");
+
+    const reloadWsBtn = document.getElementById("reloadWsBtn");
+    const listActionMsg = document.getElementById("listActionMsg");
+    const editWorkshopBox = document.getElementById("editWorkshopBox");
+    const editWorkshopForm = document.getElementById("editWorkshopForm");
+    const editWsId = document.getElementById("editWsId");
+    const editWsName = document.getElementById("editWsName");
+    const editWsLocation = document.getElementById("editWsLocation");
+    const editWsIcon = document.getElementById("editWsIcon");
+    const editWsImage = document.getElementById("editWsImage");
+    const editWsIconFile = document.getElementById("editWsIconFile");
+    const editWsImageFile = document.getElementById("editWsImageFile");
+    const saveEditWsBtn = document.getElementById("saveEditWsBtn");
+    const cancelEditWsBtn = document.getElementById("cancelEditWsBtn");
+    const workshopsListEl = document.getElementById("workshopsListEl");
+
+    let cachedWorkshops = [];
+
+    function escapeHtml(str) {
+      return String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function showAssetMsg(text, isError = false) {
+      if (!uploadAssetMsg) return;
+      uploadAssetMsg.classList.remove("hidden");
+      uploadAssetMsg.style.color = isError ? "#f87171" : "#4ade80";
+      uploadAssetMsg.textContent = text;
+    }
+
+    function showListMsg(text, isError = false) {
+      if (!listActionMsg) return;
+      listActionMsg.classList.remove("hidden");
+      listActionMsg.style.color = isError ? "#f87171" : "#4ade80";
+      listActionMsg.textContent = text;
+    }
+
+    async function uploadImageFromGallery(file, targetInput, folderName) {
+      if (!file || !sbClient || !targetInput) return;
+
+      const { data: sessionData } = await sbClient.auth.getSession();
+      if (!sessionData?.session?.user) {
+        showAssetMsg("سجّل الدخول أولاً لرفع الصور من المعرض.", true);
+        return;
+      }
+
+      const rawExt = (file.name && file.name.includes("."))
+        ? file.name.split(".").pop().toLowerCase().replace(/[^a-z0-9]/g, "")
+        : "";
+      const mimeExt = (file.type || "").split("/")[1]?.toLowerCase().replace(/[^a-z0-9]/g, "") || "";
+      const ext = rawExt || mimeExt || "jpg";
+      const filePath = `${folderName}/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext}`;
+
+      showAssetMsg("جاري رفع الصورة من المعرض...");
+
+      const { error: uploadError } = await sbClient.storage
+        .from(STORAGE_BUCKET)
+        .upload(filePath, file, {
+          contentType: file.type || `image/${ext}`,
+          upsert: false
+        });
+
+      if (uploadError) {
+        showAssetMsg(`تعذر رفع الصورة: ${uploadError.message}`, true);
+        return;
+      }
+
+      const { data: pubData } = sbClient.storage
+        .from(STORAGE_BUCKET)
+        .getPublicUrl(filePath);
+
+      if (pubData?.publicUrl) {
+        targetInput.value = pubData.publicUrl;
+        showAssetMsg("تم رفع الصورة وتعبئة الرابط تلقائياً ✓");
+      } else {
+        showAssetMsg("تم الرفع لكن تعذر استخراج الرابط العام.", true);
+      }
+    }
+
+    wsIconFile?.addEventListener("change", (e) => {
+      const file = e.target.files?.[0];
+      if (file) uploadImageFromGallery(file, wsIconInput, "icons");
+      e.target.value = "";
+    });
+
+    wsImageFile?.addEventListener("change", (e) => {
+      const file = e.target.files?.[0];
+      if (file) uploadImageFromGallery(file, wsImageInput, "images");
+      e.target.value = "";
+    });
+
+    editWsIconFile?.addEventListener("change", (e) => {
+      const file = e.target.files?.[0];
+      if (file) uploadImageFromGallery(file, editWsIcon, "icons");
+      e.target.value = "";
+    });
+
+    editWsImageFile?.addEventListener("change", (e) => {
+      const file = e.target.files?.[0];
+      if (file) uploadImageFromGallery(file, editWsImage, "images");
+      e.target.value = "";
+    });
+
+    async function copyToClipboard(text, buttonEl) {
+      if (!text) return;
+      try {
+        await navigator.clipboard.writeText(text);
+      } catch (_) {
+        const temp = document.createElement("textarea");
+        temp.value = text;
+        document.body.appendChild(temp);
+        temp.select();
+        document.execCommand("copy");
+        document.body.removeChild(temp);
+      }
+      if (buttonEl) {
+        const prev = buttonEl.textContent;
+        buttonEl.textContent = "تم النسخ ✓";
+        setTimeout(() => {
+          buttonEl.textContent = prev;
+        }, 1500);
+      }
+    }
+
+    function showLoginErr(msg) {
+      if (!loginErr) return;
+      loginErr.textContent = msg;
+      loginErr.classList.remove("hidden");
+    }
+
+    function clearLoginErr() {
+      if (!loginErr) return;
+      loginErr.textContent = "";
+      loginErr.classList.add("hidden");
+    }
+
+    function buildUrl(targetFile, workshopId, meta = {}) {
+      const url = new URL(targetFile, window.location.href);
+      url.searchParams.set("workshop", workshopId);
+      if (meta.name) url.searchParams.set("name", meta.name);
+      if (meta.location) url.searchParams.set("loc", meta.location);
+      if (meta.icon) url.searchParams.set("icon", meta.icon);
+      if (meta.image) url.searchParams.set("img", meta.image);
+      return url.toString();
+    }
+
+    function renderCreatedLinks(workshop, meta = {}) {
+      if (!newWsLinksBox) return;
+      const fullMeta = { ...meta, name: meta.name || workshop.name };
+      const clientUrl = buildUrl("./index.html", workshop.id, fullMeta);
+      const adminUrl = buildUrl("./admin.html", workshop.id, fullMeta);
+
+      newWsLinksBox.classList.remove("hidden");
+      newWsLinksBox.innerHTML = `
+        <div><strong>الورشة:</strong> ${escapeHtml(workshop.name)}</div>
+        ${fullMeta.location ? `<div><strong>المكان:</strong> ${escapeHtml(fullMeta.location)}</div>` : ""}
+        <div class="link-strip">
+          <span class="mono-ltr">${escapeHtml(workshop.id)}</span>
+          <button type="button" class="btn-copy copy-trigger" data-copy="${escapeHtml(workshop.id)}">نسخ ID</button>
+        </div>
+        <div class="link-strip">
+          <span class="mono-ltr">${escapeHtml(clientUrl)}</span>
+          <button type="button" class="btn-copy copy-trigger" data-copy="${escapeHtml(clientUrl)}">نسخ</button>
+          <a href="${escapeHtml(clientUrl)}" class="btn-secondary">فتح صفحة الزوار</a>
+        </div>
+        <div class="link-strip">
+          <span class="mono-ltr">${escapeHtml(adminUrl)}</span>
+          <button type="button" class="btn-copy copy-trigger" data-copy="${escapeHtml(adminUrl)}">نسخ</button>
+          <a href="${escapeHtml(adminUrl)}" class="btn-secondary">فتح لوحة الإدارة</a>
+        </div>
+      `;
+
+      newWsLinksBox.querySelectorAll(".copy-trigger").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          copyToClipboard(btn.getAttribute("data-copy") || "", btn);
+        });
+      });
+    }
+
+    function openEditBox(workshop) {
+      if (!editWorkshopBox || !workshop) return;
+      editWsId.value = workshop.id || "";
+      editWsName.value = workshop.name || "";
+      editWsLocation.value = (wsLocationInput?.value || "").trim();
+      editWsIcon.value = (wsIconInput?.value || "").trim();
+      editWsImage.value = (wsImageInput?.value || "").trim();
+      editWorkshopBox.classList.remove("hidden");
+      editWorkshopBox.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    }
+
+    cancelEditWsBtn?.addEventListener("click", () => {
+      editWorkshopBox?.classList.add("hidden");
+    });
+
+    editWorkshopForm?.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (!sbClient) return;
+
+      const id = (editWsId?.value || "").trim();
+      const name = (editWsName?.value || "").trim();
+      if (!id || !name) return;
+
+      const location = (editWsLocation?.value || "").trim();
+      const icon = (editWsIcon?.value || "").trim();
+      const image = (editWsImage?.value || "").trim();
+
+      if (saveEditWsBtn) {
+        saveEditWsBtn.disabled = true;
+        saveEditWsBtn.textContent = "جاري التحديث...";
+      }
+
+      const { data, error } = await sbClient
+        .from("workshops")
+        .update({ name })
+        .eq("id", id)
+        .select("id, name, owner_id")
+        .single();
+
+      if (saveEditWsBtn) {
+        saveEditWsBtn.disabled = false;
+        saveEditWsBtn.textContent = "حفظ التعديلات";
+      }
+
+      if (error || !data) {
+        showListMsg(`تعذر تعديل الورشة: ${error?.message || "خطأ غير معروف"}`, true);
+        return;
+      }
+
+      showListMsg("تم تحديث بيانات الورشة بنجاح.");
+      editWorkshopBox?.classList.add("hidden");
+      renderCreatedLinks(data, { name, location, icon, image });
+      await loadWorkshops();
+    });
+
+    async function deleteWorkshop(id, name) {
+      if (!sbClient || !id) return;
+      const confirmed = confirm(`هل أنت متأكد من حذف الورشة "${name || id}" نهائياً؟`);
+      if (!confirmed) return;
+
+      const { error } = await sbClient
+        .from("workshops")
+        .delete()
+        .eq("id", id);
+
+      if (error) {
+        showListMsg(`تعذر حذف الورشة: ${error.message}`, true);
+        return;
+      }
+
+      if (editWsId?.value === id) {
+        editWorkshopBox?.classList.add("hidden");
+      }
+
+      showListMsg("تم حذف الورشة بنجاح.");
+      await loadWorkshops();
+    }
+
+    async function loadWorkshops() {
+      if (!workshopsListEl || !sbClient) return;
+      workshopsListEl.innerHTML = '<p class="dev-sub">جاري تحميل الورش...</p>';
+
+      const { data: sessionData } = await sbClient.auth.getSession();
+      const userId = sessionData?.session?.user?.id;
+      if (!userId) return;
+
+      const { data, error } = await sbClient
+        .from("workshops")
+        .select("id, name, owner_id")
+        .eq("owner_id", userId)
+        .order("id", { ascending: false });
+
+      if (error) {
+        workshopsListEl.innerHTML = `<p style="color:#f87171; font-size:13px;">تعذر جلب الورش: ${escapeHtml(error.message)}</p>`;
+        return;
+      }
+
+      cachedWorkshops = Array.isArray(data) ? data : [];
+
+      if (cachedWorkshops.length === 0) {
+        workshopsListEl.innerHTML = '<p class="dev-sub">لا توجد ورش مرتبطة بحسابك حالياً.</p>';
+        return;
+      }
+
+      workshopsListEl.innerHTML = cachedWorkshops.map((ws) => {
+        const clientUrl = buildUrl("./index.html", ws.id, { name: ws.name });
+        const adminUrl = buildUrl("./admin.html", ws.id, { name: ws.name });
+        return `
+          <div class="workshop-row">
+            <div>
+              <div style="font-weight: 800; font-size: 15px;">${escapeHtml(ws.name || "ورشة بدون اسم")}</div>
+              <div class="mono-ltr" style="color: #a1a1aa; margin-top: 2px;">${escapeHtml(ws.id)}</div>
+            </div>
+            <div style="display: flex; gap: 8px; flex-wrap: wrap; align-items: center;">
+              <button type="button" class="btn-copy ws-copy-btn" data-copy="${escapeHtml(ws.id)}">نسخ ID</button>
+              <a href="${escapeHtml(clientUrl)}" class="btn-secondary">صفحة الزوار</a>
+              <a href="${escapeHtml(adminUrl)}" class="btn-orange" style="padding: 9px 13px; font-size: 12px; text-decoration: none;">لوحة الإدارة</a>
+              <button type="button" class="btn-secondary ws-edit-btn" data-id="${escapeHtml(ws.id)}">تعديل</button>
+              <button type="button" class="btn-danger ws-delete-btn" data-id="${escapeHtml(ws.id)}" data-name="${escapeHtml(ws.name || "")}">حذف</button>
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      workshopsListEl.querySelectorAll(".ws-copy-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          copyToClipboard(btn.getAttribute("data-copy") || "", btn);
+        });
+      });
+
+      workshopsListEl.querySelectorAll(".ws-edit-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const wsId = btn.getAttribute("data-id");
+          const found = cachedWorkshops.find((item) => String(item.id) === String(wsId));
+          if (found) openEditBox(found);
+        });
+      });
+
+      workshopsListEl.querySelectorAll(".ws-delete-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const wsId = btn.getAttribute("data-id");
+          const wsName = btn.getAttribute("data-name");
+          deleteWorkshop(wsId, wsName);
+        });
+      });
+    }
+
+    function openDevPanel(emailText) {
+      if (userBadge) userBadge.textContent = `الحساب: ${emailText}`;
+      loginBox?.classList.add("hidden");
+      devPanel?.classList.remove("hidden");
+      loadWorkshops();
+    }
+
+    function openDevLogin() {
+      if (userBadge) userBadge.textContent = "";
+      devPanel?.classList.add("hidden");
+      loginBox?.classList.remove("hidden");
+    }
+
+    loginForm?.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      clearLoginErr();
+      if (!sbClient) {
+        showLoginErr("تعذر تهيئة اتصال Supabase.");
+        return;
+      }
+
+      const email = (emailInput?.value || "").trim();
+      const password = passInput?.value || "";
+      if (!email || !password) {
+        showLoginErr("أدخل البريد الإلكتروني وكلمة المرور.");
+        return;
+      }
+
+      if (loginBtn) {
+        loginBtn.disabled = true;
+        loginBtn.textContent = "جاري الدخول...";
+      }
+
+      const { data, error } = await sbClient.auth.signInWithPassword({ email, password });
+
+      if (loginBtn) {
+        loginBtn.disabled = false;
+        loginBtn.textContent = "دخول";
+      }
+
+      if (error) {
+        showLoginErr(`فشل الدخول: ${error.message}`);
+        return;
+      }
+
+      if (passInput) passInput.value = "";
+      openDevPanel(data?.user?.email || email);
+    });
+
+    logoutBtn?.addEventListener("click", async () => {
+      if (sbClient) await sbClient.auth.signOut();
+      openDevLogin();
+    });
+
+    reloadWsBtn?.addEventListener("click", loadWorkshops);
+
+    createForm?.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (!sbClient || !createMsg) return;
+
+      const name = (wsNameInput?.value || "").trim();
+      if (!name) return;
+
+      const location = (wsLocationInput?.value || "").trim();
+      const icon = (wsIconInput?.value || "").trim();
+      const image = (wsImageInput?.value || "").trim();
+
+      createMsg.classList.add("hidden");
+      newWsLinksBox?.classList.add("hidden");
+
+      if (createBtn) {
+        createBtn.disabled = true;
+        createBtn.textContent = "جاري الحفظ...";
+      }
+
+      const { data: sessionData } = await sbClient.auth.getSession();
+      const currentUserId = sessionData?.session?.user?.id || null;
+      const customOwner = (wsOwnerInput?.value || "").trim();
+      const ownerId = customOwner || currentUserId;
+
+      if (!ownerId) {
+        if (createBtn) {
+          createBtn.disabled = false;
+          createBtn.textContent = "حفظ وإضافة الورشة";
+        }
+        createMsg.classList.remove("hidden");
+        createMsg.style.color = "#f87171";
+        createMsg.textContent = "تعذر تحديد owner_id. يرجى تسجيل الدخول أو إدخال معرّف المالك.";
+        return;
+      }
+
+      const { data, error } = await sbClient
+        .from("workshops")
+        .insert([{ name, owner_id: ownerId }])
+        .select("id, name, owner_id")
+        .single();
+
+      if (createBtn) {
+        createBtn.disabled = false;
+        createBtn.textContent = "حفظ وإضافة الورشة";
+      }
+
+      createMsg.classList.remove("hidden");
+
+      if (error || !data) {
+        createMsg.style.color = "#f87171";
+        createMsg.textContent = `تعذر إضافة الورشة: ${error?.message || "خطأ غير معروف"}`;
+        return;
+      }
+
+      createMsg.style.color = "#4ade80";
+      createMsg.textContent = "تمت إضافة الورشة بنجاح.";
+      renderCreatedLinks(data, { name, location, icon, image });
+
+      if (wsNameInput) wsNameInput.value = "";
+      if (wsLocationInput) wsLocationInput.value = "";
+      if (wsIconInput) wsIconInput.value = "";
+      if (wsImageInput) wsImageInput.value = "";
+      if (wsOwnerInput) wsOwnerInput.value = "";
+      uploadAssetMsg?.classList.add("hidden");
+      await loadWorkshops();
+    });
+
+    (async () => {
+      if (!sbClient) return;
+      const { data } = await sbClient.auth.getSession();
+      if (data?.session?.user) {
+        openDevPanel(data.session.user.email || "");
+      }
+    })();
+  </script>
+</body>
+</html>
