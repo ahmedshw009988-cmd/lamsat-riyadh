@@ -4,8 +4,6 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>إدارة الورشة | لوحة المدير</title>
-  <link rel="icon" type="image/jpeg" href="https://lamsat-riyadh.netlify.app/logo.jpg" />
-  <link rel="apple-touch-icon" href="https://lamsat-riyadh.netlify.app/logo.jpg" />
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
@@ -120,18 +118,20 @@
     }
   </style>
 </head>
-<body data-workshop-id="6baa29ba-b90d-461d-97c7-37bce896106c">
+<body>
   <div class="admin-wrap">
     <div class="admin-header">
       <div class="admin-logo-box">
         <img
-          src="logo.jpg"
-          alt="شعار لمسات الرياض"
-          style="width: 100%; height: 100%; object-fit: cover; display: block;"
+          id="adminHeaderLogo"
+          src=""
+          alt=""
+          style="width: 100%; height: 100%; object-fit: cover; display: none;"
+          onload="this.style.display='block'; this.nextElementSibling.style.display='none';"
           onerror="this.style.display='none'; this.nextElementSibling.style.display='block';"
         />
         <svg
-          style="display:none; width:22px; height:22px;"
+          style="display:block; width:22px; height:22px;"
           viewBox="0 0 24 24"
           fill="none"
           stroke="#f97316"
@@ -143,7 +143,7 @@
           <path d="M3.34 19a10 10 0 1 1 17.32 0" />
         </svg>
       </div>
-      <h1 style="font-size: 22px; font-weight: 900; margin: 0;">لوحة تحكم المدير — إدارة الحجوزات والمعرض</h1>
+      <h1 id="adminHeaderTitle" style="font-size: 22px; font-weight: 900; margin: 0;">لوحة تحكم المدير</h1>
     </div>
 
     <!-- شاشة الدخول -->
@@ -154,7 +154,7 @@
         <input type="password" id="adminPassInput" placeholder="كلمة المرور" required style="width: 100%;" />
         <div style="display: flex; gap: 8px; flex-wrap: wrap;">
           <button type="submit" id="adminLoginBtn" class="btn-orange">دخول</button>
-          <a href="https://lamsat-riyadh.netlify.app/" class="btn-secondary">الذهاب إلى الموقع</a>
+          <a href="index.html" class="btn-secondary admin-site-link">الذهاب إلى الموقع</a>
         </div>
       </form>
       <p id="adminLoginError" class="hidden" style="color: #f87171; font-size: 13px; margin: 10px 0 0;"></p>
@@ -164,22 +164,69 @@
     <div id="adminPanelContent" class="hidden">
       <div class="admin-card" style="display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;">
         <div style="display: flex; gap: 8px; flex-wrap: wrap; align-items: center;">
-          <button type="button" id="refreshBookingsBtn" class="btn-orange">تحديث البيانات</button>
-          <a href="https://lamsat-riyadh.netlify.app/" class="btn-secondary">الذهاب إلى الموقع</a>
+          <button type="button" id="openBookingsBtn" class="btn-orange">
+            الحجوزات <span id="bookingsBadgeCount"></span>
+          </button>
+          <button type="button" id="refreshBookingsBtn" class="btn-secondary">تحديث البيانات</button>
+          <a href="index.html" class="btn-secondary admin-site-link">الذهاب إلى الموقع</a>
           <span id="adminUserEmail" style="font-size: 12px; color: #a1a1aa;"></span>
         </div>
         <button type="button" id="adminLogoutBtn" class="btn-secondary">تسجيل خروج</button>
       </div>
 
-      <!-- موقع الورشة على خريطة جوجل -->
+      <!-- إعدادات الورشة وموقعها على خريطة جوجل -->
       <div class="admin-card">
-        <h2 style="font-size: 18px; font-weight: 900; margin: 0 0 12px; color: #ffffff;">موقع الورشة على خريطة جوجل</h2>
+        <h2 style="font-size: 18px; font-weight: 900; margin: 0 0 12px; color: #ffffff;">بيانات الورشة وموقعها على خريطة جوجل</h2>
         <form id="mapSettingsForm" style="display: flex; flex-direction: column; gap: 10px;">
-          <input type="text" id="mapLocationLabelInput" placeholder="وصف الموقع (مثال: الرياض - شارع الغرابي)" style="width: 100%;" />
-          <input type="text" id="mapUrlInput" placeholder="الصق رابط خرائط جوجل أو الإحداثيات (مثال: 24.6333,46.7167)" style="width: 100%;" />
-          <button type="submit" id="saveMapBtn" class="btn-orange">حفظ موقع الخريطة</button>
+          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px;">
+            <input type="text" id="workshopIdInput" placeholder="معرّف الورشة (workshop_id)" style="width: 100%;" />
+            <input type="text" id="workshopNameInput" placeholder="اسم الورشة" style="width: 100%;" />
+            <input type="text" id="workshopPhoneInput" placeholder="رقم الجوال / واتساب" style="width: 100%;" />
+          </div>
+          <input type="text" id="workshopTaglineInput" placeholder="وصف قصير أسفل الاسم (اختياري)" style="width: 100%;" />
+          <input type="text" id="heroBadgeInput" placeholder="الشارة أعلى العنوان الرئيسي (اختياري)" style="width: 100%;" />
+          <input type="text" id="heroTitleInput" placeholder="العنوان الرئيسي في الواجهة (اختياري)" style="width: 100%;" />
+          <textarea id="heroDescInput" rows="2" placeholder="الوصف التمهيدي في الواجهة (اختياري)" style="width: 100%;"></textarea>
+          <input type="text" id="mapLocationLabelInput" placeholder="وصف الموقع / العنوان" style="width: 100%;" />
+          <input type="text" id="mapUrlInput" placeholder="رابط خرائط جوجل أو الإحداثيات" style="width: 100%;" />
+          <button type="submit" id="saveMapBtn" class="btn-orange">حفظ بيانات الورشة</button>
         </form>
         <p id="mapSaveMsg" style="font-size: 13px; margin: 10px 0 0;"></p>
+      </div>
+
+      <!-- إدارة خدمات الورشة -->
+      <div class="admin-card">
+        <h2 style="font-size: 18px; font-weight: 900; margin: 0 0 12px; color: #ffffff;">إدارة خدمات الورشة</h2>
+        <form id="serviceForm" style="display: flex; flex-direction: column; gap: 10px;">
+          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px;">
+            <input type="text" id="serviceTitleInput" placeholder="اسم الخدمة" required style="width: 100%;" />
+            <input type="text" id="servicePriceInput" placeholder="السعر أو التقدير (اختياري)" style="width: 100%;" />
+          </div>
+          <input type="text" id="serviceDescInput" placeholder="وصف مختصر للخدمة (اختياري)" style="width: 100%;" />
+          <button type="submit" id="saveServiceBtn" class="btn-orange">إضافة الخدمة</button>
+        </form>
+        <p id="serviceSaveMsg" style="font-size: 13px; margin: 10px 0 0;"></p>
+
+        <div id="adminServicesList" style="display: flex; flex-direction: column; gap: 10px; margin-top: 16px;"></div>
+      </div>
+
+      <!-- إدارة بطاقات الخصم -->
+      <div class="admin-card">
+        <h2 style="font-size: 18px; font-weight: 900; margin: 0 0 12px; color: #ffffff;">إدارة بطاقات الخصم</h2>
+        <form id="discountCardForm" style="display: flex; flex-direction: column; gap: 10px;">
+          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px;">
+            <input type="text" id="discountTitleInput" placeholder="عنوان البطاقة" required style="width: 100%;" />
+            <input type="text" id="discountValueInput" placeholder="قيمة أو نسبة الخصم" required style="width: 100%;" />
+          </div>
+          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px;">
+            <input type="text" id="discountCodeInput" placeholder="كود البطاقة (اختياري)" dir="ltr" style="width: 100%;" />
+            <input type="date" id="discountExpiresInput" style="width: 100%;" />
+          </div>
+          <button type="submit" id="saveDiscountCardBtn" class="btn-orange">إضافة بطاقة الخصم</button>
+        </form>
+        <p id="discountCardMsg" style="font-size: 13px; margin: 10px 0 0;"></p>
+
+        <div id="adminDiscountCardsList" style="display: flex; flex-direction: column; gap: 10px; margin-top: 16px;"></div>
       </div>
 
       <!-- إضافة صورة أو فيديو لأعمال الورشة -->
@@ -191,9 +238,9 @@
               <option value="image">صورة</option>
               <option value="video">فيديو</option>
             </select>
-            <input type="text" id="mediaCategory" placeholder="نوع الخدمة (مثال: سمكرة ودهان)" style="width: 100%;" />
+            <input type="text" id="mediaCategory" placeholder="نوع الخدمة" style="width: 100%;" />
           </div>
-          <input type="text" id="mediaTitle" placeholder="عنوان العمل (مثال: رش فرن سوناتا 2023)" required style="width: 100%;" />
+          <input type="text" id="mediaTitle" placeholder="عنوان العمل" required style="width: 100%;" />
           <input type="text" id="mediaDesc" placeholder="وصف مختصر (اختياري)" style="width: 100%;" />
           <input type="file" id="mediaFileInput" accept="image/*,video/*" required style="width: 100%;" />
           <button type="submit" id="mediaUploadBtn" class="btn-orange">رفع ونشر في المعرض</button>
@@ -203,8 +250,14 @@
         <div id="adminMediaList" style="display: flex; flex-direction: column; gap: 10px; margin-top: 16px;"></div>
       </div>
 
-      <!-- قائمة الحجوزات -->
-      <div id="adminBookingsList" style="display: flex; flex-direction: column; gap: 14px;"></div>
+      <!-- قسم الحجوزات (يظهر وينتقل إليه عند الضغط على زر الحجوزات) -->
+      <div id="adminBookingsSection" class="admin-card hidden" style="margin-top: 14px;">
+        <div style="display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 12px;">
+          <h2 style="font-size: 18px; font-weight: 900; margin: 0; color: #ffffff;">الحجوزات</h2>
+          <button type="button" id="hideBookingsBtn" class="btn-secondary">إخفاء</button>
+        </div>
+        <div id="adminBookingsList" style="display: flex; flex-direction: column; gap: 14px;"></div>
+      </div>
     </div>
   </div>
 
@@ -212,21 +265,53 @@
   <script>
     const SB_URL = "https://hxcnvvdgwgeekmdkblxo.supabase.co";
     const SB_KEY = "sb_publishable_XNUxOuEz5CCDknGvQU1miQ_ASTL94Ei";
-    const DEFAULT_WORKSHOP_ID = "6baa29ba-b90d-461d-97c7-37bce896106c";
     const BUCKET_NAME = "workshop-assets";
 
+    const urlParams = new URLSearchParams(window.location.search);
+
     function resolveWorkshopId() {
-      const params = new URLSearchParams(window.location.search);
-      const fromUrl = (params.get("workshop") || params.get("workshop_id") || "").trim();
+      const fromUrl = (urlParams.get("workshop") || urlParams.get("workshop_id") || "").trim();
       if (fromUrl) return fromUrl;
-
-      const fromBody = (document.body?.dataset?.workshopId || "").trim();
-      if (fromBody) return fromBody;
-
-      return DEFAULT_WORKSHOP_ID;
+      return "";
     }
 
-    const WORKSHOP_ID = resolveWorkshopId();
+    let activeWorkshopId = resolveWorkshopId();
+    let currentWorkshopName = (urlParams.get("name") || "").trim();
+
+    function applyHeaderBranding() {
+      const titleEl = document.getElementById("adminHeaderTitle");
+      if (titleEl) {
+        titleEl.textContent = currentWorkshopName
+          ? `لوحة تحكم المدير — ${currentWorkshopName}`
+          : "لوحة تحكم المدير";
+      }
+      document.title = currentWorkshopName
+        ? `إدارة ${currentWorkshopName} | لوحة المدير`
+        : "إدارة الورشة | لوحة المدير";
+
+      const imgParam = (urlParams.get("img") || urlParams.get("icon") || "").trim();
+      const logoImg = document.getElementById("adminHeaderLogo");
+      if (imgParam && logoImg) {
+        logoImg.src = imgParam;
+      }
+    }
+    applyHeaderBranding();
+
+    function syncSiteLinks() {
+      const paramsOut = new URLSearchParams();
+      if (activeWorkshopId) paramsOut.set("workshop", activeWorkshopId);
+      const nameParam = (urlParams.get("name") || "").trim();
+      const locParam = (urlParams.get("loc") || "").trim();
+      if (nameParam) paramsOut.set("name", nameParam);
+      if (locParam) paramsOut.set("loc", locParam);
+
+      const queryStr = paramsOut.toString();
+      const targetUrl = queryStr ? `index.html?${queryStr}` : "index.html";
+      document.querySelectorAll(".admin-site-link").forEach((link) => {
+        link.href = targetUrl;
+      });
+    }
+    syncSiteLinks();
 
     const STEP_TEXT = {
       1: "1. تم استلام السيارة في الورشة",
@@ -248,13 +333,45 @@
     const userEmailEl = document.getElementById("adminUserEmail");
     const logoutBtn = document.getElementById("adminLogoutBtn");
     const refreshBtn = document.getElementById("refreshBookingsBtn");
+    const openBookingsBtn = document.getElementById("openBookingsBtn");
+    const hideBookingsBtn = document.getElementById("hideBookingsBtn");
+    const adminBookingsSection = document.getElementById("adminBookingsSection");
+    const bookingsBadgeCount = document.getElementById("bookingsBadgeCount");
     const listEl = document.getElementById("adminBookingsList");
 
     const mapSettingsForm = document.getElementById("mapSettingsForm");
+    const workshopIdInput = document.getElementById("workshopIdInput");
+    const workshopNameInput = document.getElementById("workshopNameInput");
+    const workshopPhoneInput = document.getElementById("workshopPhoneInput");
+    const workshopTaglineInput = document.getElementById("workshopTaglineInput");
+    const heroBadgeInput = document.getElementById("heroBadgeInput");
+    const heroTitleInput = document.getElementById("heroTitleInput");
+    const heroDescInput = document.getElementById("heroDescInput");
     const mapLocationLabelInput = document.getElementById("mapLocationLabelInput");
     const mapUrlInput = document.getElementById("mapUrlInput");
     const saveMapBtn = document.getElementById("saveMapBtn");
     const mapSaveMsg = document.getElementById("mapSaveMsg");
+
+    if (workshopIdInput && activeWorkshopId) {
+      workshopIdInput.value = activeWorkshopId;
+    }
+
+    const serviceForm = document.getElementById("serviceForm");
+    const serviceTitleInput = document.getElementById("serviceTitleInput");
+    const servicePriceInput = document.getElementById("servicePriceInput");
+    const serviceDescInput = document.getElementById("serviceDescInput");
+    const saveServiceBtn = document.getElementById("saveServiceBtn");
+    const serviceSaveMsg = document.getElementById("serviceSaveMsg");
+    const adminServicesList = document.getElementById("adminServicesList");
+
+    const discountCardForm = document.getElementById("discountCardForm");
+    const discountTitleInput = document.getElementById("discountTitleInput");
+    const discountValueInput = document.getElementById("discountValueInput");
+    const discountCodeInput = document.getElementById("discountCodeInput");
+    const discountExpiresInput = document.getElementById("discountExpiresInput");
+    const saveDiscountCardBtn = document.getElementById("saveDiscountCardBtn");
+    const discountCardMsg = document.getElementById("discountCardMsg");
+    const adminDiscountCardsList = document.getElementById("adminDiscountCardsList");
 
     const mediaUploadForm = document.getElementById("mediaUploadForm");
     const mediaUploadBtn = document.getElementById("mediaUploadBtn");
@@ -282,35 +399,310 @@
       errorEl.classList.add("hidden");
     }
 
-    function showPanel(emailText) {
+    async function updateBookingsBadge() {
+      if (!sbClient || !bookingsBadgeCount || !activeWorkshopId) return;
+      try {
+        const { count, error } = await sbClient
+          .from("bookings")
+          .select("id", { count: "exact", head: true })
+          .eq("workshop_id", activeWorkshopId);
+
+        if (!error && typeof count === "number") {
+          bookingsBadgeCount.textContent = `(${count})`;
+        }
+      } catch (_) {}
+    }
+
+    async function showPanel(emailText) {
       if (userEmailEl && emailText) {
         userEmailEl.textContent = `الحساب: ${emailText}`;
       }
       loginBox?.classList.add("hidden");
       panelContent?.classList.remove("hidden");
-      loadAdminMapSettings();
-      fetchBookings();
-      loadAdminMedia();
+      await Promise.all([
+        loadAdminMapSettings(),
+        loadAdminServices(),
+        loadAdminDiscountCards(),
+        updateBookingsBadge(),
+        loadAdminMedia()
+      ]);
     }
 
     function showLogin() {
       if (userEmailEl) userEmailEl.textContent = "";
+      adminBookingsSection?.classList.add("hidden");
       panelContent?.classList.add("hidden");
       loginBox?.classList.remove("hidden");
     }
 
-    async function loadAdminMapSettings() {
-      if (!sbClient) return;
-      const { data } = await sbClient
-        .from("workshop_settings")
-        .select("map_url, location_label")
-        .eq("workshop_id", WORKSHOP_ID)
-        .maybeSingle();
+    async function loadAdminServices() {
+      if (!adminServicesList || !sbClient) return;
+      if (!activeWorkshopId) {
+        adminServicesList.innerHTML = "";
+        return;
+      }
+      adminServicesList.innerHTML = '<p style="color:#a1a1aa; font-size:13px;">جاري تحميل الخدمات...</p>';
 
-      if (data) {
+      const { data, error } = await sbClient
+        .from("services")
+        .select("*")
+        .eq("workshop_id", activeWorkshopId)
+        .order("id", { ascending: false });
+
+      if (error) {
+        adminServicesList.innerHTML = `<p style="color:#f87171; font-size:13px;">تعذر تحميل الخدمات: ${escapeHtml(error.message)}</p>`;
+        return;
+      }
+
+      const items = Array.isArray(data) ? data : [];
+      if (items.length === 0) {
+        adminServicesList.innerHTML = '<p style="color:#a1a1aa; font-size:13px;">لم تتم إضافة خدمات لهذه الورشة بعد.</p>';
+        return;
+      }
+
+      adminServicesList.innerHTML = items.map((srv) => `
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; background:#111115; border:1px solid #27272a; padding:12px; border-radius:12px;">
+          <div>
+            <strong style="color:#fbbf24; font-size:14px;">${escapeHtml(srv.title)}</strong>
+            ${srv.price ? `<span style="color:#4ade80; font-size:12px; margin-right:8px;">(${escapeHtml(srv.price)})</span>` : ""}
+            ${srv.description ? `<div style="font-size:12px; color:#a1a1aa; margin-top:2px;">${escapeHtml(srv.description)}</div>` : ""}
+          </div>
+          <button type="button" class="del-service-btn btn-danger" data-id="${escapeHtml(srv.id)}">حذف</button>
+        </div>
+      `).join("");
+
+      adminServicesList.querySelectorAll(".del-service-btn").forEach((btn) => {
+        btn.addEventListener("click", async () => {
+          const id = btn.getAttribute("data-id");
+          if (!confirm("هل أنت متأكد من حذف هذه الخدمة؟")) return;
+          btn.disabled = true;
+          btn.textContent = "جاري الحذف...";
+
+          const { error: delError } = await sbClient
+            .from("services")
+            .delete()
+            .eq("id", id)
+            .eq("workshop_id", activeWorkshopId);
+
+          if (delError) {
+            btn.disabled = false;
+            btn.textContent = "حذف";
+            alert("تعذر الحذف: " + delError.message);
+          } else {
+            loadAdminServices();
+          }
+        });
+      });
+    }
+
+    if (serviceForm) {
+      serviceForm.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        if (!sbClient || !activeWorkshopId) return;
+
+        const title = (serviceTitleInput?.value || "").trim();
+        const price = (servicePriceInput?.value || "").trim();
+        const description = (serviceDescInput?.value || "").trim();
+        if (!title) return;
+
+        if (saveServiceBtn) {
+          saveServiceBtn.disabled = true;
+          saveServiceBtn.textContent = "جاري الإضافة...";
+        }
+        if (serviceSaveMsg) serviceSaveMsg.textContent = "";
+
+        const { error } = await sbClient.from("services").insert([{
+          workshop_id: activeWorkshopId,
+          title,
+          price: price || null,
+          description: description || null
+        }]);
+
+        if (saveServiceBtn) {
+          saveServiceBtn.disabled = false;
+          saveServiceBtn.textContent = "إضافة الخدمة";
+        }
+
+        if (serviceSaveMsg) {
+          if (error) {
+            serviceSaveMsg.style.color = "#f87171";
+            serviceSaveMsg.textContent = "تعذر إضافة الخدمة: " + error.message;
+          } else {
+            serviceSaveMsg.style.color = "#4ade80";
+            serviceSaveMsg.textContent = "تمت إضافة الخدمة بنجاح.";
+            serviceForm.reset();
+            loadAdminServices();
+          }
+        }
+      });
+    }
+
+    async function loadAdminDiscountCards() {
+      if (!adminDiscountCardsList || !sbClient) return;
+      if (!activeWorkshopId) {
+        adminDiscountCardsList.innerHTML = "";
+        return;
+      }
+      adminDiscountCardsList.innerHTML = '<p style="color:#a1a1aa; font-size:13px;">جاري تحميل بطاقات الخصم...</p>';
+
+      const { data, error } = await sbClient
+        .from("discount_cards")
+        .select("*")
+        .eq("workshop_id", activeWorkshopId)
+        .order("id", { ascending: false });
+
+      if (error) {
+        adminDiscountCardsList.innerHTML = `<p style="color:#f87171; font-size:13px;">تعذر تحميل بطاقات الخصم: ${escapeHtml(error.message)}</p>`;
+        return;
+      }
+
+      const cards = Array.isArray(data) ? data : [];
+      if (cards.length === 0) {
+        adminDiscountCardsList.innerHTML = '<p style="color:#a1a1aa; font-size:13px;">لا توجد بطاقات خصم مضافة لهذه الورشة بعد.</p>';
+        return;
+      }
+
+      adminDiscountCardsList.innerHTML = cards.map((card) => {
+        const active = card.is_active !== false;
+        return `
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; background:#111115; border:1px solid #27272a; padding:12px; border-radius:12px;">
+            <div>
+              <strong style="color:#fbbf24; font-size:14px;">${escapeHtml(card.title)}</strong>
+              <span style="color:#4ade80; font-size:12px; font-weight:800; margin-right:8px;">(${escapeHtml(card.discount_text)})</span>
+              <span style="font-size:11px; padding:2px 8px; border-radius:999px; margin-right:6px; background:${active ? "rgba(74,222,128,0.14)" : "rgba(161,161,170,0.16)"}; color:${active ? "#4ade80" : "#a1a1aa"};">
+                ${active ? "مفعّلة" : "معطّلة"}
+              </span>
+              <div style="font-size:12px; color:#a1a1aa; margin-top:3px;">
+                ${card.code ? `الكود: <strong style="color:#e4e4e7;">${escapeHtml(card.code)}</strong>` : ""}
+                ${card.expires_at ? `${card.code ? " | " : ""}تنتهي في: ${escapeHtml(card.expires_at)}` : ""}
+              </div>
+            </div>
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <button type="button" class="toggle-card-btn btn-secondary" data-id="${escapeHtml(card.id)}" data-active="${active ? "true" : "false"}">
+                ${active ? "تعطيل" : "تفعيل"}
+              </button>
+              <button type="button" class="del-card-btn btn-danger" data-id="${escapeHtml(card.id)}">حذف</button>
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      adminDiscountCardsList.querySelectorAll(".toggle-card-btn").forEach((btn) => {
+        btn.addEventListener("click", async () => {
+          const id = btn.getAttribute("data-id");
+          const currentActive = btn.getAttribute("data-active") === "true";
+          btn.disabled = true;
+
+          const { error: updError } = await sbClient
+            .from("discount_cards")
+            .update({ is_active: !currentActive })
+            .eq("id", id)
+            .eq("workshop_id", activeWorkshopId);
+
+          btn.disabled = false;
+          if (updError) {
+            alert("تعذر تحديث حالة البطاقة: " + updError.message);
+          } else {
+            loadAdminDiscountCards();
+          }
+        });
+      });
+
+      adminDiscountCardsList.querySelectorAll(".del-card-btn").forEach((btn) => {
+        btn.addEventListener("click", async () => {
+          const id = btn.getAttribute("data-id");
+          if (!confirm("هل أنت متأكد من حذف بطاقة الخصم هذه؟")) return;
+          btn.disabled = true;
+          btn.textContent = "جاري الحذف...";
+
+          const { error: delError } = await sbClient
+            .from("discount_cards")
+            .delete()
+            .eq("id", id)
+            .eq("workshop_id", activeWorkshopId);
+
+          if (delError) {
+            btn.disabled = false;
+            btn.textContent = "حذف";
+            alert("تعذر حذف البطاقة: " + delError.message);
+          } else {
+            loadAdminDiscountCards();
+          }
+        });
+      });
+    }
+
+    if (discountCardForm) {
+      discountCardForm.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        if (!sbClient || !activeWorkshopId) return;
+
+        const title = (discountTitleInput?.value || "").trim();
+        const discountText = (discountValueInput?.value || "").trim();
+        const code = (discountCodeInput?.value || "").trim().toUpperCase();
+        const expiresAt = (discountExpiresInput?.value || "").trim();
+        if (!title || !discountText) return;
+
+        if (saveDiscountCardBtn) {
+          saveDiscountCardBtn.disabled = true;
+          saveDiscountCardBtn.textContent = "جاري الإضافة...";
+        }
+        if (discountCardMsg) discountCardMsg.textContent = "";
+
+        const { error } = await sbClient.from("discount_cards").insert([{
+          workshop_id: activeWorkshopId,
+          title,
+          discount_text: discountText,
+          code: code || null,
+          expires_at: expiresAt || null,
+          is_active: true
+        }]);
+
+        if (saveDiscountCardBtn) {
+          saveDiscountCardBtn.disabled = false;
+          saveDiscountCardBtn.textContent = "إضافة بطاقة الخصم";
+        }
+
+        if (discountCardMsg) {
+          if (error) {
+            discountCardMsg.style.color = "#f87171";
+            discountCardMsg.textContent = "تعذر إضافة بطاقة الخصم: " + error.message;
+          } else {
+            discountCardMsg.style.color = "#4ade80";
+            discountCardMsg.textContent = "تمت إضافة بطاقة الخصم بنجاح.";
+            discountCardForm.reset();
+            loadAdminDiscountCards();
+          }
+        }
+      });
+    }
+
+    async function loadAdminMapSettings() {
+      if (!sbClient || !activeWorkshopId) return;
+      try {
+        const { data, error } = await sbClient
+          .from("workshop_settings")
+          .select("*")
+          .eq("workshop_id", activeWorkshopId)
+          .maybeSingle();
+
+        if (error || !data) return;
+
+        if (workshopIdInput) workshopIdInput.value = activeWorkshopId;
+        const wName = String(data.workshop_name || data.name || "").trim();
+        if (wName) {
+          currentWorkshopName = wName;
+          if (workshopNameInput) workshopNameInput.value = wName;
+          applyHeaderBranding();
+        }
+        if (workshopPhoneInput) workshopPhoneInput.value = data.phone || data.whatsapp || "";
+        if (workshopTaglineInput) workshopTaglineInput.value = data.tagline || data.subtitle || "";
+        if (heroBadgeInput) heroBadgeInput.value = data.hero_badge || "";
+        if (heroTitleInput) heroTitleInput.value = data.hero_title || "";
+        if (heroDescInput) heroDescInput.value = data.hero_desc || "";
         if (mapLocationLabelInput) mapLocationLabelInput.value = data.location_label || "";
         if (mapUrlInput) mapUrlInput.value = data.map_url || "";
-      }
+      } catch (_) {}
     }
 
     if (mapSettingsForm) {
@@ -318,13 +710,36 @@
         e.preventDefault();
         if (!sbClient) return;
 
+        const inputId = (workshopIdInput?.value || "").trim();
+        if (inputId) {
+          activeWorkshopId = inputId;
+          const url = new URL(window.location.href);
+          url.searchParams.set("workshop", activeWorkshopId);
+          window.history.replaceState({}, "", url.toString());
+          syncSiteLinks();
+        }
+
+        if (!activeWorkshopId) {
+          if (mapSaveMsg) {
+            mapSaveMsg.style.color = "#f87171";
+            mapSaveMsg.textContent = "أدخل معرّف الورشة أولاً.";
+          }
+          return;
+        }
+
+        const nameVal = (workshopNameInput?.value || "").trim();
+        const phoneVal = (workshopPhoneInput?.value || "").trim();
+        const taglineVal = (workshopTaglineInput?.value || "").trim();
+        const heroBadgeVal = (heroBadgeInput?.value || "").trim();
+        const heroTitleVal = (heroTitleInput?.value || "").trim();
+        const heroDescVal = (heroDescInput?.value || "").trim();
         const labelVal = (mapLocationLabelInput?.value || "").trim();
         const urlVal = (mapUrlInput?.value || "").trim();
 
-        if (!labelVal && !urlVal) {
+        if (!nameVal && !phoneVal && !taglineVal && !heroBadgeVal && !heroTitleVal && !heroDescVal && !labelVal && !urlVal) {
           if (mapSaveMsg) {
             mapSaveMsg.style.color = "#f87171";
-            mapSaveMsg.textContent = "أدخل وصف الموقع أو رابط/إحداثيات الخريطة أولاً.";
+            mapSaveMsg.textContent = "أدخل بيانات الورشة أو موقع الخريطة أولاً.";
           }
           return;
         }
@@ -335,42 +750,52 @@
         }
         if (mapSaveMsg) mapSaveMsg.textContent = "";
 
+        const record = {
+          workshop_id: activeWorkshopId,
+          workshop_name: nameVal || null,
+          phone: phoneVal || null,
+          tagline: taglineVal || null,
+          hero_badge: heroBadgeVal || null,
+          hero_title: heroTitleVal || null,
+          hero_desc: heroDescVal || null,
+          location_label: labelVal || null,
+          map_url: urlVal || null,
+          updated_at: new Date().toISOString()
+        };
+
         const { error } = await sbClient
           .from("workshop_settings")
-          .upsert(
-            [{
-              workshop_id: WORKSHOP_ID,
-              location_label: labelVal || null,
-              map_url: urlVal || null,
-              updated_at: new Date().toISOString()
-            }],
-            { onConflict: "workshop_id" }
-          );
+          .upsert([record], { onConflict: "workshop_id" });
 
         if (saveMapBtn) {
           saveMapBtn.disabled = false;
-          saveMapBtn.textContent = "حفظ موقع الخريطة";
+          saveMapBtn.textContent = "حفظ بيانات الورشة";
         }
 
         if (mapSaveMsg) {
           if (error) {
             mapSaveMsg.style.color = "#f87171";
-            mapSaveMsg.textContent = "تعذر حفظ الموقع: " + error.message;
+            mapSaveMsg.textContent = "تعذر حفظ البيانات: " + error.message;
           } else {
+            if (nameVal) {
+              currentWorkshopName = nameVal;
+              applyHeaderBranding();
+            }
             mapSaveMsg.style.color = "#4ade80";
-            mapSaveMsg.textContent = "تم حفظ موقع الورشة على الخريطة بنجاح.";
+            mapSaveMsg.textContent = "تم حفظ بيانات الورشة بنجاح.";
+            await Promise.all([
+              loadAdminServices(),
+              loadAdminDiscountCards(),
+              updateBookingsBadge(),
+              loadAdminMedia()
+            ]);
           }
         }
       });
     }
 
     function cleanPhoneForWhatsApp(rawPhone) {
-      let digits = String(rawPhone || "").replace(/\D/g, "");
-      if (digits.startsWith("00")) digits = digits.slice(2);
-      if (digits.length === 9 && digits.startsWith("7")) {
-        digits = "967" + digits;
-      }
-      return digits;
+      return String(rawPhone || "").replace(/\D/g, "");
     }
 
     function addMonthsToToday(monthsToAdd) {
@@ -403,11 +828,16 @@
 
     async function loadAdminMedia() {
       if (!adminMediaList || !sbClient) return;
+      if (!activeWorkshopId) {
+        adminMediaList.innerHTML = "";
+        return;
+      }
       adminMediaList.innerHTML = '<p style="color:#a1a1aa; font-size:13px;">جاري تحميل عناصر المعرض...</p>';
 
       const { data, error } = await sbClient
         .from("media_gallery")
         .select("*")
+        .eq("workshop_id", activeWorkshopId)
         .order("id", { ascending: false });
 
       if (error) {
@@ -415,12 +845,10 @@
         return;
       }
 
-      const items = Array.isArray(data)
-        ? data.filter((item) => !item.workshop_id || String(item.workshop_id) === String(WORKSHOP_ID))
-        : [];
+      const items = Array.isArray(data) ? data : [];
 
       if (items.length === 0) {
-        adminMediaList.innerHTML = '<p style="color:#a1a1aa; font-size:13px;">لا توجد صور أو فيديوهات منشورة في المعرض حالياً.</p>';
+        adminMediaList.innerHTML = '<p style="color:#a1a1aa; font-size:13px;">لا توجد صور أو فيديوهات منشورة في المعرض حالياً لهذه الورشة.</p>';
         return;
       }
 
@@ -452,7 +880,7 @@
             .from("media_gallery")
             .delete()
             .eq("id", id)
-            .eq("workshop_id", WORKSHOP_ID);
+            .eq("workshop_id", activeWorkshopId);
 
           if (delError) {
             btn.disabled = false;
@@ -468,7 +896,7 @@
     if (mediaUploadForm) {
       mediaUploadForm.addEventListener("submit", async (e) => {
         e.preventDefault();
-        if (!sbClient) return;
+        if (!sbClient || !activeWorkshopId) return;
 
         const fileInput = document.getElementById("mediaFileInput");
         const file = fileInput?.files?.[0];
@@ -490,7 +918,7 @@
         if (mediaUploadMsg) mediaUploadMsg.textContent = "";
 
         const ext = (file.name.split(".").pop() || (mediaType === "video" ? "mp4" : "jpg")).toLowerCase();
-        const filePath = `${WORKSHOP_ID}/${mediaType}s/${Date.now()}-${Math.floor(Math.random() * 10000)}.${ext}`;
+        const filePath = `${activeWorkshopId}/${mediaType}s/${Date.now()}-${Math.floor(Math.random() * 10000)}.${ext}`;
 
         const { error: uploadError } = await sbClient.storage
           .from(BUCKET_NAME)
@@ -512,9 +940,9 @@
         const publicUrl = urlData?.publicUrl;
 
         const payload = {
-          workshop_id: WORKSHOP_ID,
+          workshop_id: activeWorkshopId,
           media_type: mediaType,
-          category: document.getElementById("mediaCategory")?.value.trim() || "أعمال الورشة",
+          category: document.getElementById("mediaCategory")?.value.trim() || "",
           title: document.getElementById("mediaTitle")?.value.trim() || "",
           description: document.getElementById("mediaDesc")?.value.trim() || "",
           media_url: publicUrl
@@ -549,13 +977,17 @@
         listEl.innerHTML = '<p style="color:#f87171;">تعذر تهيئة اتصال Supabase. تحقق من الاتصال بالإنترنت.</p>';
         return;
       }
+      if (!activeWorkshopId) {
+        listEl.innerHTML = "";
+        return;
+      }
 
       listEl.innerHTML = '<p style="color:#a1a1aa;">جاري تحميل الحجوزات...</p>';
 
       const { data, error } = await sbClient
         .from("bookings")
         .select("*")
-        .eq("workshop_id", WORKSHOP_ID)
+        .eq("workshop_id", activeWorkshopId)
         .order("id", { ascending: false });
 
       if (error) {
@@ -563,14 +995,19 @@
         return;
       }
 
-      if (!data || data.length === 0) {
+      const rows = Array.isArray(data) ? data : [];
+      if (bookingsBadgeCount) {
+        bookingsBadgeCount.textContent = `(${rows.length})`;
+      }
+
+      if (rows.length === 0) {
         listEl.innerHTML = '<p style="color:#a1a1aa;">لا توجد حجوزات مسجلة حالياً لهذه الورشة.</p>';
         return;
       }
 
       listEl.innerHTML = "";
 
-      data.forEach((row) => {
+      rows.forEach((row) => {
         const card = document.createElement("div");
         const dueSoon = isReminderDue(row.next_service_date);
         card.className = "booking-item" + (dueSoon ? " due-alert" : "");
@@ -580,7 +1017,7 @@
         card.innerHTML = `
           <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
             <strong style="color:#fbbf24; font-size:15px;">كود التتبع: ${escapeHtml(row.booking_code)}</strong>
-            <span style="font-size:12px; color:#a1a1aa;">تاريخ الحجز: ${escapeHtml(row.booking_date || "-")}</span>
+            <span style="font-size:12px; color:#a1a1aa;">تاريخ الحجز: ${escapeHtml(row.booking_date || "")}</span>
           </div>
           ${dueSoon ? `<div style="font-size:12px; color:#fbbf24; font-weight:700;">تنبيه: موعد إعادة الصيانة قريب أو مستحق (${escapeHtml(nextDateVal)})</div>` : ""}
           <div style="font-size:14px; color:#f4f4f5;">
@@ -616,7 +1053,7 @@
         listEl.appendChild(card);
       });
 
-      attachRowEvents(data);
+      attachRowEvents(rows);
     }
 
     function attachRowEvents(rowsData) {
@@ -654,7 +1091,7 @@
             .from("bookings")
             .update({ status_step: nextStep })
             .eq("id", id)
-            .eq("workshop_id", WORKSHOP_ID);
+            .eq("workshop_id", activeWorkshopId);
 
           btn.disabled = false;
           btn.textContent = "حفظ الحالة";
@@ -685,7 +1122,7 @@
             .from("bookings")
             .update({ next_service_date: nextDate })
             .eq("id", id)
-            .eq("workshop_id", WORKSHOP_ID);
+            .eq("workshop_id", activeWorkshopId);
 
           btn.disabled = false;
           btn.textContent = "حفظ الموعد";
@@ -723,9 +1160,10 @@
             return;
           }
 
-          const reminderDate = dateInput?.value || row.next_service_date || "قريباً";
+          const reminderDate = dateInput?.value || row.next_service_date || "";
+          const senderName = currentWorkshopName || "";
           const text =
-            `مرحباً ${row.customer_name}، نذكرك من مركز لمسات الرياض (TP) بموعد إعادة صيانة سيارتك (${row.car_model} - ${row.service_type}) بتاريخ: ${reminderDate}. رقم التتبع الخاص بك: ${row.booking_code}. نسعد بخدمتك دائماً.`;
+            `مرحباً ${row.customer_name}، نذكرك${senderName ? ` من ${senderName}` : ""} بموعد إعادة صيانة سيارتك (${row.car_model} - ${row.service_type})${reminderDate ? ` بتاريخ: ${reminderDate}` : ""}. رقم التتبع الخاص بك: ${row.booking_code}.`;
 
           const waUrl = `https://wa.me/${phoneClean}?text=${encodeURIComponent(text)}`;
           window.open(waUrl, "_blank", "noopener,noreferrer");
@@ -748,16 +1186,30 @@
             .from("bookings")
             .delete()
             .eq("id", id)
-            .eq("workshop_id", WORKSHOP_ID);
+            .eq("workshop_id", activeWorkshopId);
 
           if (error) {
             btn.disabled = false;
             btn.textContent = "حذف";
             alert(`تعذر الحذف: ${error.message}`);
           } else {
-            fetchBookings();
+            await fetchBookings();
           }
         });
+      });
+    }
+
+    if (openBookingsBtn && adminBookingsSection) {
+      openBookingsBtn.addEventListener("click", async () => {
+        adminBookingsSection.classList.remove("hidden");
+        await fetchBookings();
+        adminBookingsSection.scrollIntoView({ behavior: "smooth", block: "start" });
+      });
+    }
+
+    if (hideBookingsBtn && adminBookingsSection) {
+      hideBookingsBtn.addEventListener("click", () => {
+        adminBookingsSection.classList.add("hidden");
       });
     }
 
@@ -799,7 +1251,7 @@
       }
 
       if (passInput) passInput.value = "";
-      showPanel(data?.user?.email || email);
+      await showPanel(data?.user?.email || email);
     }
 
     async function checkExistingSession() {
@@ -807,7 +1259,7 @@
       const { data } = await sbClient.auth.getSession();
       const session = data?.session;
       if (session?.user) {
-        showPanel(session.user.email || "");
+        await showPanel(session.user.email || "");
       }
     }
 
@@ -826,10 +1278,16 @@
     }
 
     if (refreshBtn) {
-      refreshBtn.addEventListener("click", () => {
-        loadAdminMapSettings();
-        fetchBookings();
-        loadAdminMedia();
+      refreshBtn.addEventListener("click", async () => {
+        refreshBtn.disabled = true;
+        refreshBtn.textContent = "جاري التحديث...";
+        const tasks = [loadAdminMapSettings(), loadAdminServices(), loadAdminDiscountCards(), updateBookingsBadge(), loadAdminMedia()];
+        if (adminBookingsSection && !adminBookingsSection.classList.contains("hidden")) {
+          tasks.push(fetchBookings());
+        }
+        await Promise.all(tasks);
+        refreshBtn.disabled = false;
+        refreshBtn.textContent = "تحديث البيانات";
       });
     }
 
