@@ -374,15 +374,26 @@
       return "./";
     }
 
-    function buildLightUrl(targetFile, code) {
+    function buildLightUrl(targetFile, code, workshopId = "") {
       const cleanFile = targetFile.replace(/^\.\//, "");
       const base = getSiteBaseDir();
+      const cleanWorkshopId = String(workshopId || "").trim();
+
       if (base.startsWith("http")) {
         const url = new URL(`${base}${cleanFile}`);
         url.searchParams.set("w", code);
+        if (cleanWorkshopId) {
+          url.searchParams.set("workshop", cleanWorkshopId);
+        }
         return url.toString();
       }
-      return `${cleanFile}?w=${encodeURIComponent(code)}`;
+
+      const params = new URLSearchParams();
+      params.set("w", code);
+      if (cleanWorkshopId) {
+        params.set("workshop", cleanWorkshopId);
+      }
+      return `${cleanFile}?${params.toString()}`;
     }
 
     function showAssetMsg(text, isError = false) {
@@ -517,8 +528,8 @@
     function renderLightLinks(workshop, meta = {}) {
       if (!newWsLinksBox) return;
       const code = makeLightCode(meta.slug, meta.name || workshop.name, workshop.id);
-      const clientUrl = buildLightUrl("./index.html", code);
-      const adminUrl = buildLightUrl("./admin.html", code);
+      const clientUrl = buildLightUrl("./index.html", code, workshop?.id || "");
+      const adminUrl = buildLightUrl("./admin.html", code, workshop?.id || "");
 
       newWsLinksBox.classList.remove("hidden");
       newWsLinksBox.innerHTML = `
@@ -712,8 +723,8 @@
 
       workshopsListEl.innerHTML = cachedWorkshops.map((ws) => {
         const code = makeLightCode("", ws.name || "", ws.id || "");
-        const clientUrl = buildLightUrl("./index.html", code);
-        const adminUrl = buildLightUrl("./admin.html", code);
+        const clientUrl = buildLightUrl("./index.html", code, ws.id || "");
+        const adminUrl = buildLightUrl("./admin.html", code, ws.id || "");
         const visits = Number(ws.visits_count) || 0;
         return `
           <div class="workshop-row">
