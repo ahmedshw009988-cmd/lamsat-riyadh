@@ -5,20 +5,24 @@ const SUPABASE_KEY = 'sb_publishable_XNUxOuEz5CCDknGvQU1miQ_ASTL94Ei';
 // اختياري: ضعي هنا رابط Webhook إذا أردتِ إشعاراً تلقائياً في الخلفية فور إتمام الحجز
 const BOOKING_WEBHOOK_URL = '';
 
-function getWorkshopId() {
-  const params = new URLSearchParams(window.location.search);
-  const fromQuery = (
-    params.get('w') ||
-    params.get('workshop') ||
-    params.get('workshop_id') ||
-    ''
-  ).trim();
-  if (fromQuery) return fromQuery;
+const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
-  return '';
+function getRawWorkshopParam() {
+  const params = new URLSearchParams(window.location.search);
+  return {
+    explicitId: (params.get('workshop') || params.get('workshop_id') || '').trim(),
+    shortCode: (params.get('w') || '').trim()
+  };
 }
 
-const WORKSHOP_ID = getWorkshopId();
+function getInitialWorkshopId() {
+  const { explicitId, shortCode } = getRawWorkshopParam();
+  if (explicitId) return explicitId;
+  if (UUID_REGEX.test(shortCode)) return shortCode;
+  return shortCode;
+}
+
+let WORKSHOP_ID = getInitialWorkshopId();
 let workshopManagerPhone = '';
 let currentWorkshopName = '';
 
@@ -29,6 +33,44 @@ try {
   }
 } catch (_) {
   supabaseClient = null;
+}
+
+async function resolveWorkshopIdIfNeeded() {
+  if (!supabaseClient) return WORKSHOP_ID;
+
+  const { explicitId, shortCode } = getRawWorkshopParam();
+  if (explicitId) {
+    WORKSHOP_ID = explicitId;
+    return WORKSHOP_ID;
+  }
+
+  if (UUID_REGEX.test(shortCode)) {
+    WORKSHOP_ID = shortCode;
+    return WORKSHOP_ID;
+  }
+
+  if (shortCode) {
+    const suffixMatch = shortCode.match(/([a-z0-9]{4,8})$/i);
+    const suffix = suffixMatch ? suffixMatch[1].toLowerCase() : '';
+    if (suffix) {
+      try {
+        const { data, error } = await supabaseClient
+          .from('workshops')
+          .select('id, name');
+        if (!error && Array.isArray(data)) {
+          const matched = data.find((row) =>
+            String(row.id || '').toLowerCase().endsWith(suffix)
+          );
+          if (matched?.id) {
+            WORKSHOP_ID = matched.id;
+            return WORKSHOP_ID;
+          }
+        }
+      } catch (_) {}
+    }
+  }
+
+  return WORKSHOP_ID;
 }
 
 function escapeHtml(text) {
@@ -769,9 +811,14 @@ if (reviewForm) {
   });
 }
 
-recordWorkshopVisitOnce();
-loadWorkshopDiscountCards();
-loadWorkshopServices();
-loadWorkshopGallery();
-loadWorkshopSettings();
-loadReviews();
+(async () => {
+  await resolveWorkshopIdIfNeeded();
+  await recordWorkshopVisitOnce();
+  await Promise.all([
+    loadWorkshopDiscountCards(),
+    loadWorkshopServices(),
+    loadWorkshopGallery(),
+    loadWorkshopSettings(),
+    loadReviews()
+  ]);
+})();
