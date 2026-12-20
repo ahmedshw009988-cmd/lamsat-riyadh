@@ -1,20 +1,26 @@
 // 1. إعداد الاتصال بـ Supabase ومعرّف الورشة
 const SUPABASE_URL = 'https://hxcnvvdgwgeekmdkblxo.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_XNUxOuEz5CCDknGvQU1miQ_ASTL94Ei';
-const DEFAULT_WORKSHOP_ID = '6baa29ba-b90d-461d-97c7-37bce896106c';
+
+// اختياري: ضعي هنا رابط Webhook إذا أردتِ إشعاراً تلقائياً في الخلفية فور إتمام الحجز
+const BOOKING_WEBHOOK_URL = '';
 
 function getWorkshopId() {
   const params = new URLSearchParams(window.location.search);
-  const fromQuery = (params.get('workshop') || params.get('workshop_id') || '').trim();
+  const fromQuery = (
+    params.get('w') ||
+    params.get('workshop') ||
+    params.get('workshop_id') ||
+    ''
+  ).trim();
   if (fromQuery) return fromQuery;
 
-  const fromBody = (document.body?.dataset?.workshopId || '').trim();
-  if (fromBody) return fromBody;
-
-  return DEFAULT_WORKSHOP_ID;
+  return '';
 }
 
 const WORKSHOP_ID = getWorkshopId();
+let workshopManagerPhone = '';
+let currentWorkshopName = '';
 
 let supabaseClient = null;
 try {
@@ -40,19 +46,302 @@ function isSafeMediaUrl(url) {
   }
 }
 
-// 1.5 عرض معرض الصور والفيديوهات الديناميكي من جدول media_gallery
+function cleanPhoneNumber(rawPhone) {
+  let digits = String(rawPhone || '').replace(/\D/g, '');
+  if (digits.startsWith('00')) digits = digits.slice(2);
+  return digits;
+}
+
+// تسجيل زيارة للورشة مرة واحدة لكل جلسة فتح في المتصفح
+async function recordWorkshopVisitOnce() {
+  if (!supabaseClient || !WORKSHOP_ID) return;
+  const sessionKey = `ws_visit_recorded_${WORKSHOP_ID}`;
+  try {
+    if (sessionStorage.getItem(sessionKey)) return;
+    const { error } = await supabaseClient.rpc('increment_workshop_visits', {
+      p_workshop_id: WORKSHOP_ID
+    });
+    if (!error) {
+      sessionStorage.setItem(sessionKey, '1');
+    }
+  } catch (_) {}
+}
+
+function playBookingAlertSound() {
+  try {
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    if (!AudioCtx) return;
+
+    const ctx = new AudioCtx();
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(880, ctx.currentTime);
+    osc.frequency.setValueAtTime(1174.66, ctx.currentTime + 0.12);
+
+    gain.gain.setValueAtTime(0.12, ctx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.35);
+
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+
+    osc.start(ctx.currentTime);
+    osc.stop(ctx.currentTime + 0.35);
+  } catch (_) {}
+}
+
+function triggerPhoneNotification(titleText, bodyText) {
+  if (!('Notification' in window)) return;
+  if (Notification.permission === 'granted') {
+    try {
+      new Notification(titleText, { body: bodyText });
+    } catch (_) {}
+  } else if (Notification.permission !== 'denied') {
+    Notification.requestPermission()
+      .then((perm) => {
+        if (perm === 'granted') {
+          try {
+            new Notification(titleText, { body: bodyText });
+          } catch (_) {}
+        }
+      })
+      .catch(() => {});
+  }
+}
+
+function showInstantBookingToast(messageText) {
+  let toast = document.getElementById('instantBookingToast');
+  if (!toast) {
+    toast = document.createElement('div');
+    toast.id = 'instantBookingToast';
+    toast.style.cssText = [
+      'position:fixed',
+      'top:16px',
+      'left:16px',
+      'right:16px',
+      'max-width:460px',
+      'margin:0 auto',
+      'z-index:9999',
+      'background:#18181b',
+      'color:#ffffff',
+      'border:1px solid #f97316',
+      'border-radius:14px',
+      'padding:14px 16px',
+      'box-shadow:0 12px 30px rgba(0,0,0,0.45)',
+      'font-size:14px',
+      'line-height:1.6',
+      'display:flex',
+      'justify-content:space-between',
+      'align-items:flex-start',
+      'gap:10px'
+    ].join(';');
+    document.body.appendChild(toast);
+  }
+
+  toast.innerHTML = `
+    <div>
+      <strong style="color:#fbbf24; display:block; margin-bottom:2px;">إشعار حجز جديد</strong>
+      <span>${escapeHtml(messageText)}</span>
+    </div>
+    <button type="button" aria-label="إغلاق" style="background:transparent;color:#a1a1aa;border:none;font-size:18px;line-height:1;cursor:pointer;padding:0 4px;">×</button>
+  `;
+  toast.style.display = 'flex';
+
+  const closeBtn = toast.querySelector('button');
+  if (closeBtn) {
+    closeBtn.onclick = () => {
+      toast.style.display = 'none';
+    };
+  }
+
+  clearTimeout(toast._hideTimer);
+  toast._hideTimer = setTimeout(() => {
+    toast.style.display = 'none';
+  }, 8000);
+}
+
+async function sendBackgroundBookingWebhook(payload) {
+  if (!BOOKING_WEBHOOK_URL || !isSafeMediaUrl(BOOKING_WEBHOOK_URL)) return;
+  try {
+    await fetch(BOOKING_WEBHOOK_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload)
+    });
+  } catch (_) {}
+}
+
+// 1.3 عرض بطاقات العروض والخصم الفعالة من جدول discount_cards حسب الورشة
+async function loadWorkshopDiscountCards() {
+  if (!supabaseClient || !WORKSHOP_ID) return;
+  const cardsGrid = document.getElementById('dynamicDiscountCardsGrid');
+  if (!cardsGrid) return;
+
+  try {
+    const { data, error } = await supabaseClient
+      .from('discount_cards')
+      .select('*')
+      .eq('workshop_id', WORKSHOP_ID)
+      .eq('is_active', true)
+      .order('id', { ascending: false });
+
+    if (error) return;
+    const cards = Array.isArray(data) ? data : [];
+
+    if (cards.length === 0) {
+      cardsGrid.innerHTML = '';
+      return;
+    }
+
+    cardsGrid.innerHTML = cards.map((card) => {
+      const safeCode = card.code ? escapeHtml(card.code) : '';
+      const safeTitle = escapeHtml(card.title || '');
+      const safeDiscount = escapeHtml(card.discount_text || '');
+      return `
+        <div style="position:relative; background:#141417; border:1px solid #27272a; border-top:4px solid #f97316; border-radius:18px; padding:22px 20px 18px; display:flex; flex-direction:column; justify-content:space-between; gap:14px; box-shadow:0 12px 28px rgba(0,0,0,0.38);">
+          <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:10px;">
+            <span style="display:inline-flex; align-items:center; gap:6px; background:rgba(249,115,22,0.12); color:#fb923c; border:1px solid rgba(249,115,22,0.28); font-size:11px; font-weight:800; padding:4px 10px; border-radius:8px;">
+              عرض خاص
+            </span>
+            <div style="background:linear-gradient(135deg, #f97316, #ea580c); color:#09090b; font-weight:900; font-size:15px; padding:6px 14px; border-radius:12px; line-height:1.1; box-shadow:0 6px 16px rgba(249,115,22,0.28);">
+              ${safeDiscount}
+            </div>
+          </div>
+
+          <div>
+            <h3 style="color:#ffffff; font-size:18px; font-weight:900; margin:0 0 6px; line-height:1.4;">${safeTitle}</h3>
+            <div style="color:#a1a1aa; font-size:12px; display:flex; align-items:center; gap:6px;">
+              <span>${card.expires_at ? `ينتهي العرض: <strong style="color:#fbbf24;">${escapeHtml(card.expires_at)}</strong>` : ''}</span>
+            </div>
+          </div>
+
+          <div style="background:#0c0c0f; border:1px dashed #3f3f46; border-radius:12px; padding:10px 12px; display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+            ${
+              safeCode
+                ? `<button type="button" class="copy-promo-btn" data-code="${safeCode}" title="اضغط لنسخ كود العرض" style="font-family:monospace; color:#fbbf24; font-weight:800; font-size:13px; background:transparent; border:none; padding:0; cursor:pointer; display:inline-flex; align-items:center; gap:6px;">
+                    <span>كود: <strong>${safeCode}</strong></span>
+                    <span style="font-family:'Cairo',sans-serif; font-size:11px; background:#1f1f24; color:#e4e4e7; padding:2px 8px; border-radius:6px;">نسخ</span>
+                  </button>`
+                : `<span></span>`
+            }
+            <a
+              href="#booking"
+              class="claim-offer-btn"
+              data-title="${safeTitle}"
+              data-discount="${safeDiscount}"
+              data-code="${safeCode}"
+              style="background:#f97316; color:#09090b; font-size:12px; font-weight:900; padding:6px 12px; border-radius:8px; text-decoration:none; transition:0.2s;"
+            >
+              استفد من العرض
+            </a>
+          </div>
+        </div>
+      `;
+    }).join('');
+
+    cardsGrid.querySelectorAll('.copy-promo-btn').forEach((btn) => {
+      btn.addEventListener('click', async () => {
+        const codeToCopy = btn.getAttribute('data-code') || '';
+        if (!codeToCopy) return;
+        try {
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            await navigator.clipboard.writeText(codeToCopy);
+          }
+          const origHtml = btn.innerHTML;
+          btn.innerHTML = `<span style="color:#34d399;">✔ تم نسخ الكود: ${escapeHtml(codeToCopy)}</span>`;
+          setTimeout(() => {
+            btn.innerHTML = origHtml;
+          }, 1800);
+        } catch (_) {}
+      });
+    });
+
+    cardsGrid.querySelectorAll('.claim-offer-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const offerTitle = btn.getAttribute('data-title') || '';
+        const offerDiscount = btn.getAttribute('data-discount') || '';
+        const offerCode = btn.getAttribute('data-code') || '';
+        const notesEl = document.getElementById('notes');
+        const bookingSection = document.getElementById('booking');
+
+        const offerSummary = [
+          'استفادة من عرض:',
+          offerTitle,
+          offerDiscount ? `(${offerDiscount})` : '',
+          offerCode ? `- كود: ${offerCode}` : ''
+        ]
+          .filter(Boolean)
+          .join(' ');
+
+        if (notesEl && offerSummary) {
+          const existing = notesEl.value.trim();
+          if (!existing.includes(offerTitle)) {
+            notesEl.value = existing ? `${existing}\n${offerSummary}` : offerSummary;
+          }
+        }
+
+        if (bookingSection) {
+          bookingSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+      });
+    });
+  } catch (_) {}
+}
+
+// 1.4 عرض الخدمات الديناميكية من جدول services وتعبئة قائمة الحجز حسب الورشة
+async function loadWorkshopServices() {
+  if (!supabaseClient || !WORKSHOP_ID) return;
+  const servicesGrid = document.getElementById('dynamicServicesGrid');
+  const serviceSelect = document.getElementById('serviceType');
+
+  try {
+    const { data, error } = await supabaseClient
+      .from('services')
+      .select('*')
+      .eq('workshop_id', WORKSHOP_ID)
+      .order('id', { ascending: false });
+
+    if (error) return;
+    const items = Array.isArray(data) ? data : [];
+
+    if (servicesGrid) {
+      if (items.length === 0) {
+        servicesGrid.innerHTML = '';
+      } else {
+        servicesGrid.innerHTML = items.map((srv) => `
+          <div class="bg-zinc-900 border border-zinc-800 rounded-2xl p-5 flex flex-col justify-between">
+            <div>
+              <h3 class="text-base font-bold text-white">${escapeHtml(srv.title)}</h3>
+              ${srv.description ? `<p class="text-zinc-400 text-xs mt-2 leading-relaxed">${escapeHtml(srv.description)}</p>` : ''}
+            </div>
+            ${srv.price ? `<div class="text-orange-400 font-bold text-sm mt-3">${escapeHtml(srv.price)}</div>` : ''}
+          </div>
+        `).join('');
+      }
+    }
+
+    if (serviceSelect && items.length > 0) {
+      const optionsHtml = items
+        .map((srv) => `<option value="${escapeHtml(srv.title)}">${escapeHtml(srv.title)}</option>`)
+        .join('');
+      serviceSelect.innerHTML = `<option value="" disabled selected>اختر الخدمة المطلوبة</option>${optionsHtml}`;
+    }
+  } catch (_) {}
+}
+
+// 1.5 عرض معرض الصور والفيديوهات الديناميكي من جدول media_gallery حسب الورشة
 const dynamicGalleryGrid = document.getElementById('dynamicGalleryGrid');
 
 async function loadWorkshopGallery() {
-  if (!dynamicGalleryGrid || !supabaseClient) return;
+  if (!dynamicGalleryGrid || !supabaseClient || !WORKSHOP_ID) return;
 
   try {
-    let query = supabaseClient
+    const { data, error } = await supabaseClient
       .from('media_gallery')
       .select('*')
+      .eq('workshop_id', WORKSHOP_ID)
       .order('id', { ascending: false });
-
-    const { data, error } = await query;
 
     if (error) {
       dynamicGalleryGrid.innerHTML =
@@ -60,16 +349,10 @@ async function loadWorkshopGallery() {
       return;
     }
 
-    const filteredItems = Array.isArray(data)
-      ? data.filter((item) => !item.workshop_id || String(item.workshop_id) === String(WORKSHOP_ID))
-      : [];
+    const filteredItems = Array.isArray(data) ? data : [];
 
     if (filteredItems.length === 0) {
-      dynamicGalleryGrid.innerHTML = `
-        <div class="bg-zinc-900 border border-zinc-800 rounded-2xl p-6 text-zinc-400 text-sm col-span-full text-center">
-          لا توجد صور أو فيديوهات مضافة في المعرض حالياً. يمكن لصاحب الورشة إضافتها مباشرة من لوحة المدير.
-        </div>
-      `;
+      dynamicGalleryGrid.innerHTML = '';
       return;
     }
 
@@ -88,7 +371,7 @@ async function loadWorkshopGallery() {
         `
             : `
           <div class="h-52 bg-zinc-950 overflow-hidden" style="height: 210px; overflow: hidden;">
-            <img src="${escapeHtml(safeUrl)}" alt="${escapeHtml(item.title || 'عمل من أعمال الورشة')}" loading="lazy" class="w-full h-full object-cover" style="width: 100%; height: 100%; object-fit: cover; display: block;">
+            <img src="${escapeHtml(safeUrl)}" alt="${escapeHtml(item.title || '')}" loading="lazy" class="w-full h-full object-cover" style="width: 100%; height: 100%; object-fit: cover; display: block;">
           </div>
         `;
 
@@ -97,7 +380,7 @@ async function loadWorkshopGallery() {
           ${mediaBlock}
           <div class="p-4 flex-1 flex flex-col justify-between">
             <div>
-              <span class="text-xs text-orange-400 font-bold">${escapeHtml(item.category || 'أعمال الورشة')}</span>
+              ${item.category ? `<span class="text-xs text-orange-400 font-bold">${escapeHtml(item.category)}</span>` : ''}
               <h3 class="text-base font-bold text-white mt-1">${escapeHtml(item.title || '')}</h3>
               ${item.description ? `<p class="text-zinc-400 text-xs mt-1 leading-relaxed">${escapeHtml(item.description)}</p>` : ''}
             </div>
@@ -112,7 +395,7 @@ async function loadWorkshopGallery() {
   }
 }
 
-// 1.6 تحميل موقع الورشة على خريطة جوجل من جدول workshop_settings
+// 1.6 تحميل إعدادات الورشة وموقعها على خريطة جوجل من جدول workshop_settings
 const openGoogleMapsBtn = document.getElementById('openGoogleMapsBtn');
 const mapLocationLabel = document.getElementById('mapLocationLabel');
 
@@ -127,17 +410,69 @@ function buildGoogleMapsLink(rawLocationOrUrl) {
   return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(val)}`;
 }
 
-async function loadWorkshopMap() {
-  if (!supabaseClient) return;
+async function loadWorkshopSettings() {
+  if (!supabaseClient || !WORKSHOP_ID) return;
 
   try {
     const { data, error } = await supabaseClient
       .from('workshop_settings')
-      .select('map_url, location_label')
+      .select('*')
       .eq('workshop_id', WORKSHOP_ID)
       .maybeSingle();
 
     if (error || !data) return;
+
+    const wName = String(data.workshop_name || data.name || '').trim();
+    if (wName) {
+      currentWorkshopName = wName;
+      document.title = wName;
+      document.querySelectorAll('[data-workshop-name], .workshop-name-text').forEach((el) => {
+        el.textContent = wName;
+      });
+    }
+
+    const wTagline = String(data.tagline || data.subtitle || '').trim();
+    if (wTagline) {
+      document.querySelectorAll('[data-workshop-tagline]').forEach((el) => {
+        el.textContent = wTagline;
+      });
+    }
+
+    const wHeroBadge = String(data.hero_badge || '').trim();
+    if (wHeroBadge) {
+      document.querySelectorAll('[data-workshop-badge]').forEach((el) => {
+        el.textContent = wHeroBadge;
+      });
+    }
+
+    const wHeroTitle = String(data.hero_title || '').trim();
+    if (wHeroTitle) {
+      document.querySelectorAll('[data-workshop-hero-title]').forEach((el) => {
+        el.textContent = wHeroTitle;
+      });
+    }
+
+    const wHeroDesc = String(data.hero_desc || '').trim();
+    if (wHeroDesc) {
+      document.querySelectorAll('[data-workshop-hero-desc]').forEach((el) => {
+        el.textContent = wHeroDesc;
+      });
+    }
+
+    const wPhone = String(data.phone || data.whatsapp || '').trim();
+    if (wPhone) {
+      const digits = cleanPhoneNumber(wPhone);
+      workshopManagerPhone = digits;
+      const phoneEl = document.getElementById('footerPhoneLink');
+      const waEl = document.getElementById('footerWhatsappLink');
+      if (phoneEl) {
+        phoneEl.textContent = wPhone;
+        if (digits) phoneEl.href = `tel:+${digits}`;
+      }
+      if (waEl && digits) {
+        waEl.href = `https://wa.me/${digits}`;
+      }
+    }
 
     if (data.location_label) {
       if (mapLocationLabel) mapLocationLabel.textContent = data.location_label;
@@ -150,12 +485,10 @@ async function loadWorkshopMap() {
     if (mapsLink && openGoogleMapsBtn && isSafeMediaUrl(mapsLink)) {
       openGoogleMapsBtn.href = mapsLink;
     }
-  } catch (_) {
-    // الإبقاء على الرابط الافتراضي عند تعذر الاتصال
-  }
+  } catch (_) {}
 }
 
-// 2. إرسال حجز جديد إلى Supabase مرتبط بالورشة
+// 2. إرسال حجز جديد إلى Supabase مرتبط بالورشة مع إشعار فوري وصوت وإشعار هاتف وخلفية
 const bookingForm = document.getElementById('bookingForm');
 const submitBtn = document.getElementById('submitBtn');
 const bookingResult = document.getElementById('bookingResult');
@@ -169,7 +502,7 @@ if (bookingDateInput) {
 if (bookingForm) {
   bookingForm.addEventListener('submit', async (e) => {
     e.preventDefault();
-    if (!supabaseClient) {
+    if (!supabaseClient || !WORKSHOP_ID) {
       alert('تعذر الاتصال بقاعدة البيانات حالياً.');
       return;
     }
@@ -200,16 +533,54 @@ if (bookingForm) {
 
       if (error) {
         alert('حدث خطأ أثناء الحجز: ' + error.message);
-      } else if (bookingResult) {
-        bookingResult.classList.remove('hidden');
-        bookingResult.innerHTML = `
-          تم تأكيد حجزك بنجاح!<br>
-          رقم التتبع الخاص بك هو: <strong class="text-white text-lg select-all">${escapeHtml(randomCode)}</strong><br>
-          احتفظ بهذا الرقم لمتابعة حالة سيارتك.
-        `;
+      } else {
+        const workshopLabel = currentWorkshopName || WORKSHOP_ID;
+        const noticeLines = [
+          `إشعار حجز جديد (${workshopLabel})`,
+          `العميل: ${newBooking.customer_name}`,
+          `الجوال: ${newBooking.phone}`,
+          `السيارة: ${newBooking.car_model}`,
+          `الخدمة: ${newBooking.service_type}`,
+          `التاريخ: ${newBooking.booking_date}`,
+          `كود التتبع: ${newBooking.booking_code}`
+        ].join('\n');
+
+        const summaryText = `تم تسجيل حجز جديد باسم ${newBooking.customer_name} للسيارة (${newBooking.car_model}) بكود ${newBooking.booking_code}.`;
+
+        showInstantBookingToast(summaryText);
+        playBookingAlertSound();
+        triggerPhoneNotification(workshopLabel, summaryText);
+
+        sendBackgroundBookingWebhook({
+          event: 'new_booking',
+          workshop_id: WORKSHOP_ID,
+          workshop_name: workshopLabel,
+          manager_phone: workshopManagerPhone || null,
+          booking: newBooking,
+          message: noticeLines,
+          created_at: new Date().toISOString()
+        });
+
+        const waUrl = workshopManagerPhone
+          ? `https://wa.me/${workshopManagerPhone}?text=${encodeURIComponent(noticeLines)}`
+          : '';
+
+        if (bookingResult) {
+          bookingResult.classList.remove('hidden');
+          bookingResult.innerHTML = `
+            تم تأكيد حجزك بنجاح وإرسال الإشعار!<br>
+            رقم التتبع الخاص بك هو: <strong class="text-white text-lg select-all">${escapeHtml(randomCode)}</strong><br>
+            احتفظ بهذا الرقم لمتابعة حالة سيارتك.
+            ${
+              waUrl
+                ? `<br><a href="${escapeHtml(waUrl)}" target="_blank" rel="noopener noreferrer" class="inline-block mt-2 bg-emerald-500 hover:bg-emerald-600 text-zinc-950 font-bold px-4 py-2 rounded-lg transition">إرسال إشعار واتساب للمدير</a>`
+                : ''
+            }
+          `;
+        }
         bookingForm.reset();
       }
-    } catch (err) {
+    } catch (_) {
       alert('تعذر إتمام الحجز بسبب مشكلة في الاتصال.');
     } finally {
       if (submitBtn) {
@@ -236,7 +607,7 @@ const stages = [
 ];
 
 async function handleTrackSearch() {
-  if (!trackCodeInput || !supabaseClient) return;
+  if (!trackCodeInput || !supabaseClient || !WORKSHOP_ID) return;
   const code = trackCodeInput.value.trim().toUpperCase();
   if (!code) return;
 
@@ -305,210 +676,13 @@ if (trackCodeInput) {
   });
 }
 
-// 4. لوحة إدارة الحجوزات (إذا كانت عناصرها موجودة في الصفحة)
-const ADMIN_PASSCODE = 'shaima';
-
-const STEPS_LABELS = {
-  1: '1. تم استلام السيارة في الورشة',
-  2: '2. الفحص الفني والكمبيوتر',
-  3: '3. جاري تنفيذ أعمال الصيانة',
-  4: '4. الفحص النهائي وتجربة القيادة',
-  5: '5. السيارة جاهزة للتسليم'
-};
-
-const adminLoginBox = document.getElementById('adminLoginBox');
-const adminPassInput = document.getElementById('adminPassInput');
-const adminLoginBtn = document.getElementById('adminLoginBtn');
-const adminLoginError = document.getElementById('adminLoginError');
-const adminPanelContent = document.getElementById('adminPanelContent');
-const adminLogoutBtn = document.getElementById('adminLogoutBtn');
-const refreshBookingsBtn = document.getElementById('refreshBookingsBtn');
-const adminBookingsList = document.getElementById('adminBookingsList');
-
-function showAdminError(msg) {
-  if (!adminLoginError) return;
-  adminLoginError.textContent = msg;
-  adminLoginError.classList.remove('hidden');
-}
-
-function hideAdminError() {
-  if (!adminLoginError) return;
-  adminLoginError.textContent = '';
-  adminLoginError.classList.add('hidden');
-}
-
-async function loadAllBookings() {
-  if (!adminBookingsList || !supabaseClient) return;
-  adminBookingsList.innerHTML = '<p style="color:#a1a1aa;">جاري تحميل الحجوزات...</p>';
-
-  try {
-    const { data, error } = await supabaseClient
-      .from('bookings')
-      .select('*')
-      .eq('workshop_id', WORKSHOP_ID)
-      .order('id', { ascending: false });
-
-    if (error) {
-      adminBookingsList.innerHTML = `<p style="color:#f87171;">تعذر جلب الحجوزات: ${escapeHtml(error.message)}</p>`;
-      return;
-    }
-
-    if (!data || data.length === 0) {
-      adminBookingsList.innerHTML = '<p style="color:#a1a1aa;">لا توجد حجوزات مسجلة حالياً لهذه الورشة.</p>';
-      return;
-    }
-
-    adminBookingsList.innerHTML = '';
-
-    data.forEach((booking) => {
-      const card = document.createElement('div');
-      card.className = 'booking-item';
-
-      const currentStep = Number(booking.status_step) || 1;
-
-      card.innerHTML = `
-        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
-          <strong style="color:#fbbf24; font-size:15px;">كود التتبع: ${escapeHtml(booking.booking_code)}</strong>
-          <span style="font-size:12px; color:#a1a1aa;">التاريخ: ${escapeHtml(booking.booking_date || '-')}</span>
-        </div>
-        <div style="font-size:14px; color:#f4f4f5;">
-          <strong>العميل:</strong> ${escapeHtml(booking.customer_name)} | <strong>الجوال:</strong> ${escapeHtml(booking.phone)}
-        </div>
-        <div style="font-size:14px; color:#d4d4d8;">
-          <strong>السيارة:</strong> ${escapeHtml(booking.car_model)} — <strong>الخدمة:</strong> ${escapeHtml(booking.service_type)}
-        </div>
-        ${booking.notes ? `<div style="font-size:13px; color:#a1a1aa;"><strong>ملاحظات:</strong> ${escapeHtml(booking.notes)}</div>` : ''}
-
-        <div class="row-actions" style="margin-top:4px;">
-          <select class="step-select" data-id="${escapeHtml(booking.id)}" style="flex:1; min-width:210px;">
-            ${[1, 2, 3, 4, 5]
-              .map(
-                (num) =>
-                  `<option value="${num}" ${currentStep === num ? 'selected' : ''}>${escapeHtml(STEPS_LABELS[num])}</option>`
-              )
-              .join('')}
-          </select>
-          <button type="button" class="save-step-btn btn-orange" data-id="${escapeHtml(booking.id)}">حفظ الحالة</button>
-          <button type="button" class="delete-booking-btn btn-danger" data-id="${escapeHtml(booking.id)}">حذف</button>
-        </div>
-        <p class="row-status" data-id="${escapeHtml(booking.id)}" style="font-size:12px; margin:0;"></p>
-      `;
-
-      adminBookingsList.appendChild(card);
-    });
-
-    bindAdminActions();
-  } catch (_) {
-    adminBookingsList.innerHTML = '<p style="color:#f87171;">تعذر تحميل الحجوزات بسبب مشكلة في الاتصال.</p>';
-  }
-}
-
-function bindAdminActions() {
-  if (!adminBookingsList || !supabaseClient) return;
-
-  adminBookingsList.querySelectorAll('.save-step-btn').forEach((btn) => {
-    btn.addEventListener('click', async () => {
-      const id = btn.getAttribute('data-id');
-      const selectEl = adminBookingsList.querySelector(`.step-select[data-id="${id}"]`);
-      const statusMsg = adminBookingsList.querySelector(`.row-status[data-id="${id}"]`);
-      const newStep = Number(selectEl?.value) || 1;
-
-      btn.disabled = true;
-      btn.textContent = 'جاري الحفظ...';
-
-      try {
-        const { error } = await supabaseClient
-          .from('bookings')
-          .update({ status_step: newStep })
-          .eq('id', id)
-          .eq('workshop_id', WORKSHOP_ID);
-
-        if (statusMsg) {
-          if (error) {
-            statusMsg.style.color = '#f87171';
-            statusMsg.textContent = `فشل التحديث: ${error.message}`;
-          } else {
-            statusMsg.style.color = '#4ade80';
-            statusMsg.textContent = `تم تحديث الحالة إلى: ${STEPS_LABELS[newStep]}`;
-          }
-        }
-      } catch (_) {
-        if (statusMsg) {
-          statusMsg.style.color = '#f87171';
-          statusMsg.textContent = 'تعذر حفظ الحالة بسبب مشكلة في الاتصال.';
-        }
-      } finally {
-        btn.disabled = false;
-        btn.textContent = 'حفظ الحالة';
-      }
-    });
-  });
-
-  adminBookingsList.querySelectorAll('.delete-booking-btn').forEach((btn) => {
-    btn.addEventListener('click', async () => {
-      const id = btn.getAttribute('data-id');
-      const confirmDelete = confirm('هل أنت متأكد من حذف هذا الحجز نهائياً؟');
-      if (!confirmDelete) return;
-
-      btn.disabled = true;
-      btn.textContent = 'جاري الحذف...';
-
-      try {
-        const { error } = await supabaseClient
-          .from('bookings')
-          .delete()
-          .eq('id', id)
-          .eq('workshop_id', WORKSHOP_ID);
-
-        if (error) {
-          btn.disabled = false;
-          btn.textContent = 'حذف';
-          alert(`تعذر الحذف: ${error.message}`);
-        } else {
-          loadAllBookings();
-        }
-      } catch (_) {
-        btn.disabled = false;
-        btn.textContent = 'حذف';
-        alert('تعذر حذف الحجز بسبب مشكلة في الاتصال.');
-      }
-    });
-  });
-}
-
-if (adminLoginBtn) {
-  adminLoginBtn.addEventListener('click', () => {
-    hideAdminError();
-    const entered = (adminPassInput?.value || '').trim();
-    if (entered === ADMIN_PASSCODE) {
-      adminLoginBox?.classList.add('hidden');
-      adminPanelContent?.classList.remove('hidden');
-      loadAllBookings();
-    } else {
-      showAdminError('رمز الدخول غير صحيح.');
-    }
-  });
-}
-
-if (adminLogoutBtn) {
-  adminLogoutBtn.addEventListener('click', () => {
-    if (adminPassInput) adminPassInput.value = '';
-    adminPanelContent?.classList.add('hidden');
-    adminLoginBox?.classList.remove('hidden');
-  });
-}
-
-if (refreshBookingsBtn) {
-  refreshBookingsBtn.addEventListener('click', loadAllBookings);
-}
-
-// 5. نظام تقييمات العملاء التفاعلي عبر Supabase حسب الورشة
+// 4. نظام تقييمات العملاء التفاعلي عبر Supabase حسب الورشة
 const reviewsList = document.getElementById('reviewsList');
 const reviewForm = document.getElementById('reviewForm');
 const revMessage = document.getElementById('revMessage');
 
 async function loadReviews() {
-  if (!reviewsList || !supabaseClient) return;
+  if (!reviewsList || !supabaseClient || !WORKSHOP_ID) return;
 
   try {
     const { data, error } = await supabaseClient
@@ -540,15 +714,13 @@ async function loadReviews() {
     const countEl = document.getElementById('reviewsCount');
     if (avgEl) avgEl.textContent = `★ ${avg}`;
     if (countEl) countEl.textContent = `من ${data.length} تقييم`;
-  } catch (_) {
-    // تجاهل خطأ الشبكة عند تحميل التقييمات حتى تبقى الصفحة تعمل بسلاسة
-  }
+  } catch (_) {}
 }
 
 if (reviewForm) {
   reviewForm.addEventListener('submit', async (e) => {
     e.preventDefault();
-    if (!supabaseClient) return;
+    if (!supabaseClient || !WORKSHOP_ID) return;
 
     const btn = document.getElementById('revSubmitBtn');
     if (btn) {
@@ -597,6 +769,9 @@ if (reviewForm) {
   });
 }
 
+recordWorkshopVisitOnce();
+loadWorkshopDiscountCards();
+loadWorkshopServices();
 loadWorkshopGallery();
-loadWorkshopMap();
+loadWorkshopSettings();
 loadReviews();
