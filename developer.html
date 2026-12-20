@@ -78,6 +78,17 @@
       justify-content: space-between;
       gap: 10px;
     }
+    .visits-badge {
+      display: inline-block;
+      margin-top: 6px;
+      background: rgba(249, 115, 22, 0.14);
+      color: #fbbf24;
+      border: 1px solid rgba(249, 115, 22, 0.35);
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 800;
+    }
     .btn-secondary {
       background: #27272a;
       color: #f4f4f5;
@@ -143,7 +154,7 @@
   <div class="dev-wrap">
     <div class="dev-card">
       <h1 class="dev-title">واجهة المبرمج — إضافة وتخصيص الورش</h1>
-      <p class="dev-sub">أضف ورشاً جديدة وخصّص الاسم والأيقونة والصورة والمكان وعدّلها أو احذفها وولّد روابطها مع نسخ سريع.</p>
+      <p class="dev-sub">أضف ورشاً جديدة وولّد لها روابط خفيفة (<code>?w=...</code>) مع نسخ سريع، فحص الرابط، متابعة الزيارات، وتعديل أو حذف الورش.</p>
     </div>
 
     <!-- تسجيل الدخول -->
@@ -174,14 +185,15 @@
 
       <!-- نموذج إضافة وتخصيص ورشة -->
       <div class="dev-card">
-        <h2 style="font-size: 16px; font-weight: 800; margin: 0 0 8px;">إضافة ورشة جديدة وتخصيص بياناتها</h2>
+        <h2 style="font-size: 16px; font-weight: 800; margin: 0 0 8px;">إضافة ورشة جديدة وتوليد رابط خفيف</h2>
         <p class="dev-sub" style="margin-bottom: 12px;">
-          أدخل اسم الورشة، ويمكنك تحديد الأيقونة والصورة من المعرض أو عبر رابط مباشر، وتحديد مكان الورشة ليتم تضمينها تلقائياً في الروابط المولّدة.
+          أدخل اسم الورشة، ويمكنك تحديد كود مختصر للرابط أو تركه ليُولّد تلقائياً، وتحديد الأيقونة والصورة والمكان عند الحاجة.
         </p>
         <form id="createWorkshopForm">
           <div class="form-grid">
-            <input type="text" id="wsNameInput" placeholder="اسم الورشة (مثال: ورشة النور)" required />
-            <input type="text" id="wsLocationInput" placeholder="مكان الورشة (مثال: صنعاء - شارع الستين)" />
+            <input type="text" id="wsNameInput" placeholder="اسم الورشة" required />
+            <input type="text" id="wsSlugInput" placeholder="كود خفيف للرابط (اختياري)" dir="ltr" />
+            <input type="text" id="wsLocationInput" placeholder="مكان الورشة (اختياري)" />
             <input type="url" id="wsIconInput" placeholder="رابط أيقونة الموقع Favicon (اختياري)" dir="ltr" />
             <input type="url" id="wsImageInput" placeholder="رابط صورة داخل الموقع (اختياري)" dir="ltr" />
             <input type="text" id="wsOwnerInput" placeholder="owner_id (اختياري - افتراضياً حسابك)" dir="ltr" />
@@ -200,7 +212,10 @@
           </div>
           <p id="uploadAssetMsg" class="hidden" style="font-size: 12px; margin: 6px 0 10px;"></p>
 
-          <button type="submit" id="createWorkshopBtn" class="btn-orange">حفظ وإضافة الورشة</button>
+          <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+            <button type="submit" id="createWorkshopBtn" class="btn-orange">حفظ وتوليد الرابط الخفيف</button>
+            <button type="button" id="previewLightLinkBtn" class="btn-secondary">معاينة رابط خفيف</button>
+          </div>
         </form>
         <p id="createWsMsg" class="hidden" style="font-size: 13px; margin: 10px 0 0;"></p>
         <div id="newWsLinksBox" class="result-box hidden"></div>
@@ -222,6 +237,7 @@
             <input type="hidden" id="editWsId" />
             <div class="form-grid">
               <input type="text" id="editWsName" placeholder="اسم الورشة" required />
+              <input type="text" id="editWsSlug" placeholder="كود خفيف للرابط (اختياري)" dir="ltr" />
               <input type="text" id="editWsLocation" placeholder="مكان الورشة (اختياري)" />
               <input type="url" id="editWsIcon" placeholder="رابط الأيقونة Favicon (اختياري)" dir="ltr" />
               <input type="url" id="editWsImage" placeholder="رابط صورة داخل الموقع (اختياري)" dir="ltr" />
@@ -270,6 +286,7 @@
 
     const createForm = document.getElementById("createWorkshopForm");
     const wsNameInput = document.getElementById("wsNameInput");
+    const wsSlugInput = document.getElementById("wsSlugInput");
     const wsLocationInput = document.getElementById("wsLocationInput");
     const wsIconInput = document.getElementById("wsIconInput");
     const wsImageInput = document.getElementById("wsImageInput");
@@ -278,6 +295,7 @@
     const wsImageFile = document.getElementById("wsImageFile");
     const uploadAssetMsg = document.getElementById("uploadAssetMsg");
     const createBtn = document.getElementById("createWorkshopBtn");
+    const previewLightLinkBtn = document.getElementById("previewLightLinkBtn");
     const createMsg = document.getElementById("createWsMsg");
     const newWsLinksBox = document.getElementById("newWsLinksBox");
 
@@ -287,6 +305,7 @@
     const editWorkshopForm = document.getElementById("editWorkshopForm");
     const editWsId = document.getElementById("editWsId");
     const editWsName = document.getElementById("editWsName");
+    const editWsSlug = document.getElementById("editWsSlug");
     const editWsLocation = document.getElementById("editWsLocation");
     const editWsIcon = document.getElementById("editWsIcon");
     const editWsImage = document.getElementById("editWsImage");
@@ -305,6 +324,65 @@
         .replace(/>/g, "&gt;")
         .replace(/"/g, "&quot;")
         .replace(/'/g, "&#39;");
+    }
+
+    function normalizeHttpsUrl(rawUrl) {
+      let val = String(rawUrl || "").trim();
+      if (!val) return "";
+      if (!/^https?:\/\//i.test(val)) {
+        val = "https://" + val;
+      }
+      try {
+        const u = new URL(val);
+        return (u.protocol === "https:" || u.protocol === "http:") ? u.toString() : "";
+      } catch (_) {
+        return "";
+      }
+    }
+
+    function makeLightCode(rawSlug = "", nameText = "", fallbackId = "") {
+      const explicit = String(rawSlug || "")
+        .trim()
+        .toLowerCase()
+        .replace(/[^a-z0-9_-]/g, "-")
+        .replace(/-+/g, "-")
+        .replace(/^-|-$/g, "");
+      if (explicit) return explicit;
+
+      const fromName = String(nameText || "")
+        .trim()
+        .toLowerCase()
+        .replace(/[^a-z0-9\s-]/g, "")
+        .trim()
+        .replace(/\s+/g, "-")
+        .replace(/-+/g, "-")
+        .slice(0, 14);
+
+      const suffix = String(fallbackId || "")
+        .replace(/[^a-z0-9]/gi, "")
+        .slice(-5)
+        .toLowerCase() || String(Math.floor(100 + Math.random() * 900));
+
+      return fromName ? `${fromName}-${suffix}` : `w-${suffix}`;
+    }
+
+    function getSiteBaseDir() {
+      if (window.location.origin && window.location.origin !== "null") {
+        const dir = (window.location.pathname || "/").replace(/[^/]*$/, "");
+        return `${window.location.origin}${dir}`;
+      }
+      return "./";
+    }
+
+    function buildLightUrl(targetFile, code) {
+      const cleanFile = targetFile.replace(/^\.\//, "");
+      const base = getSiteBaseDir();
+      if (base.startsWith("http")) {
+        const url = new URL(`${base}${cleanFile}`);
+        url.searchParams.set("w", code);
+        return url.toString();
+      }
+      return `${cleanFile}?w=${encodeURIComponent(code)}`;
     }
 
     function showAssetMsg(text, isError = false) {
@@ -357,7 +435,7 @@
 
       if (pubData?.publicUrl) {
         targetInput.value = pubData.publicUrl;
-        showAssetMsg("تم رفع الصورة وتعبئة الرابط تلقائياً ✓");
+        showAssetMsg("تم رفع الصورة وتعبئة الرابط تلقائياً.");
       } else {
         showAssetMsg("تم الرفع لكن تعذر استخراج الرابط العام.", true);
       }
@@ -401,7 +479,7 @@
       }
       if (buttonEl) {
         const prev = buttonEl.textContent;
-        buttonEl.textContent = "تم النسخ ✓";
+        buttonEl.textContent = "تم النسخ";
         setTimeout(() => {
           buttonEl.textContent = prev;
         }, 1500);
@@ -420,40 +498,44 @@
       loginErr.classList.add("hidden");
     }
 
-    function buildUrl(targetFile, workshopId, meta = {}) {
-      const url = new URL(targetFile, window.location.href);
-      url.searchParams.set("workshop", workshopId);
-      if (meta.name) url.searchParams.set("name", meta.name);
-      if (meta.location) url.searchParams.set("loc", meta.location);
-      if (meta.icon) url.searchParams.set("icon", meta.icon);
-      if (meta.image) url.searchParams.set("img", meta.image);
-      return url.toString();
+    async function syncWorkshopSettings(workshopId, meta = {}) {
+      if (!sbClient || !workshopId) return;
+      const payload = {
+        workshop_id: workshopId,
+        workshop_name: meta.name || null,
+        location_label: meta.location || null,
+        updated_at: new Date().toISOString()
+      };
+      if (meta.icon) payload.icon_url = meta.icon;
+      if (meta.image) payload.image_url = meta.image;
+
+      await sbClient
+        .from("workshop_settings")
+        .upsert([payload], { onConflict: "workshop_id" });
     }
 
-    function renderCreatedLinks(workshop, meta = {}) {
+    function renderLightLinks(workshop, meta = {}) {
       if (!newWsLinksBox) return;
-      const fullMeta = { ...meta, name: meta.name || workshop.name };
-      const clientUrl = buildUrl("./index.html", workshop.id, fullMeta);
-      const adminUrl = buildUrl("./admin.html", workshop.id, fullMeta);
+      const code = makeLightCode(meta.slug, meta.name || workshop.name, workshop.id);
+      const clientUrl = buildLightUrl("./index.html", code);
+      const adminUrl = buildLightUrl("./admin.html", code);
 
       newWsLinksBox.classList.remove("hidden");
       newWsLinksBox.innerHTML = `
-        <div><strong>الورشة:</strong> ${escapeHtml(workshop.name)}</div>
-        ${fullMeta.location ? `<div><strong>المكان:</strong> ${escapeHtml(fullMeta.location)}</div>` : ""}
-        <div class="link-strip">
-          <span class="mono-ltr">${escapeHtml(workshop.id)}</span>
-          <button type="button" class="btn-copy copy-trigger" data-copy="${escapeHtml(workshop.id)}">نسخ ID</button>
-        </div>
+        <div><strong>الورشة:</strong> ${escapeHtml(meta.name || workshop.name || "")}</div>
+        <div><strong>الكود الخفيف:</strong> <span class="mono-ltr" style="display:inline;">?w=${escapeHtml(code)}</span></div>
+        ${meta.location ? `<div><strong>المكان:</strong> ${escapeHtml(meta.location)}</div>` : ""}
         <div class="link-strip">
           <span class="mono-ltr">${escapeHtml(clientUrl)}</span>
           <button type="button" class="btn-copy copy-trigger" data-copy="${escapeHtml(clientUrl)}">نسخ</button>
-          <a href="${escapeHtml(clientUrl)}" class="btn-secondary">فتح صفحة الزوار</a>
+          <a href="${escapeHtml(clientUrl)}" target="_blank" rel="noopener noreferrer" class="btn-secondary">فتح صفحة الزوار</a>
         </div>
         <div class="link-strip">
           <span class="mono-ltr">${escapeHtml(adminUrl)}</span>
           <button type="button" class="btn-copy copy-trigger" data-copy="${escapeHtml(adminUrl)}">نسخ</button>
-          <a href="${escapeHtml(adminUrl)}" class="btn-secondary">فتح لوحة الإدارة</a>
+          <a href="${escapeHtml(adminUrl)}" target="_blank" rel="noopener noreferrer" class="btn-secondary">فتح لوحة الإدارة</a>
         </div>
+        <div id="linkCheckStatus" style="font-size:12px; color:#a1a1aa;"></div>
       `;
 
       newWsLinksBox.querySelectorAll(".copy-trigger").forEach((btn) => {
@@ -461,15 +543,46 @@
           copyToClipboard(btn.getAttribute("data-copy") || "", btn);
         });
       });
+
+      const statusEl = document.getElementById("linkCheckStatus");
+      if (statusEl) {
+        statusEl.textContent = clientUrl.startsWith("https://")
+          ? "الرابط يبدأ بـ https:// وصيغته خفيفة ومرتبة."
+          : "تأكد من فتح الصفحة عبر https://.";
+      }
     }
 
-    function openEditBox(workshop) {
+    previewLightLinkBtn?.addEventListener("click", () => {
+      const name = (wsNameInput?.value || "").trim();
+      const slug = (wsSlugInput?.value || "").trim();
+      const location = (wsLocationInput?.value || "").trim();
+      renderLightLinks({ id: "", name }, { name, slug, location });
+    });
+
+    async function openEditBox(workshop) {
       if (!editWorkshopBox || !workshop) return;
       editWsId.value = workshop.id || "";
       editWsName.value = workshop.name || "";
-      editWsLocation.value = (wsLocationInput?.value || "").trim();
-      editWsIcon.value = (wsIconInput?.value || "").trim();
-      editWsImage.value = (wsImageInput?.value || "").trim();
+      editWsSlug.value = makeLightCode("", workshop.name || "", workshop.id || "");
+      editWsLocation.value = "";
+      editWsIcon.value = "";
+      editWsImage.value = "";
+
+      if (sbClient && workshop.id) {
+        try {
+          const { data } = await sbClient
+            .from("workshop_settings")
+            .select("location_label, icon_url, image_url")
+            .eq("workshop_id", workshop.id)
+            .maybeSingle();
+          if (data) {
+            if (data.location_label) editWsLocation.value = data.location_label;
+            if (data.icon_url) editWsIcon.value = data.icon_url;
+            if (data.image_url) editWsImage.value = data.image_url;
+          }
+        } catch (_) {}
+      }
+
       editWorkshopBox.classList.remove("hidden");
       editWorkshopBox.scrollIntoView({ behavior: "smooth", block: "nearest" });
     }
@@ -486,9 +599,10 @@
       const name = (editWsName?.value || "").trim();
       if (!id || !name) return;
 
+      const slug = (editWsSlug?.value || "").trim();
       const location = (editWsLocation?.value || "").trim();
-      const icon = (editWsIcon?.value || "").trim();
-      const image = (editWsImage?.value || "").trim();
+      const icon = normalizeHttpsUrl(editWsIcon?.value || "");
+      const image = normalizeHttpsUrl(editWsImage?.value || "");
 
       if (saveEditWsBtn) {
         saveEditWsBtn.disabled = true;
@@ -512,9 +626,10 @@
         return;
       }
 
+      await syncWorkshopSettings(id, { name, location, icon, image });
       showListMsg("تم تحديث بيانات الورشة بنجاح.");
       editWorkshopBox?.classList.add("hidden");
-      renderCreatedLinks(data, { name, location, icon, image });
+      renderLightLinks(data, { name, slug, location, icon, image });
       await loadWorkshops();
     });
 
@@ -541,6 +656,28 @@
       await loadWorkshops();
     }
 
+    async function fetchVisitsMap(workshopIds) {
+      const map = new Map();
+      if (!sbClient || !Array.isArray(workshopIds) || workshopIds.length === 0) return map;
+
+      try {
+        const { data, error } = await sbClient
+          .from("workshop_settings")
+          .select("workshop_id, visits_count")
+          .in("workshop_id", workshopIds);
+
+        if (!error && Array.isArray(data)) {
+          data.forEach((row) => {
+            if (row?.workshop_id) {
+              map.set(String(row.workshop_id), Number(row.visits_count) || 0);
+            }
+          });
+        }
+      } catch (_) {}
+
+      return map;
+    }
+
     async function loadWorkshops() {
       if (!workshopsListEl || !sbClient) return;
       workshopsListEl.innerHTML = '<p class="dev-sub">جاري تحميل الورش...</p>';
@@ -560,7 +697,13 @@
         return;
       }
 
-      cachedWorkshops = Array.isArray(data) ? data : [];
+      const list = Array.isArray(data) ? data : [];
+      const visitsMap = await fetchVisitsMap(list.map((w) => w.id));
+
+      cachedWorkshops = list.map((ws) => ({
+        ...ws,
+        visits_count: visitsMap.get(String(ws.id)) ?? 0
+      }));
 
       if (cachedWorkshops.length === 0) {
         workshopsListEl.innerHTML = '<p class="dev-sub">لا توجد ورش مرتبطة بحسابك حالياً.</p>';
@@ -568,16 +711,19 @@
       }
 
       workshopsListEl.innerHTML = cachedWorkshops.map((ws) => {
-        const clientUrl = buildUrl("./index.html", ws.id, { name: ws.name });
-        const adminUrl = buildUrl("./admin.html", ws.id, { name: ws.name });
+        const code = makeLightCode("", ws.name || "", ws.id || "");
+        const clientUrl = buildLightUrl("./index.html", code);
+        const adminUrl = buildLightUrl("./admin.html", code);
+        const visits = Number(ws.visits_count) || 0;
         return `
           <div class="workshop-row">
             <div>
-              <div style="font-weight: 800; font-size: 15px;">${escapeHtml(ws.name || "ورشة بدون اسم")}</div>
-              <div class="mono-ltr" style="color: #a1a1aa; margin-top: 2px;">${escapeHtml(ws.id)}</div>
+              <div style="font-weight: 800; font-size: 15px;">${escapeHtml(ws.name || "")}</div>
+              <div class="mono-ltr" style="color: #fbbf24; margin-top: 2px;">?w=${escapeHtml(code)}</div>
+              <span class="visits-badge">عدد الزيارات: ${visits}</span>
             </div>
             <div style="display: flex; gap: 8px; flex-wrap: wrap; align-items: center;">
-              <button type="button" class="btn-copy ws-copy-btn" data-copy="${escapeHtml(ws.id)}">نسخ ID</button>
+              <button type="button" class="btn-copy ws-copy-btn" data-copy="${escapeHtml(clientUrl)}">نسخ الرابط</button>
               <a href="${escapeHtml(clientUrl)}" class="btn-secondary">صفحة الزوار</a>
               <a href="${escapeHtml(adminUrl)}" class="btn-orange" style="padding: 9px 13px; font-size: 12px; text-decoration: none;">لوحة الإدارة</a>
               <button type="button" class="btn-secondary ws-edit-btn" data-id="${escapeHtml(ws.id)}">تعديل</button>
@@ -673,9 +819,10 @@
       const name = (wsNameInput?.value || "").trim();
       if (!name) return;
 
+      const slug = (wsSlugInput?.value || "").trim();
       const location = (wsLocationInput?.value || "").trim();
-      const icon = (wsIconInput?.value || "").trim();
-      const image = (wsImageInput?.value || "").trim();
+      const icon = normalizeHttpsUrl(wsIconInput?.value || "");
+      const image = normalizeHttpsUrl(wsImageInput?.value || "");
 
       createMsg.classList.add("hidden");
       newWsLinksBox?.classList.add("hidden");
@@ -693,7 +840,7 @@
       if (!ownerId) {
         if (createBtn) {
           createBtn.disabled = false;
-          createBtn.textContent = "حفظ وإضافة الورشة";
+          createBtn.textContent = "حفظ وتوليد الرابط الخفيف";
         }
         createMsg.classList.remove("hidden");
         createMsg.style.color = "#f87171";
@@ -709,7 +856,7 @@
 
       if (createBtn) {
         createBtn.disabled = false;
-        createBtn.textContent = "حفظ وإضافة الورشة";
+        createBtn.textContent = "حفظ وتوليد الرابط الخفيف";
       }
 
       createMsg.classList.remove("hidden");
@@ -720,11 +867,14 @@
         return;
       }
 
+      await syncWorkshopSettings(data.id, { name, location, icon, image });
+
       createMsg.style.color = "#4ade80";
-      createMsg.textContent = "تمت إضافة الورشة بنجاح.";
-      renderCreatedLinks(data, { name, location, icon, image });
+      createMsg.textContent = "تمت إضافة الورشة وتوليد الرابط الخفيف بنجاح.";
+      renderLightLinks(data, { name, slug, location, icon, image });
 
       if (wsNameInput) wsNameInput.value = "";
+      if (wsSlugInput) wsSlugInput.value = "";
       if (wsLocationInput) wsLocationInput.value = "";
       if (wsIconInput) wsIconInput.value = "";
       if (wsImageInput) wsImageInput.value = "";
