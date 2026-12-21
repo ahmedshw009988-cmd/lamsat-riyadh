@@ -159,7 +159,7 @@
 
     <!-- تسجيل الدخول -->
     <div id="devLoginBox" class="dev-card">
-      <p class="dev-sub" style="margin-bottom: 12px;">سجّل الدخول بحسابك في Supabase للوصول إلى إدارة الورش:</p>
+      <p class="dev-sub" style="margin-bottom: 12px;">سجّل الدخول بحساب المبرمج المعتمد للوصول إلى إدارة الورش:</p>
       <form id="devLoginForm" style="display: flex; flex-direction: column; gap: 10px;">
         <input type="email" id="devEmail" placeholder="البريد الإلكتروني" required style="width: 100%;" />
         <input type="password" id="devPassword" placeholder="كلمة المرور" required style="width: 100%;" />
@@ -224,7 +224,7 @@
       <!-- قائمة الورش الحالية -->
       <div class="dev-card">
         <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 12px;">
-          <h2 style="font-size: 16px; font-weight: 800; margin: 0;">الورش المرتبطة بحسابك</h2>
+          <h2 style="font-size: 16px; font-weight: 800; margin: 0;">جميع الورش المسجلة</h2>
           <button type="button" id="reloadWsBtn" class="btn-secondary">تحديث القائمة</button>
         </div>
 
@@ -271,6 +271,7 @@
     const SB_URL = "https://hxcnvvdgwgeekmdkblxo.supabase.co";
     const SB_KEY = "sb_publishable_XNUxOuEz5CCDknGvQU1miQ_ASTL94Ei";
     const STORAGE_BUCKET = "workshop-assets";
+    const DEV_OWNER_ID = "f7efd1c9-e13e-46aa-a367-f7b7224b4f72";
     const sbClient = window.supabase ? window.supabase.createClient(SB_URL, SB_KEY) : null;
 
     const loginBox = document.getElementById("devLoginBox");
@@ -316,6 +317,10 @@
     const workshopsListEl = document.getElementById("workshopsListEl");
 
     let cachedWorkshops = [];
+
+    function isAuthorizedDeveloper(user) {
+      return Boolean(user && String(user.id || "").trim() === DEV_OWNER_ID);
+    }
 
     function escapeHtml(str) {
       return String(str ?? "")
@@ -414,8 +419,9 @@
       if (!file || !sbClient || !targetInput) return;
 
       const { data: sessionData } = await sbClient.auth.getSession();
-      if (!sessionData?.session?.user) {
-        showAssetMsg("سجّل الدخول أولاً لرفع الصور من المعرض.", true);
+      const currentUser = sessionData?.session?.user;
+      if (!isAuthorizedDeveloper(currentUser)) {
+        showAssetMsg("هذه الواجهة مخصصة لحساب المبرمج فقط.", true);
         return;
       }
 
@@ -606,6 +612,12 @@
       e.preventDefault();
       if (!sbClient) return;
 
+      const { data: sessionData } = await sbClient.auth.getSession();
+      if (!isAuthorizedDeveloper(sessionData?.session?.user)) {
+        showListMsg("غير مسموح إلا لحساب المبرمج.", true);
+        return;
+      }
+
       const id = (editWsId?.value || "").trim();
       const name = (editWsName?.value || "").trim();
       if (!id || !name) return;
@@ -646,6 +658,13 @@
 
     async function deleteWorkshop(id, name) {
       if (!sbClient || !id) return;
+
+      const { data: sessionData } = await sbClient.auth.getSession();
+      if (!isAuthorizedDeveloper(sessionData?.session?.user)) {
+        showListMsg("غير مسموح إلا لحساب المبرمج.", true);
+        return;
+      }
+
       const confirmed = confirm(`هل أنت متأكد من حذف الورشة "${name || id}" نهائياً؟`);
       if (!confirmed) return;
 
@@ -694,13 +713,15 @@
       workshopsListEl.innerHTML = '<p class="dev-sub">جاري تحميل الورش...</p>';
 
       const { data: sessionData } = await sbClient.auth.getSession();
-      const userId = sessionData?.session?.user?.id;
-      if (!userId) return;
+      const user = sessionData?.session?.user;
+      if (!isAuthorizedDeveloper(user)) {
+        openDevLogin();
+        return;
+      }
 
       const { data, error } = await sbClient
         .from("workshops")
         .select("id, name, owner_id")
-        .eq("owner_id", userId)
         .order("id", { ascending: false });
 
       if (error) {
@@ -717,7 +738,7 @@
       }));
 
       if (cachedWorkshops.length === 0) {
-        workshopsListEl.innerHTML = '<p class="dev-sub">لا توجد ورش مرتبطة بحسابك حالياً.</p>';
+        workshopsListEl.innerHTML = '<p class="dev-sub">لا توجد ورش مسجلة حالياً.</p>';
         return;
       }
 
@@ -731,6 +752,7 @@
             <div>
               <div style="font-weight: 800; font-size: 15px;">${escapeHtml(ws.name || "")}</div>
               <div class="mono-ltr" style="color: #fbbf24; margin-top: 2px;">?w=${escapeHtml(code)}</div>
+              <div style="font-size: 11px; color: #a1a1aa; margin-top: 2px;">owner_id: <span dir="ltr">${escapeHtml(ws.owner_id || "—")}</span></div>
               <span class="visits-badge">عدد الزيارات: ${visits}</span>
             </div>
             <div style="display: flex; gap: 8px; flex-wrap: wrap; align-items: center;">
@@ -769,6 +791,7 @@
 
     function openDevPanel(emailText) {
       if (userBadge) userBadge.textContent = `الحساب: ${emailText}`;
+      clearLoginErr();
       loginBox?.classList.add("hidden");
       devPanel?.classList.remove("hidden");
       loadWorkshops();
@@ -812,8 +835,16 @@
         return;
       }
 
+      const signedInUser = data?.user || null;
+      if (!isAuthorizedDeveloper(signedInUser)) {
+        await sbClient.auth.signOut();
+        openDevLogin();
+        showLoginErr("هذا الحساب خاص بورشة وليس حساب المبرمج. يرجى الدخول بحساب المبرمج.");
+        return;
+      }
+
       if (passInput) passInput.value = "";
-      openDevPanel(data?.user?.email || email);
+      openDevPanel(signedInUser.email || email);
     });
 
     logoutBtn?.addEventListener("click", async () => {
@@ -826,6 +857,15 @@
     createForm?.addEventListener("submit", async (e) => {
       e.preventDefault();
       if (!sbClient || !createMsg) return;
+
+      const { data: sessionData } = await sbClient.auth.getSession();
+      const currentUser = sessionData?.session?.user;
+      if (!isAuthorizedDeveloper(currentUser)) {
+        createMsg.classList.remove("hidden");
+        createMsg.style.color = "#f87171";
+        createMsg.textContent = "غير مسموح إلا لحساب المبرمج.";
+        return;
+      }
 
       const name = (wsNameInput?.value || "").trim();
       if (!name) return;
@@ -843,21 +883,8 @@
         createBtn.textContent = "جاري الحفظ...";
       }
 
-      const { data: sessionData } = await sbClient.auth.getSession();
-      const currentUserId = sessionData?.session?.user?.id || null;
       const customOwner = (wsOwnerInput?.value || "").trim();
-      const ownerId = customOwner || currentUserId;
-
-      if (!ownerId) {
-        if (createBtn) {
-          createBtn.disabled = false;
-          createBtn.textContent = "حفظ وتوليد الرابط الخفيف";
-        }
-        createMsg.classList.remove("hidden");
-        createMsg.style.color = "#f87171";
-        createMsg.textContent = "تعذر تحديد owner_id. يرجى تسجيل الدخول أو إدخال معرّف المالك.";
-        return;
-      }
+      const ownerId = customOwner || currentUser.id;
 
       const { data, error } = await sbClient
         .from("workshops")
@@ -897,8 +924,14 @@
     (async () => {
       if (!sbClient) return;
       const { data } = await sbClient.auth.getSession();
-      if (data?.session?.user) {
-        openDevPanel(data.session.user.email || "");
+      const user = data?.session?.user;
+      if (user) {
+        if (isAuthorizedDeveloper(user)) {
+          openDevPanel(user.email || "");
+        } else {
+          await sbClient.auth.signOut();
+          openDevLogin();
+        }
       }
     })();
   </script>
