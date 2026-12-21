@@ -2,6 +2,9 @@
 const SUPABASE_URL = 'https://hxcnvvdgwgeekmdkblxo.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_XNUxOuEz5CCDknGvQU1miQ_ASTL94Ei';
 
+// اسم دالة Edge Function في Supabase لإرسال إشعارات Web Push عند تأكيد الحجز
+const PUSH_EDGE_FUNCTION_NAME = 'clever-responder';
+
 // اختياري: ضعي هنا رابط Webhook إذا أردتِ إشعاراً تلقائياً في الخلفية فور إتمام الحجز
 const BOOKING_WEBHOOK_URL = '';
 
@@ -210,6 +213,15 @@ async function sendBackgroundBookingWebhook(payload) {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(payload)
+    });
+  } catch (_) {}
+}
+
+async function sendPushNotificationForBooking(pushPayload) {
+  if (!supabaseClient || !PUSH_EDGE_FUNCTION_NAME) return;
+  try {
+    await supabaseClient.functions.invoke(PUSH_EDGE_FUNCTION_NAME, {
+      body: pushPayload
     });
   } catch (_) {}
 }
@@ -592,6 +604,15 @@ if (bookingForm) {
         showInstantBookingToast(summaryText);
         playBookingAlertSound();
         triggerPhoneNotification(workshopLabel, summaryText);
+
+        await sendPushNotificationForBooking({
+          workshop_id: WORKSHOP_ID,
+          workshop_name: workshopLabel,
+          booking: newBooking,
+          title: `حجز جديد — ${workshopLabel}`,
+          body: `العميل: ${newBooking.customer_name} | السيارة: ${newBooking.car_model} | الخدمة: ${newBooking.service_type} | كود: ${newBooking.booking_code}`,
+          url: `./admin.html?workshop=${encodeURIComponent(WORKSHOP_ID)}`
+        });
 
         sendBackgroundBookingWebhook({
           event: 'new_booking',
