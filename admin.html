@@ -1216,7 +1216,6 @@
     }
 
     const VAPID_PUBLIC_KEY = "BAhPflglABKTOLY_ZKIU-gZE9LQWsdm-RT1hnRupMUVjIEUkkKRW7sn4N-TVCFX6kkOmfTqaPYa0Rs5lPIOW46E";
-;
 
     function urlBase64ToUint8Array(base64String) {
       const padding = "=".repeat((4 - (base64String.length % 4)) % 4);
@@ -1241,7 +1240,7 @@
         return;
       }
 
-      if (!VAPID_PUBLIC_KEY || VAPID_PUBLIC_KEY === "BAhPflglABKTOLY_ZKIU-gZE9LQWsdm-RT1hnRupMUVjIEUkkKRW7sn4N-TVCFX6kkOmfTqaPYa0Rs5lPIOW46E") {
+      if (!VAPID_PUBLIC_KEY || VAPID_PUBLIC_KEY.includes("ضع_هنا")) {
         alert("يرجى وضع مفتاح VAPID العام أولاً في الكود.");
         return;
       }
@@ -1263,8 +1262,15 @@
       }
 
       try {
-        const reg = await navigator.serviceWorker.register("./sw.js");
-        const subscription = await reg.pushManager.subscribe({
+        const reg = await navigator.serviceWorker.register("./sw.js", { scope: "./" });
+        const readyReg = await navigator.serviceWorker.ready;
+        const activeWorker = readyReg.active || reg.installing || reg.waiting;
+
+        if (!activeWorker) {
+          throw new Error("تعذر تفعيل Service Worker.");
+        }
+
+        const subscription = await readyReg.pushManager.subscribe({
           userVisibleOnly: true,
           applicationServerKey: urlBase64ToUint8Array(VAPID_PUBLIC_KEY)
         });
