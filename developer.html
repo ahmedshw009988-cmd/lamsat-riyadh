@@ -319,10 +319,7 @@
     let cachedWorkshops = [];
 
     function isAuthorizedDeveloper(user) {
-      return Boolean(
-        user &&
-        String(user.id || "").trim().toLowerCase() === DEV_OWNER_ID.toLowerCase()
-      );
+      return Boolean(user && String(user.id || "").trim() === DEV_OWNER_ID);
     }
 
     function escapeHtml(str) {
@@ -749,4 +746,194 @@
         const code = makeLightCode("", ws.name || "", ws.id || "");
         const clientUrl = buildLightUrl("./index.html", code, ws.id || "");
         const adminUrl = buildLightUrl("./admin.html", code, ws.id || "");
-        const visits = Number(ws.visits_count
+        const visits = Number(ws.visits_count) || 0;
+        return `
+          <div class="workshop-row">
+            <div>
+              <div style="font-weight: 800; font-size: 15px;">${escapeHtml(ws.name || "")}</div>
+              <div class="mono-ltr" style="color: #fbbf24; margin-top: 2px;">?w=${escapeHtml(code)}</div>
+              <div style="font-size: 11px; color: #a1a1aa; margin-top: 2px;">owner_id: <span dir="ltr">${escapeHtml(ws.owner_id || "—")}</span></div>
+              <span class="visits-badge">عدد الزيارات: ${visits}</span>
+            </div>
+            <div style="display: flex; gap: 8px; flex-wrap: wrap; align-items: center;">
+              <button type="button" class="btn-copy ws-copy-btn" data-copy="${escapeHtml(clientUrl)}">نسخ الرابط</button>
+              <a href="${escapeHtml(clientUrl)}" class="btn-secondary">صفحة الزوار</a>
+              <a href="${escapeHtml(adminUrl)}" class="btn-orange" style="padding: 9px 13px; font-size: 12px; text-decoration: none;">لوحة الإدارة</a>
+              <button type="button" class="btn-secondary ws-edit-btn" data-id="${escapeHtml(ws.id)}">تعديل</button>
+              <button type="button" class="btn-danger ws-delete-btn" data-id="${escapeHtml(ws.id)}" data-name="${escapeHtml(ws.name || "")}">حذف</button>
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      workshopsListEl.querySelectorAll(".ws-copy-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          copyToClipboard(btn.getAttribute("data-copy") || "", btn);
+        });
+      });
+
+      workshopsListEl.querySelectorAll(".ws-edit-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const wsId = btn.getAttribute("data-id");
+          const found = cachedWorkshops.find((item) => String(item.id) === String(wsId));
+          if (found) openEditBox(found);
+        });
+      });
+
+      workshopsListEl.querySelectorAll(".ws-delete-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const wsId = btn.getAttribute("data-id");
+          const wsName = btn.getAttribute("data-name");
+          deleteWorkshop(wsId, wsName);
+        });
+      });
+    }
+
+    function openDevPanel(emailText) {
+      if (userBadge) userBadge.textContent = `الحساب: ${emailText}`;
+      clearLoginErr();
+      loginBox?.classList.add("hidden");
+      devPanel?.classList.remove("hidden");
+      loadWorkshops();
+    }
+
+    function openDevLogin() {
+      if (userBadge) userBadge.textContent = "";
+      devPanel?.classList.add("hidden");
+      loginBox?.classList.remove("hidden");
+    }
+
+    loginForm?.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      clearLoginErr();
+      if (!sbClient) {
+        showLoginErr("تعذر تهيئة اتصال Supabase.");
+        return;
+      }
+
+      const email = (emailInput?.value || "").trim();
+      const password = passInput?.value || "";
+      if (!email || !password) {
+        showLoginErr("أدخل البريد الإلكتروني وكلمة المرور.");
+        return;
+      }
+
+      if (loginBtn) {
+        loginBtn.disabled = true;
+        loginBtn.textContent = "جاري الدخول...";
+      }
+
+      const { data, error } = await sbClient.auth.signInWithPassword({ email, password });
+
+      if (loginBtn) {
+        loginBtn.disabled = false;
+        loginBtn.textContent = "دخول";
+      }
+
+      if (error) {
+        showLoginErr(`فشل الدخول: ${error.message}`);
+        return;
+      }
+
+      const signedInUser = data?.user || null;
+      if (!isAuthorizedDeveloper(signedInUser)) {
+        await sbClient.auth.signOut();
+        openDevLogin();
+        showLoginErr("هذا الحساب خاص بورشة وليس حساب المبرمج. يرجى الدخول بحساب المبرمج.");
+        return;
+      }
+
+      if (passInput) passInput.value = "";
+      openDevPanel(signedInUser.email || email);
+    });
+
+    logoutBtn?.addEventListener("click", async () => {
+      if (sbClient) await sbClient.auth.signOut();
+      openDevLogin();
+    });
+
+    reloadWsBtn?.addEventListener("click", loadWorkshops);
+
+    createForm?.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (!sbClient || !createMsg) return;
+
+      const { data: sessionData } = await sbClient.auth.getSession();
+      const currentUser = sessionData?.session?.user;
+      if (!isAuthorizedDeveloper(currentUser)) {
+        createMsg.classList.remove("hidden");
+        createMsg.style.color = "#f87171";
+        createMsg.textContent = "غير مسموح إلا لحساب المبرمج.";
+        return;
+      }
+
+      const name = (wsNameInput?.value || "").trim();
+      if (!name) return;
+
+      const slug = (wsSlugInput?.value || "").trim();
+      const location = (wsLocationInput?.value || "").trim();
+      const icon = normalizeHttpsUrl(wsIconInput?.value || "");
+      const image = normalizeHttpsUrl(wsImageInput?.value || "");
+
+      createMsg.classList.add("hidden");
+      newWsLinksBox?.classList.add("hidden");
+
+      if (createBtn) {
+        createBtn.disabled = true;
+        createBtn.textContent = "جاري الحفظ...";
+      }
+
+      const customOwner = (wsOwnerInput?.value || "").trim();
+      const ownerId = customOwner || currentUser.id;
+
+      const { data, error } = await sbClient
+        .from("workshops")
+        .insert([{ name, owner_id: ownerId }])
+        .select("id, name, owner_id")
+        .single();
+
+      if (createBtn) {
+        createBtn.disabled = false;
+        createBtn.textContent = "حفظ وتوليد الرابط الخفيف";
+      }
+
+      createMsg.classList.remove("hidden");
+
+      if (error || !data) {
+        createMsg.style.color = "#f87171";
+        createMsg.textContent = `تعذر إضافة الورشة: ${error?.message || "خطأ غير معروف"}`;
+        return;
+      }
+
+      await syncWorkshopSettings(data.id, { name, location, icon, image });
+
+      createMsg.style.color = "#4ade80";
+      createMsg.textContent = "تمت إضافة الورشة وتوليد الرابط الخفيف بنجاح.";
+      renderLightLinks(data, { name, slug, location, icon, image });
+
+      if (wsNameInput) wsNameInput.value = "";
+      if (wsSlugInput) wsSlugInput.value = "";
+      if (wsLocationInput) wsLocationInput.value = "";
+      if (wsIconInput) wsIconInput.value = "";
+      if (wsImageInput) wsImageInput.value = "";
+      if (wsOwnerInput) wsOwnerInput.value = "";
+      uploadAssetMsg?.classList.add("hidden");
+      await loadWorkshops();
+    });
+
+    (async () => {
+      if (!sbClient) return;
+      const { data } = await sbClient.auth.getSession();
+      const user = data?.session?.user;
+      if (user) {
+        if (isAuthorizedDeveloper(user)) {
+          openDevPanel(user.email || "");
+        } else {
+          await sbClient.auth.signOut();
+          openDevLogin();
+        }
+      }
+    })();
+  </script>
+</body>
+</html>
