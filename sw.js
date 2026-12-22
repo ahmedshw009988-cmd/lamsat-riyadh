@@ -1,5 +1,11 @@
 self.addEventListener("push", (event) => {
-  const data = event.data ? event.data.json() : {};
+  let data = {};
+  try {
+    data = event.data ? event.data.json() : {};
+  } catch (_) {
+    data = { body: event.data ? event.data.text() : "" };
+  }
+
   const title = data.title || "حجز جديد!";
   const options = {
     body: data.body || "تم تأكيد حجز جديد في ورشتك.",
