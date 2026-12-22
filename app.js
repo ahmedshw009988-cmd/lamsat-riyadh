@@ -662,12 +662,14 @@ const trackError = document.getElementById('trackError');
 const stepsContainer = document.getElementById('stepsContainer');
 
 const stages = [
-  '1. تم استلام السيارة في الورشة',
-  '2. الفحص الفني والكمبيوتر',
-  '3. جاري تنفيذ أعمال الصيانة',
-  '4. الفحص النهائي وتجربة القيادة',
-  '5. السيارة جاهزة للتسليم'
+  '1. تم تأكيد الحجز',
+  '2. تم استلام السيارة في الورشة',
+  '3. الفحص الفني والكمبيوتر',
+  '4. جاري تنفيذ أعمال الصيانة',
+  '5. الفحص النهائي وتجربة القيادة',
+  '6. السيارة جاهزة للتسليم'
 ];
+
 
 async function handleTrackSearch() {
   if (!trackCodeInput || !supabaseClient || !WORKSHOP_ID) return;
