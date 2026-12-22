@@ -1,27 +1,52 @@
 self.addEventListener("push", (event) => {
-  let data = {};
-  try {
-    data = event.data ? event.data.json() : {};
-  } catch (_) {
-    data = { body: event.data ? event.data.text() : "" };
+  let payload = {};
+
+  if (event.data) {
+    try {
+      payload = event.data.json();
+    } catch (_) {
+      payload = { body: event.data.text() };
+    }
   }
 
-  const title = data.title || "حجز جديد!";
+  const title = payload.title || "حجز جديد — النور الساطع";
   const options = {
-    body: data.body || "تم تأكيد حجز جديد في ورشتك.",
+    body: payload.body || "تم تأكيد حجز جديد في الورشة.",
     icon: "./favicon.ico",
     badge: "./favicon.ico",
     vibrate: [200, 100, 200],
+    tag: "booking-notification",
+    renotify: true,
     dir: "rtl",
     lang: "ar",
-    data: { url: data.url || "./admin.html" }
+    data: {
+      url: payload.url || "./admin.html"
+    }
   };
 
-  event.waitUntil(self.registration.showNotification(title, options));
+  event.waitUntil(
+    self.registration.showNotification(title, options)
+  );
 });
 
 self.addEventListener("notificationclick", (event) => {
   event.notification.close();
   const targetUrl = event.notification.data?.url || "./admin.html";
-  event.waitUntil(clients.openWindow(targetUrl));
+
+  event.waitUntil(
+    clients.matchAll({ type: "window", includeUncontrolled: true }).then((clientList) => {
+      for (const client of clientList) {
+        if ("focus" in client) {
+          client.focus();
+          if ("navigate" in client) {
+            return client.navigate(targetUrl);
+          }
+          return;
+        }
+      }
+      if (clients.openWindow) {
+        return clients.openWindow(targetUrl);
+      }
+    })
+  );
 });
