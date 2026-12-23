@@ -32,7 +32,7 @@ self.addEventListener("push", (event) => {
     },
     actions: [
       { action: "open", title: "فتح" },
-      { action: "reply", title: "رد" },
+      
       { action: "delete", title: "حذف" }
     ]
   };
