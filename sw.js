@@ -29,7 +29,12 @@ self.addEventListener("push", (event) => {
     data: {
       url: targetUrl,
       workshop_id: payload.workshop_id || ""
-    }
+    },
+    actions: [
+      { action: "open", title: "فتح" },
+      { action: "reply", title: "رد" },
+      { action: "delete", title: "حذف" }
+    ]
   };
 
   event.waitUntil(
@@ -38,8 +43,20 @@ self.addEventListener("push", (event) => {
 });
 
 self.addEventListener("notificationclick", (event) => {
+  const action = event.action;
+  const rawUrl = event.notification.data?.url || "./admin.html";
+
   event.notification.close();
-  const targetUrl = event.notification.data?.url || "./admin.html";
+
+  if (action === "delete") {
+    return;
+  }
+
+  let finalUrl = rawUrl;
+  if (action === "reply") {
+    const separator = rawUrl.includes("?") ? "&" : "?";
+    finalUrl = `${rawUrl}${separator}action=reply`;
+  }
 
   event.waitUntil(
     clients.matchAll({ type: "window", includeUncontrolled: true }).then((clientList) => {
@@ -47,13 +64,13 @@ self.addEventListener("notificationclick", (event) => {
         if ("focus" in client) {
           client.focus();
           if ("navigate" in client) {
-            return client.navigate(targetUrl);
+            return client.navigate(finalUrl);
           }
           return;
         }
       }
       if (clients.openWindow) {
-        return clients.openWindow(targetUrl);
+        return clients.openWindow(finalUrl);
       }
     })
   );
