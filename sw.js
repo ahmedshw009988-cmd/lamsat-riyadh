@@ -1,3 +1,6 @@
+const FALLBACK_LOGO_URL =
+  "https://hxcnvvdgwgeekmdkblxo.supabase.co/storage/v1/object/public/workshop-assets/icons/logo.jpg";
+
 self.addEventListener("push", (event) => {
   let payload = {};
 
@@ -10,7 +13,7 @@ self.addEventListener("push", (event) => {
   }
 
   const title = payload.title || "حجز جديد — النور الساطع";
-  const workshopIcon = payload.icon || "./favicon.ico";
+  const workshopIcon = payload.icon || FALLBACK_LOGO_URL;
   const targetUrl = payload.url || "./admin.html";
 
   const options = {
