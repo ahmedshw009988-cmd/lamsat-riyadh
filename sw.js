@@ -16,7 +16,6 @@ self.addEventListener("push", (event) => {
   const options = {
     body: payload.body || "تم تأكيد حجز جديد في الورشة.",
     icon: workshopIcon,
-    badge: workshopIcon,
     silent: false,
     vibrate: [200, 100, 200],
     tag: "booking-notification",
