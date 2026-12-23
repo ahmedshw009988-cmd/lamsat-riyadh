@@ -8,6 +8,12 @@ const PUSH_EDGE_FUNCTION_NAME = 'clever-responder';
 // اختياري: ضعي هنا رابط Webhook إذا أردتِ إشعاراً تلقائياً في الخلفية فور إتمام الحجز
 const BOOKING_WEBHOOK_URL = '';
 
+// أيقونات احتياطية حسب معرّف الورشة + أيقونة افتراضية (تُستخدم إذا لم يضف صاحب الورشة شعاراً في الإعدادات)
+const WORKSHOP_ICONS = {
+  'f7efd1c9-e13e-46aa-a367-f7b7224b4f72': 'https://example.com/icons/al-noor.png'
+};
+const DEFAULT_WORKSHOP_ICON = 'https://example.com/icons/default-workshop.png';
+
 const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 function getRawWorkshopParam() {
@@ -28,6 +34,17 @@ function getInitialWorkshopId() {
 let WORKSHOP_ID = getInitialWorkshopId();
 let workshopManagerPhone = '';
 let currentWorkshopName = '';
+let currentWorkshopLogo = '';
+
+function getWorkshopIconUrl() {
+  if (currentWorkshopLogo && isSafeMediaUrl(currentWorkshopLogo)) {
+    return currentWorkshopLogo.trim();
+  }
+  if (WORKSHOP_ID && WORKSHOP_ICONS[WORKSHOP_ID] && isSafeMediaUrl(WORKSHOP_ICONS[WORKSHOP_ID])) {
+    return WORKSHOP_ICONS[WORKSHOP_ID].trim();
+  }
+  return DEFAULT_WORKSHOP_ICON;
+}
 
 let supabaseClient = null;
 try {
@@ -220,8 +237,12 @@ async function sendBackgroundBookingWebhook(payload) {
 async function sendPushNotificationForBooking(pushPayload) {
   if (!supabaseClient || !PUSH_EDGE_FUNCTION_NAME) return;
   try {
+    const iconUrl = pushPayload?.icon || getWorkshopIconUrl();
     await supabaseClient.functions.invoke(PUSH_EDGE_FUNCTION_NAME, {
-      body: pushPayload
+      body: {
+        ...pushPayload,
+        icon: iconUrl
+      }
     });
   } catch (_) {}
 }
@@ -476,6 +497,11 @@ async function loadWorkshopSettings() {
 
     if (error || !data) return;
 
+    const wLogo = String(data.logo_url || data.icon_url || '').trim();
+    if (wLogo && isSafeMediaUrl(wLogo)) {
+      currentWorkshopLogo = wLogo;
+    }
+
     const wName = String(data.workshop_name || data.name || '').trim();
     if (wName) {
       currentWorkshopName = wName;
@@ -589,6 +615,7 @@ if (bookingForm) {
         alert('حدث خطأ أثناء الحجز: ' + error.message);
       } else {
         const workshopLabel = currentWorkshopName || WORKSHOP_ID;
+        const workshopIcon = getWorkshopIconUrl();
         const noticeLines = [
           `إشعار حجز جديد (${workshopLabel})`,
           `العميل: ${newBooking.customer_name}`,
@@ -608,6 +635,7 @@ if (bookingForm) {
         await sendPushNotificationForBooking({
           workshop_id: WORKSHOP_ID,
           workshop_name: workshopLabel,
+          icon: workshopIcon,
           booking: newBooking,
           title: `حجز جديد — ${workshopLabel}`,
           body: `العميل: ${newBooking.customer_name} | السيارة: ${newBooking.car_model} | الخدمة: ${newBooking.service_type} | كود: ${newBooking.booking_code}`,
@@ -618,6 +646,7 @@ if (bookingForm) {
           event: 'new_booking',
           workshop_id: WORKSHOP_ID,
           workshop_name: workshopLabel,
+          icon: workshopIcon,
           manager_phone: workshopManagerPhone || null,
           booking: newBooking,
           message: noticeLines,
@@ -669,7 +698,6 @@ const stages = [
   '5. الفحص النهائي وتجربة القيادة',
   '6. السيارة جاهزة للتسليم'
 ];
-
 
 async function handleTrackSearch() {
   if (!trackCodeInput || !supabaseClient || !WORKSHOP_ID) return;
