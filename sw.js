@@ -10,17 +10,23 @@ self.addEventListener("push", (event) => {
   }
 
   const title = payload.title || "حجز جديد — النور الساطع";
+  const workshopIcon = payload.icon || "./favicon.ico";
+  const targetUrl = payload.url || "./admin.html";
+
   const options = {
     body: payload.body || "تم تأكيد حجز جديد في الورشة.",
-    icon: "./favicon.ico",
-    badge: "./favicon.ico",
+    icon: workshopIcon,
+    badge: workshopIcon,
+    silent: false,
     vibrate: [200, 100, 200],
     tag: "booking-notification",
     renotify: true,
+    requireInteraction: true,
     dir: "rtl",
     lang: "ar",
     data: {
-      url: payload.url || "./admin.html"
+      url: targetUrl,
+      workshop_id: payload.workshop_id || ""
     }
   };
 
