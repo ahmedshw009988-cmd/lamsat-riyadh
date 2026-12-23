@@ -10,9 +10,9 @@ const BOOKING_WEBHOOK_URL = '';
 
 // أيقونات احتياطية حسب معرّف الورشة + أيقونة افتراضية (تُستخدم إذا لم يضف صاحب الورشة شعاراً في الإعدادات)
 const WORKSHOP_ICONS = {
-  'f7efd1c9-e13e-46aa-a367-f7b7224b4f72': 'https://example.com/icons/al-noor.png'
+  'f7efd1c9-e13e-46aa-a367-f7b7224b4f72': 'https://hxcnvvdgwgeekmdkblxo.supabase.co/storage/v1/object/public/workshop-assets/icons/logo.jpg'
 };
-const DEFAULT_WORKSHOP_ICON = 'https://example.com/icons/default-workshop.png';
+const DEFAULT_WORKSHOP_ICON = 'https://hxcnvvdgwgeekmdkblxo.supabase.co/storage/v1/object/public/workshop-assets/icons/logo.jpg';
 
 const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
