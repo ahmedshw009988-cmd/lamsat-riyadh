@@ -184,6 +184,7 @@
             <input type="text" id="workshopNameInput" placeholder="اسم الورشة" style="width: 100%;" />
             <input type="text" id="workshopPhoneInput" placeholder="رقم الجوال / واتساب" style="width: 100%;" />
           </div>
+          <input type="url" id="workshopLogoInput" placeholder="رابط شعار الورشة (https://...)" dir="ltr" style="width: 100%;" />
           <input type="text" id="workshopTaglineInput" placeholder="وصف قصير أسفل الاسم (اختياري)" style="width: 100%;" />
           <input type="text" id="heroBadgeInput" placeholder="الشارة أعلى العنوان الرئيسي (اختياري)" style="width: 100%;" />
           <input type="text" id="heroTitleInput" placeholder="العنوان الرئيسي في الواجهة (اختياري)" style="width: 100%;" />
@@ -278,6 +279,22 @@
 
     let activeWorkshopId = resolveWorkshopId();
     let currentWorkshopName = (urlParams.get("name") || "").trim();
+    let currentWorkshopLogo = (urlParams.get("img") || urlParams.get("icon") || "").trim();
+
+    function setHeaderLogoPreview(url) {
+      const logoImg = document.getElementById("adminHeaderLogo");
+      if (!logoImg) return;
+      const cleanUrl = String(url || "").trim();
+      if (!cleanUrl) {
+        logoImg.removeAttribute("src");
+        logoImg.style.display = "none";
+        if (logoImg.nextElementSibling) {
+          logoImg.nextElementSibling.style.display = "block";
+        }
+        return;
+      }
+      logoImg.src = cleanUrl;
+    }
 
     function applyHeaderBranding() {
       const titleEl = document.getElementById("adminHeaderTitle");
@@ -290,11 +307,7 @@
         ? `إدارة ${currentWorkshopName} | لوحة المدير`
         : "إدارة الورشة | لوحة المدير";
 
-      const imgParam = (urlParams.get("img") || urlParams.get("icon") || "").trim();
-      const logoImg = document.getElementById("adminHeaderLogo");
-      if (imgParam && logoImg) {
-        logoImg.src = imgParam;
-      }
+      setHeaderLogoPreview(currentWorkshopLogo);
     }
     applyHeaderBranding();
 
@@ -346,6 +359,7 @@
     const workshopIdInput = document.getElementById("workshopIdInput");
     const workshopNameInput = document.getElementById("workshopNameInput");
     const workshopPhoneInput = document.getElementById("workshopPhoneInput");
+    const workshopLogoInput = document.getElementById("workshopLogoInput");
     const workshopTaglineInput = document.getElementById("workshopTaglineInput");
     const heroBadgeInput = document.getElementById("heroBadgeInput");
     const heroTitleInput = document.getElementById("heroTitleInput");
@@ -357,6 +371,12 @@
 
     if (workshopIdInput && activeWorkshopId) {
       workshopIdInput.value = activeWorkshopId;
+    }
+
+    if (workshopLogoInput) {
+      workshopLogoInput.addEventListener("input", () => {
+        setHeaderLogoPreview(workshopLogoInput.value);
+      });
     }
 
     const serviceForm = document.getElementById("serviceForm");
@@ -696,8 +716,14 @@
         if (wName) {
           currentWorkshopName = wName;
           if (workshopNameInput) workshopNameInput.value = wName;
-          applyHeaderBranding();
         }
+        const wLogo = String(data.logo_url || data.icon_url || "").trim();
+        if (wLogo) {
+          currentWorkshopLogo = wLogo;
+          if (workshopLogoInput) workshopLogoInput.value = wLogo;
+        }
+        applyHeaderBranding();
+
         if (workshopPhoneInput) workshopPhoneInput.value = data.phone || data.whatsapp || "";
         if (workshopTaglineInput) workshopTaglineInput.value = data.tagline || data.subtitle || "";
         if (heroBadgeInput) heroBadgeInput.value = data.hero_badge || "";
@@ -732,6 +758,7 @@
 
         const nameVal = (workshopNameInput?.value || "").trim();
         const phoneVal = (workshopPhoneInput?.value || "").trim();
+        const logoVal = (workshopLogoInput?.value || "").trim();
         const taglineVal = (workshopTaglineInput?.value || "").trim();
         const heroBadgeVal = (heroBadgeInput?.value || "").trim();
         const heroTitleVal = (heroTitleInput?.value || "").trim();
@@ -739,7 +766,7 @@
         const labelVal = (mapLocationLabelInput?.value || "").trim();
         const urlVal = (mapUrlInput?.value || "").trim();
 
-        if (!nameVal && !phoneVal && !taglineVal && !heroBadgeVal && !heroTitleVal && !heroDescVal && !labelVal && !urlVal) {
+        if (!nameVal && !phoneVal && !logoVal && !taglineVal && !heroBadgeVal && !heroTitleVal && !heroDescVal && !labelVal && !urlVal) {
           if (mapSaveMsg) {
             mapSaveMsg.style.color = "#f87171";
             mapSaveMsg.textContent = "أدخل بيانات الورشة أو موقع الخريطة أولاً.";
@@ -757,6 +784,7 @@
           workshop_id: activeWorkshopId,
           workshop_name: nameVal || null,
           phone: phoneVal || null,
+          logo_url: logoVal || null,
           tagline: taglineVal || null,
           hero_badge: heroBadgeVal || null,
           hero_title: heroTitleVal || null,
@@ -780,12 +808,11 @@
             mapSaveMsg.style.color = "#f87171";
             mapSaveMsg.textContent = "تعذر حفظ البيانات: " + error.message;
           } else {
-            if (nameVal) {
-              currentWorkshopName = nameVal;
-              applyHeaderBranding();
-            }
+            if (nameVal) currentWorkshopName = nameVal;
+            currentWorkshopLogo = logoVal;
+            applyHeaderBranding();
             mapSaveMsg.style.color = "#4ade80";
-            mapSaveMsg.textContent = "تم حفظ بيانات الورشة بنجاح.";
+            mapSaveMsg.textContent = "تم حفظ بيانات الورشة والشعار بنجاح.";
             await Promise.all([
               loadAdminServices(),
               loadAdminDiscountCards(),
