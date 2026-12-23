@@ -15,10 +15,9 @@ self.addEventListener("push", (event) => {
   const title = payload.title || "حجز جديد — النور الساطع";
   const workshopIcon = payload.icon || FALLBACK_LOGO_URL;
   const targetUrl = payload.url || "./admin.html";
-  const baseBody = payload.body || "تم تأكيد حجز جديد في الورشة.";
 
   const options = {
-    body: `${baseBody}\n[icon: ${workshopIcon}]`,
+    body: payload.body || "تم تأكيد حجز جديد في الورشة.",
     icon: workshopIcon,
     silent: false,
     vibrate: [200, 100, 200],
@@ -35,5 +34,27 @@ self.addEventListener("push", (event) => {
 
   event.waitUntil(
     self.registration.showNotification(title, options)
+  );
+});
+
+self.addEventListener("notificationclick", (event) => {
+  event.notification.close();
+  const targetUrl = event.notification.data?.url || "./admin.html";
+
+  event.waitUntil(
+    clients.matchAll({ type: "window", includeUncontrolled: true }).then((clientList) => {
+      for (const client of clientList) {
+        if ("focus" in client) {
+          client.focus();
+          if ("navigate" in client) {
+            return client.navigate(targetUrl);
+          }
+          return;
+        }
+      }
+      if (clients.openWindow) {
+        return clients.openWindow(targetUrl);
+      }
+    })
   );
 });
