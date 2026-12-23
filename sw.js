@@ -1,5 +1,5 @@
 const FALLBACK_LOGO_URL =
-  "https://hxcnvvdgwgeekmdkblxo.supabase.co/storage/v1/object/public/workshop-assets/icons/logo.jpg";
+  "https://hxcnvvdgwgeekmdkblxo.supabase.co/storage/v1/object/public/workshop-assets/icons/c4d244a0-fe96-11f1-97f8-0931fe97f525.jpg";
 
 self.addEventListener("push", (event) => {
   let payload = {};
