@@ -14,6 +14,15 @@ const WORKSHOP_ICONS = {
 };
 const DEFAULT_WORKSHOP_ICON = 'https://hxcnvvdgwgeekmdkblxo.supabase.co/storage/v1/object/public/workshop-assets/icons/logo.jpg';
 
+const DEFAULT_TRACKING_STEPS = [
+  'تم تأكيد الحجز',
+  'تم استلام السيارة في الورشة',
+  'الفحص الفني والكمبيوتر',
+  'جاري تنفيذ أعمال الصيانة',
+  'الفحص النهائي وتجربة القيادة',
+  'السيارة جاهزة للتسليم'
+];
+
 const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 function getRawWorkshopParam() {
@@ -35,6 +44,23 @@ let WORKSHOP_ID = getInitialWorkshopId();
 let workshopManagerPhone = '';
 let currentWorkshopName = '';
 let currentWorkshopLogo = '';
+let currentTrackingSteps = Array.isArray(window.workshopTrackingSteps) && window.workshopTrackingSteps.length > 0
+  ? [...window.workshopTrackingSteps]
+  : [...DEFAULT_TRACKING_STEPS];
+
+function normalizeTrackingSteps(raw) {
+  if (!Array.isArray(raw)) return [...DEFAULT_TRACKING_STEPS];
+  const cleaned = raw
+    .map((item) => {
+      if (typeof item === 'string') return item.trim();
+      if (item && typeof item === 'object') {
+        return String(item.label || item.title || item.name || '').trim();
+      }
+      return '';
+    })
+    .filter(Boolean);
+  return cleaned.length > 0 ? cleaned : [...DEFAULT_TRACKING_STEPS];
+}
 
 function getWorkshopIconUrl() {
   if (currentWorkshopLogo && isSafeMediaUrl(currentWorkshopLogo)) {
@@ -364,11 +390,12 @@ async function loadWorkshopDiscountCards() {
   } catch (_) {}
 }
 
-// 1.4 عرض الخدمات الديناميكية من جدول services وتعبئة قائمة الحجز حسب الورشة
+// 1.4 عرض الخدمات الديناميكية من جدول services وتعبئة قوائم الحجز والتقييم حسب الورشة
 async function loadWorkshopServices() {
   if (!supabaseClient || !WORKSHOP_ID) return;
   const servicesGrid = document.getElementById('dynamicServicesGrid');
   const serviceSelect = document.getElementById('serviceType');
+  const reviewServiceSelect = document.getElementById('revService');
 
   try {
     const { data, error } = await supabaseClient
@@ -396,11 +423,17 @@ async function loadWorkshopServices() {
       }
     }
 
-    if (serviceSelect && items.length > 0) {
+    if (items.length > 0) {
       const optionsHtml = items
         .map((srv) => `<option value="${escapeHtml(srv.title)}">${escapeHtml(srv.title)}</option>`)
         .join('');
-      serviceSelect.innerHTML = `<option value="" disabled selected>اختر الخدمة المطلوبة</option>${optionsHtml}`;
+
+      if (serviceSelect) {
+        serviceSelect.innerHTML = `<option value="" disabled selected>اختر الخدمة المطلوبة</option>${optionsHtml}`;
+      }
+      if (reviewServiceSelect) {
+        reviewServiceSelect.innerHTML = `<option value="" disabled selected>اختر الخدمة</option>${optionsHtml}`;
+      }
     }
   } catch (_) {}
 }
@@ -470,7 +503,7 @@ async function loadWorkshopGallery() {
   }
 }
 
-// 1.6 تحميل إعدادات الورشة وموقعها على خريطة جوجل من جدول workshop_settings
+// 1.6 تحميل إعدادات الورشة وموقعها على خريطة جوجل ومراحل التتبع من جدول workshop_settings
 const openGoogleMapsBtn = document.getElementById('openGoogleMapsBtn');
 const mapLocationLabel = document.getElementById('mapLocationLabel');
 
@@ -495,7 +528,13 @@ async function loadWorkshopSettings() {
       .eq('workshop_id', WORKSHOP_ID)
       .maybeSingle();
 
-    if (error || !data) return;
+    if (error || !data) {
+      currentTrackingSteps = [...DEFAULT_TRACKING_STEPS];
+      return;
+    }
+
+    currentTrackingSteps = normalizeTrackingSteps(data.tracking_steps);
+    window.workshopTrackingSteps = currentTrackingSteps;
 
     const wLogo = String(data.logo_url || data.icon_url || '').trim();
     if (wLogo && isSafeMediaUrl(wLogo)) {
@@ -683,21 +722,34 @@ if (bookingForm) {
   });
 }
 
-// 3. تتبع حالة السيارة للزوار عبر دالة RPC حسب الورشة
+// 3. تتبع حالة السيارة للزوار عبر دالة RPC حسب الورشة ومراحلها المخصصة
 const trackBtn = document.getElementById('trackBtn');
 const trackCodeInput = document.getElementById('trackCodeInput');
 const trackResult = document.getElementById('trackResult');
 const trackError = document.getElementById('trackError');
 const stepsContainer = document.getElementById('stepsContainer');
 
-const stages = [
-  '1. تم تأكيد الحجز',
-  '2. تم استلام السيارة في الورشة',
-  '3. الفحص الفني والكمبيوتر',
-  '4. جاري تنفيذ أعمال الصيانة',
-  '5. الفحص النهائي وتجربة القيادة',
-  '6. السيارة جاهزة للتسليم'
-];
+async function resolveWorkshopTrackingSteps(targetWorkshopId) {
+  if (targetWorkshopId && supabaseClient) {
+    try {
+      const { data, error } = await supabaseClient
+        .from('workshop_settings')
+        .select('tracking_steps')
+        .eq('workshop_id', targetWorkshopId)
+        .maybeSingle();
+
+      if (!error && data) {
+        const parsed = normalizeTrackingSteps(data.tracking_steps);
+        if (targetWorkshopId === WORKSHOP_ID) {
+          currentTrackingSteps = parsed;
+        }
+        return parsed;
+      }
+    } catch (_) {}
+  }
+
+  return currentTrackingSteps.length > 0 ? currentTrackingSteps : [...DEFAULT_TRACKING_STEPS];
+}
 
 async function handleTrackSearch() {
   if (!trackCodeInput || !supabaseClient || !WORKSHOP_ID) return;
@@ -724,6 +776,9 @@ async function handleTrackSearch() {
       return;
     }
 
+    const targetWorkshopId = String(booking.workshop_id || WORKSHOP_ID || '').trim();
+    const stages = await resolveWorkshopTrackingSteps(targetWorkshopId);
+
     const resCarInfo = document.getElementById('resCarInfo');
     const resService = document.getElementById('resService');
     if (resCarInfo) {
@@ -733,14 +788,14 @@ async function handleTrackSearch() {
       resService.textContent = `الخدمة: ${booking.service_type || ''} | التاريخ: ${booking.booking_date || '-'}`;
     }
 
-    const currentStep = Number(booking.status_step) || 1;
+    const currentStep = Math.min(Math.max(Number(booking.status_step) || 1, 1), stages.length);
     if (stepsContainer) {
       stepsContainer.innerHTML = stages.map((stage, index) => {
         const stepNum = index + 1;
         const isCompleted = stepNum <= currentStep;
         return `
           <div class="p-3 rounded-xl border ${isCompleted ? 'bg-orange-500/10 border-orange-500 text-orange-400 font-bold' : 'bg-zinc-950 border-zinc-800 text-zinc-500'}">
-            ${isCompleted ? '✔ ' : '○ '} ${escapeHtml(stage)}
+            ${isCompleted ? '✔ ' : '○ '} ${escapeHtml(`${stepNum}. ${stage}`)}
           </div>
         `;
       }).join('');
