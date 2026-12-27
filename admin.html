@@ -20,8 +20,15 @@
     .admin-header {
       display: flex;
       align-items: center;
+      justify-content: space-between;
       gap: 12px;
       margin-bottom: 16px;
+    }
+    .admin-header-brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
     }
     .admin-logo-box {
       width: 44px;
@@ -286,34 +293,118 @@
     .hidden {
       display: none !important;
     }
+
+    /* تنسيق الوضع الفاتح عند تفعيل الزر */
+    body.light-theme {
+      background-color: #f4f4f5 !important;
+      color: #18181b !important;
+    }
+    body.light-theme .admin-card {
+      background: #ffffff !important;
+      border-color: #e4e4e7 !important;
+    }
+    body.light-theme #adminHeaderTitle,
+    body.light-theme h2,
+    body.light-theme .kpi-val {
+      color: #18181b !important;
+    }
+    body.light-theme .account-email,
+    body.light-theme .kpi-lbl,
+    body.light-theme .menu-meta span:last-child,
+    body.light-theme #offersVisibilityStatus {
+      color: #52525b !important;
+    }
+    body.light-theme .account-bar,
+    body.light-theme .menu-grid {
+      border-color: #e4e4e7 !important;
+    }
+    body.light-theme input[type="text"],
+    body.light-theme input[type="email"],
+    body.light-theme input[type="password"],
+    body.light-theme input[type="url"],
+    body.light-theme input[type="date"],
+    body.light-theme input[type="search"],
+    body.light-theme input[type="file"],
+    body.light-theme select,
+    body.light-theme textarea {
+      background: #f4f4f5 !important;
+      border-color: #d4d4d8 !important;
+      color: #18181b !important;
+    }
+    body.light-theme .kpi-box,
+    body.light-theme .filter-chip-btn,
+    body.light-theme .menu-item-btn,
+    body.light-theme .booking-item,
+    body.light-theme .tracking-step-row,
+    body.light-theme .push-status-pill {
+      background: #fafafa !important;
+      border-color: #d4d4d8 !important;
+      color: #18181b !important;
+    }
+    body.light-theme .menu-item-btn.active {
+      background: #f97316 !important;
+      color: #09090b !important;
+      border-color: #f97316 !important;
+    }
+    body.light-theme .filter-chip-btn.active {
+      background: rgba(249, 115, 22, 0.14) !important;
+      color: #c2410c !important;
+      border-color: #f97316 !important;
+    }
+    body.light-theme .btn-secondary {
+      background: #f4f4f5 !important;
+      border-color: #d4d4d8 !important;
+      color: #18181b !important;
+    }
+    body.light-theme .btn-preset {
+      background: #e4e4e7 !important;
+      border-color: #d4d4d8 !important;
+      color: #18181b !important;
+    }
   </style>
 </head>
 <body>
   <div class="admin-wrap">
     <div class="admin-header">
-      <div class="admin-logo-box">
-        <img
-          id="adminHeaderLogo"
-          src=""
-          alt=""
-          style="width: 100%; height: 100%; object-fit: cover; display: none;"
-          onload="this.style.display='block'; this.nextElementSibling.style.display='none';"
-          onerror="this.style.display='none'; this.nextElementSibling.style.display='block';"
-        />
-        <svg
-          style="display:block; width:22px; height:22px;"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="#f97316"
-          stroke-width="2.3"
-          stroke-linecap="round"
-          stroke-linejoin="round"
-        >
-          <path d="M12 14l4-4" />
-          <path d="M3.34 19a10 10 0 1 1 17.32 0" />
-        </svg>
+      <div class="admin-header-brand">
+        <div class="admin-logo-box">
+          <img
+            id="adminHeaderLogo"
+            src=""
+            alt=""
+            style="width: 100%; height: 100%; object-fit: cover; display: none;"
+            onload="this.style.display='block'; this.nextElementSibling.style.display='none';"
+            onerror="this.style.display='none'; this.nextElementSibling.style.display='block';"
+          />
+          <svg
+            style="display:block; width:22px; height:22px;"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="#f97316"
+            stroke-width="2.3"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <path d="M12 14l4-4" />
+            <path d="M3.34 19a10 10 0 1 1 17.32 0" />
+          </svg>
+        </div>
+        <h1 id="adminHeaderTitle" style="font-size: 22px; font-weight: 900; margin: 0;">لوحة تحكم المدير</h1>
       </div>
-      <h1 id="adminHeaderTitle" style="font-size: 22px; font-weight: 900; margin: 0;">لوحة تحكم المدير</h1>
+
+      <button
+        type="button"
+        id="toggleThemeBtn"
+        onclick="toggleThemeMode()"
+        aria-label="تبديل بين الوضع الفاتح والغامق"
+        title="تبديل بين الوضع الفاتح والغامق"
+        style="width: 48px; height: 28px; min-width: 48px; border-radius: 999px; background: #18181b; border: 1.5px solid #52525b; padding: 3px; display: inline-flex; align-items: center; cursor: pointer; flex-shrink: 0; transition: background 0.25s ease, border-color 0.25s ease;"
+      >
+        <span
+          id="themeToggleBall"
+          style="width: 20px; height: 20px; border-radius: 999px; background: #f97316; display: block; transform: translateX(0); transition: transform 0.25s ease, background 0.25s ease;"
+        ></span>
+      </button>
     </div>
 
     <!-- شاشة الدخول -->
@@ -541,6 +632,54 @@
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script>
+    const THEME_STORAGE_KEY = 'workshop_ui_theme';
+    let isLightTheme = false;
+
+    function setThemeMode(light, persist = true) {
+      isLightTheme = Boolean(light);
+      document.body.classList.toggle('light-theme', isLightTheme);
+
+      const ball = document.getElementById('themeToggleBall');
+      const btn = document.getElementById('toggleThemeBtn');
+
+      if (ball) {
+        if (isLightTheme) {
+          ball.style.background = '#09090b';
+          ball.style.transform = 'translateX(-20px)';
+        } else {
+          ball.style.background = '#f97316';
+          ball.style.transform = 'translateX(0)';
+        }
+      }
+
+      if (btn) {
+        btn.style.background = isLightTheme ? '#e4e4e7' : '#18181b';
+        btn.style.borderColor = isLightTheme ? 'rgba(249, 115, 22, 0.7)' : '#52525b';
+      }
+
+      if (persist) {
+        try {
+          localStorage.setItem(THEME_STORAGE_KEY, isLightTheme ? 'light' : 'dark');
+        } catch (_) {}
+      }
+    }
+
+    function toggleThemeMode() {
+      setThemeMode(!isLightTheme, true);
+    }
+
+    try {
+      if (localStorage.getItem(THEME_STORAGE_KEY) === 'light') {
+        setThemeMode(true, false);
+      }
+    } catch (_) {}
+
+    window.addEventListener('storage', (event) => {
+      if (event.key === THEME_STORAGE_KEY) {
+        setThemeMode(event.newValue === 'light', false);
+      }
+    });
+
     const SB_URL = "https://hxcnvvdgwgeekmdkblxo.supabase.co";
     const SB_KEY = "sb_publishable_XNUxOuEz5CCDknGvQU1miQ_ASTL94Ei";
     const BUCKET_NAME = "workshop-assets";
