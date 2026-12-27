@@ -10,7 +10,7 @@
   <link rel="stylesheet" href="style.css" />
   <link rel="icon" type="image/png" href="https://c4d244a0-fe96-11f1-97f8-0931fe97f525.jpg">
   <link rel="apple-touch-icon" href="https://c4d244a0-fe96-11f1-97f8-0931fe97f525.jpg">
-  
+
   <style>
     .admin-wrap {
       max-width: 900px;
@@ -41,8 +41,147 @@
       background: #18181b;
       border: 1px solid #27272a;
       border-radius: 16px;
-      padding: 20px;
-      margin-bottom: 16px;
+      padding: 18px;
+      margin-bottom: 14px;
+    }
+    .account-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      padding-bottom: 14px;
+      margin-bottom: 14px;
+      border-bottom: 1px solid #27272a;
+    }
+    .account-email {
+      font-size: 12px;
+      color: #a1a1aa;
+      word-break: break-all;
+    }
+    .push-status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: #111115;
+      border: 1px solid #27272a;
+      color: #a1a1aa;
+    }
+    .toolbar-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+    @media (min-width: 640px) {
+      .toolbar-grid {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+      }
+    }
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .kpi-box {
+      background: #111115;
+      border: 1px solid #27272a;
+      border-radius: 12px;
+      padding: 12px 10px;
+      text-align: center;
+    }
+    .kpi-val {
+      font-size: 20px;
+      font-weight: 900;
+      color: #ffffff;
+      line-height: 1.2;
+    }
+    .kpi-lbl {
+      font-size: 11px;
+      color: #a1a1aa;
+      font-weight: 700;
+      margin-top: 4px;
+    }
+    .filter-bar {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .filter-chips {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .filter-chip-btn {
+      background: #111115;
+      color: #d4d4d8;
+      border: 1px solid #27272a;
+      border-radius: 10px;
+      padding: 7px 12px;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .filter-chip-btn.active {
+      background: rgba(249, 115, 22, 0.16);
+      color: #fbbf24;
+      border-color: #f97316;
+    }
+    .menu-toggle-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .menu-meta {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+    .menu-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      margin-top: 14px;
+      padding-top: 14px;
+      border-top: 1px solid #27272a;
+    }
+    @media (min-width: 640px) {
+      .menu-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+    }
+    .menu-item-btn {
+      background: #111115;
+      color: #e4e4e7;
+      border: 1px solid #27272a;
+      border-radius: 12px;
+      min-height: 44px;
+      padding: 10px 14px;
+      font-weight: 800;
+      font-size: 13px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: all 0.18s ease;
+    }
+    .menu-item-btn:hover {
+      border-color: #f97316;
+      color: #fbbf24;
+    }
+    .menu-item-btn.active {
+      background: #f97316;
+      color: #09090b;
+      border-color: #f97316;
     }
     .booking-item {
       background: #111115;
@@ -80,7 +219,8 @@
     .btn-danger {
       background: #7f1d1d;
       color: #fecaca;
-      padding: 10px 14px;
+      min-height: 40px;
+      padding: 9px 14px;
       border-radius: 12px;
       border: 1px solid #991b1b;
       font-weight: 700;
@@ -89,15 +229,19 @@
     .btn-secondary {
       background: #27272a;
       color: #f4f4f5;
-      padding: 10px 14px;
+      min-height: 42px;
+      padding: 9px 14px;
       border-radius: 12px;
       border: 1px solid #3f3f46;
       font-weight: 700;
+      font-size: 13px;
       cursor: pointer;
       text-decoration: none;
       display: inline-flex;
       align-items: center;
       justify-content: center;
+      text-align: center;
+      transition: border-color 0.18s ease, color 0.18s ease;
     }
     .btn-secondary:hover {
       border-color: #f97316;
@@ -106,12 +250,35 @@
     .btn-reminder {
       background: #14532d;
       color: #bbf7d0;
-      padding: 10px 14px;
+      min-height: 40px;
+      padding: 9px 14px;
       border-radius: 12px;
       border: 1px solid #166534;
       font-weight: 700;
       cursor: pointer;
       text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .tracking-step-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      background: #111115;
+      border: 1px solid #27272a;
+      border-radius: 12px;
+      padding: 10px 12px;
+    }
+    .tracking-step-badge {
+      min-width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      background: rgba(249, 115, 22, 0.16);
+      color: #fbbf24;
+      font-weight: 800;
+      font-size: 12px;
       display: inline-flex;
       align-items: center;
       justify-content: center;
@@ -165,21 +332,131 @@
 
     <!-- محتوى اللوحة بعد الدخول -->
     <div id="adminPanelContent" class="hidden">
-      <div class="admin-card" style="display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;">
-        <div style="display: flex; gap: 8px; flex-wrap: wrap; align-items: center;">
-          <button type="button" id="openBookingsBtn" class="btn-orange">
-            الحجوزات <span id="bookingsBadgeCount"></span>
-          </button>
+      <!-- شريط الحساب والإجراءات السريعة -->
+      <div class="admin-card">
+        <div class="account-bar">
+          <div style="display: flex; flex-direction: column; gap: 4px;">
+            <span id="adminUserEmail" class="account-email"></span>
+            <span id="pushStatusBadge" class="push-status-pill">إشعارات الجوال: غير مفعّلة</span>
+          </div>
+          <button type="button" id="adminLogoutBtn" class="btn-secondary">تسجيل خروج</button>
+        </div>
+
+        <div class="toolbar-grid">
           <button type="button" id="enablePushBtn" class="btn-secondary">تفعيل إشعارات الجوال</button>
           <button type="button" id="refreshBookingsBtn" class="btn-secondary">تحديث البيانات</button>
+          <button type="button" id="copyClientLinkBtn" class="btn-secondary">نسخ رابط العملاء</button>
           <a href="index.html" class="btn-secondary admin-site-link">الذهاب إلى الموقع</a>
-          <span id="adminUserEmail" style="font-size: 12px; color: #a1a1aa;"></span>
         </div>
-        <button type="button" id="adminLogoutBtn" class="btn-secondary">تسجيل خروج</button>
+        <p id="quickActionMsg" style="font-size: 12px; color: #4ade80; margin: 8px 0 0;"></p>
+      </div>
+
+      <!-- تنبيه في حال عدم وجود معرّف ورشة -->
+      <div id="missingWorkshopAlert" class="admin-card hidden" style="border-color: #f59e0b; background: #1a150b;">
+        <div style="display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;">
+          <div>
+            <strong style="color: #fbbf24; font-size: 14px; display: block;">معرّف الورشة غير محدد</strong>
+            <span style="font-size: 12px; color: #d4d4d8;">افتح قسم «بيانات الورشة» لإدخال معرّف الورشة (workshop_id) وربط البيانات.</span>
+          </div>
+          <button type="button" id="goToSettingsBtn" class="btn-orange">بيانات الورشة</button>
+        </div>
+      </div>
+
+      <!-- القائمة الرئيسية القابلة للفتح والطي -->
+      <div class="admin-card">
+        <div class="menu-toggle-bar">
+          <div class="menu-meta">
+            <span id="currentSectionLabel" style="font-size: 14px; font-weight: 900; color: #fbbf24;">
+              القسم الحالي: الحجوزات
+            </span>
+            <span style="font-size: 12px; color: #a1a1aa;">اضغط "القائمة" لاختيار قسم الإدارة</span>
+          </div>
+
+          <button type="button" id="toggleMainMenuBtn" class="btn-orange" aria-expanded="false" aria-controls="adminMainMenu">
+            القائمة
+          </button>
+        </div>
+
+        <div id="adminMainMenu" class="menu-grid hidden">
+          <button type="button" class="menu-item-btn active" data-section="bookings">
+            الحجوزات <span id="bookingsBadgeCount"></span>
+          </button>
+          <button type="button" class="menu-item-btn" data-section="tracking">مراحل التتبع</button>
+          <button type="button" class="menu-item-btn" data-section="settings">بيانات الورشة</button>
+          <button type="button" class="menu-item-btn" data-section="services">الخدمات</button>
+          <button type="button" class="menu-item-btn" data-section="offers">بطاقات الخصم</button>
+          <button type="button" class="menu-item-btn" data-section="media">معرض الأعمال</button>
+          <button type="button" class="menu-item-btn" data-section="all">عرض الكل</button>
+        </div>
+      </div>
+
+      <!-- قسم الحجوزات -->
+      <div id="adminBookingsSection" class="admin-card" data-panel="bookings">
+        <div style="display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 12px;">
+          <h2 style="font-size: 18px; font-weight: 900; margin: 0; color: #ffffff;">الحجوزات</h2>
+          <button type="button" id="hideBookingsBtn" class="btn-secondary">إخفاء</button>
+        </div>
+
+        <div class="kpi-grid">
+          <div class="kpi-box">
+            <div id="kpiTotalBookings" class="kpi-val">0</div>
+            <div class="kpi-lbl">إجمالي الحجوزات</div>
+          </div>
+          <div class="kpi-box">
+            <div id="kpiInProgressBookings" class="kpi-val" style="color: #fbbf24;">0</div>
+            <div class="kpi-lbl">قيد التنفيذ</div>
+          </div>
+          <div class="kpi-box">
+            <div id="kpiReadyBookings" class="kpi-val" style="color: #4ade80;">0</div>
+            <div class="kpi-lbl">جاهزة للتسليم</div>
+          </div>
+        </div>
+
+        <div class="filter-bar">
+          <input
+            type="search"
+            id="bookingSearchInput"
+            placeholder="بحث بكود التتبع، اسم العميل، الجوال، أو نوع السيارة..."
+            style="width: 100%;"
+          />
+          <div class="filter-chips">
+            <button type="button" class="filter-chip-btn active" data-filter="all">الكل</button>
+            <button type="button" class="filter-chip-btn" data-filter="in_progress">قيد التنفيذ</button>
+            <button type="button" class="filter-chip-btn" data-filter="ready">جاهزة للتسليم</button>
+          </div>
+        </div>
+
+        <div id="adminBookingsList" style="display: flex; flex-direction: column; gap: 14px;"></div>
+      </div>
+
+      <!-- تخصيص مراحل تتبع حالة الصيانة للورشة -->
+      <div id="adminTrackingSection" class="admin-card hidden" data-panel="tracking">
+        <h2 style="font-size: 18px; font-weight: 900; margin: 0 0 6px; color: #ffffff;">مراحل تتبع حالة الصيانة للورشة</h2>
+        <p style="font-size: 12px; color: #a1a1aa; margin: 0 0 14px;">
+          أضف أو عدّل أو رتب مراحل الصيانة الخاصة بهذه الورشة فقط؛ ستظهر للعميل في صفحة التتبع وفي قائمة تحديث حالة الحجز.
+        </p>
+
+        <form id="addTrackingStepForm" style="display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px;">
+          <input
+            type="text"
+            id="newTrackingStepInput"
+            placeholder="مثال: فحص التكييف وتعبئة الفريون"
+            style="flex: 1; min-width: 220px;"
+          />
+          <button type="submit" id="addTrackingStepBtn" class="btn-secondary">إضافة مرحلة</button>
+        </form>
+
+        <div id="adminTrackingStepsList" style="display: flex; flex-direction: column; gap: 8px; margin-bottom: 14px;"></div>
+
+        <div style="display: flex; gap: 8px; flex-wrap: wrap; align-items: center;">
+          <button type="button" id="saveTrackingStepsBtn" class="btn-orange">حفظ مراحل التتبع</button>
+          <button type="button" id="resetTrackingStepsBtn" class="btn-secondary">استعادة الافتراضي</button>
+        </div>
+        <p id="trackingSaveMsg" style="font-size: 13px; margin: 10px 0 0;"></p>
       </div>
 
       <!-- إعدادات الورشة وموقعها على خريطة جوجل -->
-      <div class="admin-card">
+      <div id="adminSettingsSection" class="admin-card hidden" data-panel="settings">
         <h2 style="font-size: 18px; font-weight: 900; margin: 0 0 12px; color: #ffffff;">بيانات الورشة وموقعها على خريطة جوجل</h2>
         <form id="mapSettingsForm" style="display: flex; flex-direction: column; gap: 10px;">
           <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px;">
@@ -200,7 +477,7 @@
       </div>
 
       <!-- إدارة خدمات الورشة -->
-      <div class="admin-card">
+      <div id="adminServicesSection" class="admin-card hidden" data-panel="services">
         <h2 style="font-size: 18px; font-weight: 900; margin: 0 0 12px; color: #ffffff;">إدارة خدمات الورشة</h2>
         <form id="serviceForm" style="display: flex; flex-direction: column; gap: 10px;">
           <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px;">
@@ -216,8 +493,13 @@
       </div>
 
       <!-- إدارة بطاقات الخصم -->
-      <div class="admin-card">
-        <h2 style="font-size: 18px; font-weight: 900; margin: 0 0 12px; color: #ffffff;">إدارة بطاقات الخصم</h2>
+      <div id="adminOffersSection" class="admin-card hidden" data-panel="offers">
+        <div style="display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 12px;">
+          <h2 style="font-size: 18px; font-weight: 900; margin: 0; color: #ffffff;">إدارة بطاقات الخصم</h2>
+          <button type="button" id="toggleOffersVisibilityBtn" class="btn-secondary">إخفاء قسم العروض</button>
+        </div>
+        <p id="offersVisibilityStatus" style="font-size: 12px; color: #a1a1aa; margin: 0 0 12px;"></p>
+
         <form id="discountCardForm" style="display: flex; flex-direction: column; gap: 10px;">
           <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px;">
             <input type="text" id="discountTitleInput" placeholder="عنوان البطاقة" required style="width: 100%;" />
@@ -235,7 +517,7 @@
       </div>
 
       <!-- إضافة صورة أو فيديو لأعمال الورشة -->
-      <div class="admin-card">
+      <div id="adminMediaSection" class="admin-card hidden" data-panel="media">
         <h2 style="font-size: 18px; font-weight: 900; margin: 0 0 12px; color: #ffffff;">إضافة صورة أو فيديو لأعمال الورشة</h2>
         <form id="mediaUploadForm" style="display: flex; flex-direction: column; gap: 10px;">
           <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px;">
@@ -254,15 +536,6 @@
 
         <div id="adminMediaList" style="display: flex; flex-direction: column; gap: 10px; margin-top: 16px;"></div>
       </div>
-
-      <!-- قسم الحجوزات (يظهر وينتقل إليه عند الضغط على زر الحجوزات) -->
-      <div id="adminBookingsSection" class="admin-card hidden" style="margin-top: 14px;">
-        <div style="display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 12px;">
-          <h2 style="font-size: 18px; font-weight: 900; margin: 0; color: #ffffff;">الحجوزات</h2>
-          <button type="button" id="hideBookingsBtn" class="btn-secondary">إخفاء</button>
-        </div>
-        <div id="adminBookingsList" style="display: flex; flex-direction: column; gap: 14px;"></div>
-      </div>
     </div>
   </div>
 
@@ -271,6 +544,15 @@
     const SB_URL = "https://hxcnvvdgwgeekmdkblxo.supabase.co";
     const SB_KEY = "sb_publishable_XNUxOuEz5CCDknGvQU1miQ_ASTL94Ei";
     const BUCKET_NAME = "workshop-assets";
+
+    const DEFAULT_TRACKING_STEPS = [
+      "تم تأكيد الحجز",
+      "تم استلام السيارة في الورشة",
+      "الفحص الفني والكمبيوتر",
+      "جاري تنفيذ أعمال الصيانة",
+      "الفحص النهائي وتجربة القيادة",
+      "السيارة جاهزة للتسليم"
+    ];
 
     const urlParams = new URLSearchParams(window.location.search);
 
@@ -283,6 +565,43 @@
     let activeWorkshopId = resolveWorkshopId();
     let currentWorkshopName = (urlParams.get("name") || "").trim();
     let currentWorkshopLogo = (urlParams.get("img") || urlParams.get("icon") || "").trim();
+    let currentShowOffers = true;
+    let currentTrackingSteps = [...DEFAULT_TRACKING_STEPS];
+    let latestBookingRows = [];
+    let activeBookingFilter = "all";
+    let bookingSearchQuery = "";
+    let activeMenuSection = "bookings";
+    let isMainMenuOpen = false;
+
+    const SECTION_LABELS = {
+      bookings: "الحجوزات",
+      tracking: "مراحل التتبع",
+      settings: "بيانات الورشة",
+      services: "الخدمات",
+      offers: "بطاقات الخصم",
+      media: "معرض الأعمال",
+      all: "عرض الكل"
+    };
+
+    function normalizeStepsArray(raw) {
+      if (!Array.isArray(raw)) return [...DEFAULT_TRACKING_STEPS];
+      const cleaned = raw
+        .map((item) => {
+          if (typeof item === "string") return item.trim();
+          if (item && typeof item === "object") {
+            return String(item.label || item.title || item.name || "").trim();
+          }
+          return "";
+        })
+        .filter(Boolean);
+      return cleaned.length > 0 ? cleaned : [...DEFAULT_TRACKING_STEPS];
+    }
+
+    function getStepLabel(stepNumber) {
+      const idx = Math.max(0, (Number(stepNumber) || 1) - 1);
+      const label = currentTrackingSteps[idx] || currentTrackingSteps[currentTrackingSteps.length - 1] || DEFAULT_TRACKING_STEPS[0];
+      return `${idx + 1}. ${label}`;
+    }
 
     function setHeaderLogoPreview(url) {
       const logoImg = document.getElementById("adminHeaderLogo");
@@ -314,7 +633,7 @@
     }
     applyHeaderBranding();
 
-    function syncSiteLinks() {
+    function getClientPageUrl() {
       const paramsOut = new URLSearchParams();
       if (activeWorkshopId) paramsOut.set("workshop", activeWorkshopId);
       const nameParam = (urlParams.get("name") || "").trim();
@@ -323,21 +642,47 @@
       if (locParam) paramsOut.set("loc", locParam);
 
       const queryStr = paramsOut.toString();
-      const targetUrl = queryStr ? `index.html?${queryStr}` : "index.html";
+      return queryStr ? `index.html?${queryStr}` : "index.html";
+    }
+
+    function syncSiteLinks() {
+      const targetUrl = getClientPageUrl();
       document.querySelectorAll(".admin-site-link").forEach((link) => {
         link.href = targetUrl;
       });
     }
     syncSiteLinks();
 
-    const STEP_TEXT = {
-      1: "1. تم تأكيد الحجز",
-      2: "2. تم استلام السيارة في الورشة",
-      3: "3. الفحص الفني والكمبيوتر",
-      4: "4. جاري تنفيذ أعمال الصيانة",
-      5: "5. الفحص النهائي وتجربة القيادة",
-      6: "6. السيارة جاهزة للتسليم"
-    };
+    const missingWorkshopAlert = document.getElementById("missingWorkshopAlert");
+    function updateWorkshopAlertVisibility() {
+      if (!missingWorkshopAlert) return;
+      missingWorkshopAlert.classList.toggle("hidden", Boolean(activeWorkshopId));
+    }
+    updateWorkshopAlertVisibility();
+
+    const pushStatusBadge = document.getElementById("pushStatusBadge");
+    function refreshPushStatusBadge() {
+      if (!pushStatusBadge) return;
+      if (!("Notification" in window)) {
+        pushStatusBadge.textContent = "إشعارات الجوال: غير مدعومة";
+        pushStatusBadge.style.color = "#a1a1aa";
+        return;
+      }
+      if (Notification.permission === "granted") {
+        pushStatusBadge.textContent = "إشعارات الجوال: مفعّلة";
+        pushStatusBadge.style.color = "#4ade80";
+        pushStatusBadge.style.borderColor = "rgba(74, 222, 128, 0.35)";
+      } else if (Notification.permission === "denied") {
+        pushStatusBadge.textContent = "إشعارات الجوال: محظورة من المتصفح";
+        pushStatusBadge.style.color = "#f87171";
+        pushStatusBadge.style.borderColor = "rgba(248, 113, 113, 0.35)";
+      } else {
+        pushStatusBadge.textContent = "إشعارات الجوال: غير مفعّلة";
+        pushStatusBadge.style.color = "#fbbf24";
+        pushStatusBadge.style.borderColor = "rgba(251, 191, 36, 0.35)";
+      }
+    }
+    refreshPushStatusBadge();
 
     const sbClient = window.supabase ? window.supabase.createClient(SB_URL, SB_KEY) : null;
 
@@ -351,12 +696,24 @@
     const userEmailEl = document.getElementById("adminUserEmail");
     const logoutBtn = document.getElementById("adminLogoutBtn");
     const refreshBtn = document.getElementById("refreshBookingsBtn");
-    const openBookingsBtn = document.getElementById("openBookingsBtn");
+    const copyClientLinkBtn = document.getElementById("copyClientLinkBtn");
+    const quickActionMsg = document.getElementById("quickActionMsg");
+    const goToSettingsBtn = document.getElementById("goToSettingsBtn");
     const enablePushBtn = document.getElementById("enablePushBtn");
     const hideBookingsBtn = document.getElementById("hideBookingsBtn");
     const adminBookingsSection = document.getElementById("adminBookingsSection");
     const bookingsBadgeCount = document.getElementById("bookingsBadgeCount");
     const listEl = document.getElementById("adminBookingsList");
+    const bookingSearchInput = document.getElementById("bookingSearchInput");
+    const filterChipBtns = document.querySelectorAll(".filter-chip-btn");
+    const kpiTotalBookings = document.getElementById("kpiTotalBookings");
+    const kpiInProgressBookings = document.getElementById("kpiInProgressBookings");
+    const kpiReadyBookings = document.getElementById("kpiReadyBookings");
+    const toggleMainMenuBtn = document.getElementById("toggleMainMenuBtn");
+    const adminMainMenu = document.getElementById("adminMainMenu");
+    const currentSectionLabel = document.getElementById("currentSectionLabel");
+    const menuButtons = document.querySelectorAll("#adminMainMenu .menu-item-btn");
+    const sectionPanels = document.querySelectorAll("#adminPanelContent [data-panel]");
 
     const mapSettingsForm = document.getElementById("mapSettingsForm");
     const workshopIdInput = document.getElementById("workshopIdInput");
@@ -371,6 +728,320 @@
     const mapUrlInput = document.getElementById("mapUrlInput");
     const saveMapBtn = document.getElementById("saveMapBtn");
     const mapSaveMsg = document.getElementById("mapSaveMsg");
+
+    function setActiveWorkshopId(newId, syncUrl = true) {
+      const clean = String(newId || "").trim();
+      if (!clean) return;
+      activeWorkshopId = clean;
+      if (workshopIdInput) workshopIdInput.value = clean;
+      if (syncUrl) {
+        const url = new URL(window.location.href);
+        url.searchParams.set("workshop", clean);
+        window.history.replaceState({}, "", url.toString());
+      }
+      syncSiteLinks();
+      updateWorkshopAlertVisibility();
+    }
+
+    async function tryLookupWorkshopByColumn(tableName, idColumnName, filterColumn, filterValue) {
+      if (!sbClient || !filterValue) return "";
+      try {
+        const { data, error } = await sbClient
+          .from(tableName)
+          .select("*")
+          .eq(filterColumn, filterValue)
+          .limit(1)
+          .maybeSingle();
+
+        if (!error && data) {
+          const resolved = String(data[idColumnName] || data.workshop_id || data.id || "").trim();
+          if (resolved) return resolved;
+        }
+      } catch (_) {}
+      return "";
+    }
+
+    async function autoResolveWorkshopForUser(user) {
+      if (activeWorkshopId || !sbClient || !user) return activeWorkshopId;
+
+      const email = String(user.email || "").trim();
+      const uid = String(user.id || "").trim();
+
+      const metaWorkshopId = String(
+        user.user_metadata?.workshop_id ||
+        user.app_metadata?.workshop_id ||
+        ""
+      ).trim();
+      if (metaWorkshopId) {
+        setActiveWorkshopId(metaWorkshopId, true);
+        return activeWorkshopId;
+      }
+
+      const candidateLookups = [
+        ["workshop_settings", "workshop_id", "owner_email", email],
+        ["workshop_settings", "workshop_id", "manager_email", email],
+        ["workshop_settings", "workshop_id", "email", email],
+        ["workshop_settings", "workshop_id", "owner_id", uid],
+        ["workshop_settings", "workshop_id", "user_id", uid],
+        ["workshops", "id", "owner_email", email],
+        ["workshops", "id", "manager_email", email],
+        ["workshops", "id", "email", email],
+        ["workshops", "id", "owner_id", uid],
+        ["workshops", "id", "user_id", uid]
+      ];
+
+      for (const [tbl, idCol, col, val] of candidateLookups) {
+        if (!val) continue;
+        const foundId = await tryLookupWorkshopByColumn(tbl, idCol, col, val);
+        if (foundId) {
+          setActiveWorkshopId(foundId, true);
+          return activeWorkshopId;
+        }
+      }
+
+      try {
+        const { data: allSettings, error } = await sbClient
+          .from("workshop_settings")
+          .select("*")
+          .limit(20);
+
+        if (!error && Array.isArray(allSettings) && allSettings.length === 1 && allSettings[0]?.workshop_id) {
+          setActiveWorkshopId(String(allSettings[0].workshop_id).trim(), true);
+          return activeWorkshopId;
+        }
+      } catch (_) {}
+
+      return activeWorkshopId;
+    }
+
+    if (goToSettingsBtn) {
+      goToSettingsBtn.addEventListener("click", () => {
+        selectMenuSection("settings", true, true);
+      });
+    }
+
+    if (copyClientLinkBtn) {
+      copyClientLinkBtn.addEventListener("click", async () => {
+        const fullUrl = new URL(getClientPageUrl(), window.location.href).toString();
+        try {
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            await navigator.clipboard.writeText(fullUrl);
+          }
+          if (quickActionMsg) {
+            quickActionMsg.style.color = "#4ade80";
+            quickActionMsg.textContent = "تم نسخ رابط صفحة العملاء بنجاح.";
+          }
+        } catch (_) {
+          if (quickActionMsg) {
+            quickActionMsg.style.color = "#fbbf24";
+            quickActionMsg.textContent = fullUrl;
+          }
+        }
+      });
+    }
+
+    const addTrackingStepForm = document.getElementById("addTrackingStepForm");
+    const newTrackingStepInput = document.getElementById("newTrackingStepInput");
+    const adminTrackingStepsList = document.getElementById("adminTrackingStepsList");
+    const saveTrackingStepsBtn = document.getElementById("saveTrackingStepsBtn");
+    const resetTrackingStepsBtn = document.getElementById("resetTrackingStepsBtn");
+    const trackingSaveMsg = document.getElementById("trackingSaveMsg");
+
+    function renderTrackingStepsEditor() {
+      if (!adminTrackingStepsList) return;
+
+      adminTrackingStepsList.innerHTML = currentTrackingSteps.map((label, index) => `
+        <div class="tracking-step-row" data-index="${index}">
+          <span class="tracking-step-badge">${index + 1}</span>
+          <input
+            type="text"
+            class="tracking-step-input"
+            data-index="${index}"
+            value="${escapeHtml(label)}"
+            style="flex: 1; min-width: 180px;"
+          />
+          <button type="button" class="btn-preset move-step-up" data-index="${index}" ${index === 0 ? "disabled" : ""}>↑</button>
+          <button type="button" class="btn-preset move-step-down" data-index="${index}" ${index === currentTrackingSteps.length - 1 ? "disabled" : ""}>↓</button>
+          <button type="button" class="btn-danger del-tracking-step" data-index="${index}" ${currentTrackingSteps.length <= 1 ? "disabled" : ""}>حذف</button>
+        </div>
+      `).join("");
+
+      adminTrackingStepsList.querySelectorAll(".tracking-step-input").forEach((inp) => {
+        inp.addEventListener("input", () => {
+          const idx = Number(inp.getAttribute("data-index"));
+          currentTrackingSteps[idx] = inp.value;
+        });
+      });
+
+      adminTrackingStepsList.querySelectorAll(".move-step-up").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const idx = Number(btn.getAttribute("data-index"));
+          if (idx <= 0) return;
+          const temp = currentTrackingSteps[idx - 1];
+          currentTrackingSteps[idx - 1] = currentTrackingSteps[idx];
+          currentTrackingSteps[idx] = temp;
+          renderTrackingStepsEditor();
+        });
+      });
+
+      adminTrackingStepsList.querySelectorAll(".move-step-down").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const idx = Number(btn.getAttribute("data-index"));
+          if (idx >= currentTrackingSteps.length - 1) return;
+          const temp = currentTrackingSteps[idx + 1];
+          currentTrackingSteps[idx + 1] = currentTrackingSteps[idx];
+          currentTrackingSteps[idx] = temp;
+          renderTrackingStepsEditor();
+        });
+      });
+
+      adminTrackingStepsList.querySelectorAll(".del-tracking-step").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          if (currentTrackingSteps.length <= 1) return;
+          const idx = Number(btn.getAttribute("data-index"));
+          currentTrackingSteps.splice(idx, 1);
+          renderTrackingStepsEditor();
+        });
+      });
+    }
+    renderTrackingStepsEditor();
+
+    if (addTrackingStepForm) {
+      addTrackingStepForm.addEventListener("submit", (e) => {
+        e.preventDefault();
+        const val = (newTrackingStepInput?.value || "").trim();
+        if (!val) return;
+        currentTrackingSteps.push(val);
+        if (newTrackingStepInput) newTrackingStepInput.value = "";
+        renderTrackingStepsEditor();
+      });
+    }
+
+    if (resetTrackingStepsBtn) {
+      resetTrackingStepsBtn.addEventListener("click", () => {
+        currentTrackingSteps = [...DEFAULT_TRACKING_STEPS];
+        renderTrackingStepsEditor();
+        if (trackingSaveMsg) {
+          trackingSaveMsg.style.color = "#fbbf24";
+          trackingSaveMsg.textContent = 'تمت استعادة المراحل الافتراضية — اضغط "حفظ مراحل التتبع" لاعتمادها.';
+        }
+      });
+    }
+
+    if (saveTrackingStepsBtn) {
+      saveTrackingStepsBtn.addEventListener("click", async () => {
+        if (!sbClient) return;
+        const targetWorkshopId = (activeWorkshopId || workshopIdInput?.value || "").trim();
+        if (!targetWorkshopId) {
+          if (trackingSaveMsg) {
+            trackingSaveMsg.style.color = "#f87171";
+            trackingSaveMsg.textContent = "حدد معرّف الورشة أولاً من تبويب بيانات الورشة.";
+          }
+          return;
+        }
+
+        const cleaned = currentTrackingSteps.map((s) => String(s || "").trim()).filter(Boolean);
+        if (cleaned.length === 0) {
+          if (trackingSaveMsg) {
+            trackingSaveMsg.style.color = "#f87171";
+            trackingSaveMsg.textContent = "أضف مرحلة واحدة على الأقل قبل الحفظ.";
+          }
+          return;
+        }
+
+        currentTrackingSteps = cleaned;
+        renderTrackingStepsEditor();
+
+        saveTrackingStepsBtn.disabled = true;
+        saveTrackingStepsBtn.textContent = "جاري الحفظ...";
+        if (trackingSaveMsg) trackingSaveMsg.textContent = "";
+
+        const { error } = await sbClient
+          .from("workshop_settings")
+          .upsert(
+            [{
+              workshop_id: targetWorkshopId,
+              tracking_steps: currentTrackingSteps,
+              updated_at: new Date().toISOString()
+            }],
+            { onConflict: "workshop_id" }
+          );
+
+        saveTrackingStepsBtn.disabled = false;
+        saveTrackingStepsBtn.textContent = "حفظ مراحل التتبع";
+
+        if (trackingSaveMsg) {
+          if (error) {
+            trackingSaveMsg.style.color = "#f87171";
+            trackingSaveMsg.textContent = "تعذر حفظ مراحل التتبع: " + error.message;
+          } else {
+            trackingSaveMsg.style.color = "#4ade80";
+            trackingSaveMsg.textContent = "تم حفظ مراحل تتبع الصيانة لهذه الورشة بنجاح.";
+            if (latestBookingRows.length > 0) {
+              renderBookingsRows(latestBookingRows);
+            }
+          }
+        }
+      });
+    }
+
+    function setMainMenuOpen(open) {
+      isMainMenuOpen = Boolean(open);
+      if (adminMainMenu) {
+        adminMainMenu.classList.toggle("hidden", !isMainMenuOpen);
+      }
+      if (toggleMainMenuBtn) {
+        toggleMainMenuBtn.setAttribute("aria-expanded", String(isMainMenuOpen));
+        toggleMainMenuBtn.textContent = isMainMenuOpen ? "إغلاق القائمة" : "القائمة";
+      }
+    }
+
+    if (toggleMainMenuBtn) {
+      toggleMainMenuBtn.addEventListener("click", () => {
+        setMainMenuOpen(!isMainMenuOpen);
+      });
+    }
+
+    async function selectMenuSection(sectionName, shouldScroll = false, closeMenuAfter = true) {
+      activeMenuSection = sectionName;
+
+      if (currentSectionLabel) {
+        currentSectionLabel.textContent = `القسم الحالي: ${SECTION_LABELS[sectionName] || sectionName}`;
+      }
+
+      menuButtons.forEach((btn) => {
+        btn.classList.toggle("active", btn.getAttribute("data-section") === sectionName);
+      });
+
+      let targetPanel = null;
+      sectionPanels.forEach((panel) => {
+        const key = panel.getAttribute("data-panel");
+        const visible = sectionName === "all" || key === sectionName;
+        panel.classList.toggle("hidden", !visible);
+        if (visible && !targetPanel) {
+          targetPanel = panel;
+        }
+      });
+
+      if (closeMenuAfter) {
+        setMainMenuOpen(false);
+      }
+
+      if (sectionName === "bookings" || sectionName === "all") {
+        await fetchBookings();
+      }
+
+      if (shouldScroll && targetPanel) {
+        targetPanel.scrollIntoView({ behavior: "smooth", block: "start" });
+      }
+    }
+
+    menuButtons.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const sec = btn.getAttribute("data-section") || "bookings";
+        selectMenuSection(sec, true, true);
+      });
+    });
 
     if (workshopIdInput && activeWorkshopId) {
       workshopIdInput.value = activeWorkshopId;
@@ -398,11 +1069,63 @@
     const saveDiscountCardBtn = document.getElementById("saveDiscountCardBtn");
     const discountCardMsg = document.getElementById("discountCardMsg");
     const adminDiscountCardsList = document.getElementById("adminDiscountCardsList");
+    const toggleOffersVisibilityBtn = document.getElementById("toggleOffersVisibilityBtn");
+    const offersVisibilityStatus = document.getElementById("offersVisibilityStatus");
 
     const mediaUploadForm = document.getElementById("mediaUploadForm");
     const mediaUploadBtn = document.getElementById("mediaUploadBtn");
     const mediaUploadMsg = document.getElementById("mediaUploadMsg");
     const adminMediaList = document.getElementById("adminMediaList");
+
+    function updateOffersToggleUI() {
+      if (toggleOffersVisibilityBtn) {
+        toggleOffersVisibilityBtn.textContent = currentShowOffers
+          ? "إخفاء قسم العروض"
+          : "إظهار قسم العروض";
+      }
+      if (offersVisibilityStatus) {
+        offersVisibilityStatus.style.color = currentShowOffers ? "#4ade80" : "#fbbf24";
+        offersVisibilityStatus.textContent = currentShowOffers
+          ? "حالة القسم في واجهة العميل: ظاهر (إذا وُجدت عروض مفعّلة)."
+          : "حالة القسم في واجهة العميل: مخفي حالياً بقرار المدير.";
+      }
+    }
+    updateOffersToggleUI();
+
+    if (toggleOffersVisibilityBtn) {
+      toggleOffersVisibilityBtn.addEventListener("click", async () => {
+        if (!sbClient) return;
+        const targetWorkshopId = (activeWorkshopId || workshopIdInput?.value || "").trim();
+        if (!targetWorkshopId) {
+          alert("حدد معرّف الورشة أولاً.");
+          return;
+        }
+
+        const nextState = !currentShowOffers;
+        toggleOffersVisibilityBtn.disabled = true;
+
+        const { error } = await sbClient
+          .from("workshop_settings")
+          .upsert(
+            [{
+              workshop_id: targetWorkshopId,
+              show_offers: nextState,
+              updated_at: new Date().toISOString()
+            }],
+            { onConflict: "workshop_id" }
+          );
+
+        toggleOffersVisibilityBtn.disabled = false;
+
+        if (error) {
+          alert("تعذر تحديث حالة إظهار العروض: " + error.message);
+          return;
+        }
+
+        currentShowOffers = nextState;
+        updateOffersToggleUI();
+      });
+    }
 
     function escapeHtml(str) {
       return String(str ?? "")
@@ -439,12 +1162,23 @@
       } catch (_) {}
     }
 
-    async function showPanel(emailText) {
+    async function showPanel(userOrEmail) {
+      const userObj = typeof userOrEmail === "object" && userOrEmail !== null ? userOrEmail : null;
+      const emailText = userObj ? (userObj.email || "") : String(userOrEmail || "");
+
       if (userEmailEl && emailText) {
         userEmailEl.textContent = `الحساب: ${emailText}`;
       }
+      refreshPushStatusBadge();
       loginBox?.classList.add("hidden");
       panelContent?.classList.remove("hidden");
+      setMainMenuOpen(false);
+
+      if (!activeWorkshopId && userObj) {
+        await autoResolveWorkshopForUser(userObj);
+      }
+      updateWorkshopAlertVisibility();
+
       await Promise.all([
         loadAdminMapSettings(),
         loadAdminServices(),
@@ -452,11 +1186,11 @@
         updateBookingsBadge(),
         loadAdminMedia()
       ]);
+      await selectMenuSection(activeMenuSection, false, false);
     }
 
     function showLogin() {
       if (userEmailEl) userEmailEl.textContent = "";
-      adminBookingsSection?.classList.add("hidden");
       panelContent?.classList.add("hidden");
       loginBox?.classList.remove("hidden");
     }
@@ -712,7 +1446,11 @@
           .eq("workshop_id", activeWorkshopId)
           .maybeSingle();
 
-        if (error || !data) return;
+        if (error || !data) {
+          currentTrackingSteps = [...DEFAULT_TRACKING_STEPS];
+          renderTrackingStepsEditor();
+          return;
+        }
 
         if (workshopIdInput) workshopIdInput.value = activeWorkshopId;
         const wName = String(data.workshop_name || data.name || "").trim();
@@ -726,6 +1464,15 @@
           if (workshopLogoInput) workshopLogoInput.value = wLogo;
         }
         applyHeaderBranding();
+
+        currentShowOffers = data.show_offers !== false;
+        updateOffersToggleUI();
+
+        currentTrackingSteps = normalizeStepsArray(data.tracking_steps);
+        renderTrackingStepsEditor();
+        if (latestBookingRows.length > 0) {
+          renderBookingsRows(latestBookingRows);
+        }
 
         if (workshopPhoneInput) workshopPhoneInput.value = data.phone || data.whatsapp || "";
         if (workshopTaglineInput) workshopTaglineInput.value = data.tagline || data.subtitle || "";
@@ -744,11 +1491,7 @@
 
         const inputId = (workshopIdInput?.value || "").trim();
         if (inputId) {
-          activeWorkshopId = inputId;
-          const url = new URL(window.location.href);
-          url.searchParams.set("workshop", activeWorkshopId);
-          window.history.replaceState({}, "", url.toString());
-          syncSiteLinks();
+          setActiveWorkshopId(inputId, true);
         }
 
         if (!activeWorkshopId) {
@@ -783,6 +1526,9 @@
         }
         if (mapSaveMsg) mapSaveMsg.textContent = "";
 
+        const { data: sessionData } = await sbClient.auth.getSession();
+        const currentUser = sessionData?.session?.user || null;
+
         const record = {
           workshop_id: activeWorkshopId,
           workshop_name: nameVal || null,
@@ -794,12 +1540,21 @@
           hero_desc: heroDescVal || null,
           location_label: labelVal || null,
           map_url: urlVal || null,
+          show_offers: currentShowOffers,
+          tracking_steps: currentTrackingSteps,
           updated_at: new Date().toISOString()
         };
 
-        const { error } = await sbClient
+        let { error } = await sbClient
           .from("workshop_settings")
           .upsert([record], { onConflict: "workshop_id" });
+
+        if (error && currentUser?.email && /owner_email|column/i.test(error.message || "")) {
+          const { error: retryErr } = await sbClient
+            .from("workshop_settings")
+            .upsert([{ ...record, owner_email: currentUser.email }], { onConflict: "workshop_id" });
+          if (!retryErr) error = null;
+        }
 
         if (saveMapBtn) {
           saveMapBtn.disabled = false;
@@ -1004,6 +1759,125 @@
       });
     }
 
+    function isBookingReady(row) {
+      const totalSteps = Math.max(currentTrackingSteps.length, 1);
+      return (Number(row.status_step) || 1) >= totalSteps;
+    }
+
+    function updateBookingsKpis(rows) {
+      const total = rows.length;
+      const ready = rows.filter(isBookingReady).length;
+      const inProgress = Math.max(0, total - ready);
+
+      if (kpiTotalBookings) kpiTotalBookings.textContent = String(total);
+      if (kpiInProgressBookings) kpiInProgressBookings.textContent = String(inProgress);
+      if (kpiReadyBookings) kpiReadyBookings.textContent = String(ready);
+    }
+
+    function getFilteredBookings(rows) {
+      const q = String(bookingSearchQuery || "").trim().toLowerCase();
+      return rows.filter((row) => {
+        const ready = isBookingReady(row);
+        if (activeBookingFilter === "ready" && !ready) return false;
+        if (activeBookingFilter === "in_progress" && ready) return false;
+
+        if (!q) return true;
+        const haystack = [
+          row.booking_code,
+          row.customer_name,
+          row.phone,
+          row.car_model,
+          row.service_type
+        ]
+          .map((v) => String(v || "").toLowerCase())
+          .join(" ");
+
+        return haystack.includes(q);
+      });
+    }
+
+    function renderBookingsRows(rows) {
+      if (!listEl) return;
+      latestBookingRows = rows;
+      updateBookingsKpis(rows);
+
+      const visibleRows = getFilteredBookings(rows);
+      listEl.innerHTML = "";
+
+      if (visibleRows.length === 0) {
+        listEl.innerHTML = '<p style="color:#a1a1aa; font-size:13px;">لا توجد حجوزات مطابقة للبحث أو التصفية الحالية.</p>';
+        return;
+      }
+
+      visibleRows.forEach((row) => {
+        const card = document.createElement("div");
+        const dueSoon = isReminderDue(row.next_service_date);
+        card.className = "booking-item" + (dueSoon ? " due-alert" : "");
+        const currentStep = Math.min(Math.max(Number(row.status_step) || 1, 1), currentTrackingSteps.length);
+        const nextDateVal = row.next_service_date || "";
+
+        const stepOptionsHtml = currentTrackingSteps
+          .map((label, idx) => {
+            const stepVal = idx + 1;
+            return `<option value="${stepVal}" ${currentStep === stepVal ? "selected" : ""}>${escapeHtml(`${stepVal}. ${label}`)}</option>`;
+          })
+          .join("");
+
+        card.innerHTML = `
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+            <strong style="color:#fbbf24; font-size:15px;">كود التتبع: ${escapeHtml(row.booking_code)}</strong>
+            <span style="font-size:12px; color:#a1a1aa;">تاريخ الحجز: ${escapeHtml(row.booking_date || "")}</span>
+          </div>
+          ${dueSoon ? `<div style="font-size:12px; color:#fbbf24; font-weight:700;">تنبيه: موعد إعادة الصيانة قريب أو مستحق (${escapeHtml(nextDateVal)})</div>` : ""}
+          <div style="font-size:14px; color:#f4f4f5;">
+            <strong>العميل:</strong> ${escapeHtml(row.customer_name)} | <strong>الجوال:</strong> ${escapeHtml(row.phone)}
+          </div>
+          <div style="font-size:14px; color:#d4d4d8;">
+            <strong>السيارة:</strong> ${escapeHtml(row.car_model)} — <strong>الخدمة:</strong> ${escapeHtml(row.service_type)}
+          </div>
+          ${row.notes ? `<div style="font-size:13px; color:#a1a1aa;"><strong>ملاحظات:</strong> ${escapeHtml(row.notes)}</div>` : ""}
+
+          <div class="row-actions" style="margin-top:4px;">
+            <select class="step-select" data-id="${escapeHtml(row.id)}" style="flex:1; min-width:210px;">
+              ${stepOptionsHtml}
+            </select>
+            <button type="button" class="save-step-btn btn-orange" data-id="${escapeHtml(row.id)}">حفظ الحالة</button>
+            <button type="button" class="del-btn btn-danger" data-id="${escapeHtml(row.id)}">حذف</button>
+          </div>
+
+          <div class="row-actions" style="margin-top:4px; padding-top:10px; border-top:1px solid #27272a;">
+            <label style="font-size:13px; color:#d4d4d8;">موعد الصيانة القادمة:</label>
+            <input type="date" class="next-date-input" data-id="${escapeHtml(row.id)}" value="${escapeHtml(nextDateVal)}" style="min-width:160px;" />
+            <button type="button" class="btn-preset preset-date-btn" data-id="${escapeHtml(row.id)}" data-months="3">+3 أشهر</button>
+            <button type="button" class="btn-preset preset-date-btn" data-id="${escapeHtml(row.id)}" data-months="6">+6 أشهر</button>
+            <button type="button" class="btn-preset preset-date-btn" data-id="${escapeHtml(row.id)}" data-months="12">+سنة</button>
+            <button type="button" class="save-date-btn btn-secondary" data-id="${escapeHtml(row.id)}">حفظ الموعد</button>
+            <button type="button" class="send-reminder-btn btn-reminder" data-id="${escapeHtml(row.id)}">إرسال تذكير واتساب</button>
+          </div>
+          <p class="row-msg" data-id="${escapeHtml(row.id)}" style="font-size:12px; margin:0;"></p>
+        `;
+
+        listEl.appendChild(card);
+      });
+
+      attachRowEvents(rows);
+    }
+
+    if (bookingSearchInput) {
+      bookingSearchInput.addEventListener("input", () => {
+        bookingSearchQuery = bookingSearchInput.value || "";
+        renderBookingsRows(latestBookingRows);
+      });
+    }
+
+    filterChipBtns.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        activeBookingFilter = btn.getAttribute("data-filter") || "all";
+        filterChipBtns.forEach((b) => b.classList.toggle("active", b === btn));
+        renderBookingsRows(latestBookingRows);
+      });
+    });
+
     async function fetchBookings() {
       if (!listEl) return;
       if (!sbClient) {
@@ -1011,6 +1885,7 @@
         return;
       }
       if (!activeWorkshopId) {
+        updateBookingsKpis([]);
         listEl.innerHTML = "";
         return;
       }
@@ -1034,59 +1909,13 @@
       }
 
       if (rows.length === 0) {
+        latestBookingRows = [];
+        updateBookingsKpis([]);
         listEl.innerHTML = '<p style="color:#a1a1aa;">لا توجد حجوزات مسجلة حالياً لهذه الورشة.</p>';
         return;
       }
 
-      listEl.innerHTML = "";
-
-      rows.forEach((row) => {
-        const card = document.createElement("div");
-        const dueSoon = isReminderDue(row.next_service_date);
-        card.className = "booking-item" + (dueSoon ? " due-alert" : "");
-        const currentStep = Number(row.status_step) || 1;
-        const nextDateVal = row.next_service_date || "";
-
-        card.innerHTML = `
-          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
-            <strong style="color:#fbbf24; font-size:15px;">كود التتبع: ${escapeHtml(row.booking_code)}</strong>
-            <span style="font-size:12px; color:#a1a1aa;">تاريخ الحجز: ${escapeHtml(row.booking_date || "")}</span>
-          </div>
-          ${dueSoon ? `<div style="font-size:12px; color:#fbbf24; font-weight:700;">تنبيه: موعد إعادة الصيانة قريب أو مستحق (${escapeHtml(nextDateVal)})</div>` : ""}
-          <div style="font-size:14px; color:#f4f4f5;">
-            <strong>العميل:</strong> ${escapeHtml(row.customer_name)} | <strong>الجوال:</strong> ${escapeHtml(row.phone)}
-          </div>
-          <div style="font-size:14px; color:#d4d4d8;">
-            <strong>السيارة:</strong> ${escapeHtml(row.car_model)} — <strong>الخدمة:</strong> ${escapeHtml(row.service_type)}
-          </div>
-          ${row.notes ? `<div style="font-size:13px; color:#a1a1aa;"><strong>ملاحظات:</strong> ${escapeHtml(row.notes)}</div>` : ""}
-
-          <div class="row-actions" style="margin-top:4px;">
-            <select class="step-select" data-id="${escapeHtml(row.id)}" style="flex:1; min-width:210px;">
-              ${[1, 2, 3, 4, 5]
-                .map((n) => `<option value="${n}" ${currentStep === n ? "selected" : ""}>${escapeHtml(STEP_TEXT[n])}</option>`)
-                .join("")}
-            </select>
-            <button type="button" class="save-step-btn btn-orange" data-id="${escapeHtml(row.id)}">حفظ الحالة</button>
-            <button type="button" class="del-btn btn-danger" data-id="${escapeHtml(row.id)}">حذف</button>
-          </div>
-
-          <div class="row-actions" style="margin-top:4px; padding-top:10px; border-top:1px solid #27272a;">
-            <label style="font-size:13px; color:#d4d4d8;">موعد الصيانة القادمة:</label>
-            <input type="date" class="next-date-input" data-id="${escapeHtml(row.id)}" value="${escapeHtml(nextDateVal)}" style="min-width:160px;" />
-            <button type="button" class="btn-preset preset-date-btn" data-id="${escapeHtml(row.id)}" data-months="3">+3 أشهر</button>
-            <button type="button" class="btn-preset preset-date-btn" data-id="${escapeHtml(row.id)}" data-months="6">+6 أشهر</button>
-            <button type="button" class="btn-preset preset-date-btn" data-id="${escapeHtml(row.id)}" data-months="12">+سنة</button>
-            <button type="button" class="save-date-btn btn-secondary" data-id="${escapeHtml(row.id)}">حفظ الموعد</button>
-            <button type="button" class="send-reminder-btn btn-reminder" data-id="${escapeHtml(row.id)}">إرسال تذكير واتساب</button>
-          </div>
-          <p class="row-msg" data-id="${escapeHtml(row.id)}" style="font-size:12px; margin:0;"></p>
-        `;
-
-        listEl.appendChild(card);
-      });
-
-      attachRowEvents(rows);
+      renderBookingsRows(rows);
     }
 
     function attachRowEvents(rowsData) {
@@ -1134,8 +1963,11 @@
               msgEl.style.color = "#f87171";
               msgEl.textContent = `فشل التحديث: ${error.message}`;
             } else {
+              const existing = rowsMap.get(String(id));
+              if (existing) existing.status_step = nextStep;
+              updateBookingsKpis(latestBookingRows);
               msgEl.style.color = "#4ade80";
-              msgEl.textContent = `تم التحديث إلى: ${STEP_TEXT[nextStep]}`;
+              msgEl.textContent = `تم التحديث إلى: ${getStepLabel(nextStep)}`;
             }
           }
         });
@@ -1232,14 +2064,6 @@
       });
     }
 
-    if (openBookingsBtn && adminBookingsSection) {
-      openBookingsBtn.addEventListener("click", async () => {
-        adminBookingsSection.classList.remove("hidden");
-        await fetchBookings();
-        adminBookingsSection.scrollIntoView({ behavior: "smooth", block: "start" });
-      });
-    }
-
     if (hideBookingsBtn && adminBookingsSection) {
       hideBookingsBtn.addEventListener("click", () => {
         adminBookingsSection.classList.add("hidden");
@@ -1282,6 +2106,7 @@
       }
 
       const permission = await Notification.requestPermission();
+      refreshPushStatusBadge();
       if (permission !== "granted") {
         alert("يرجى السماح بالإشعارات لتصلك تنبيهات الحجوزات.");
         return;
@@ -1310,6 +2135,7 @@
           .from("push_subscriptions")
           .insert([{ workshop_id: targetWorkshopId, subscription }]);
 
+        refreshPushStatusBadge();
         if (!error) {
           alert("تم تفعيل إشعارات الحجوزات لهذا الجوال بنجاح!");
         } else {
@@ -1369,7 +2195,7 @@
       }
 
       if (passInput) passInput.value = "";
-      await showPanel(data?.user?.email || email);
+      await showPanel(data?.user || email);
     }
 
     async function checkExistingSession() {
@@ -1377,7 +2203,7 @@
       const { data } = await sbClient.auth.getSession();
       const session = data?.session;
       if (session?.user) {
-        await showPanel(session.user.email || "");
+        await showPanel(session.user);
       }
     }
 
@@ -1399,8 +2225,9 @@
       refreshBtn.addEventListener("click", async () => {
         refreshBtn.disabled = true;
         refreshBtn.textContent = "جاري التحديث...";
+        refreshPushStatusBadge();
         const tasks = [loadAdminMapSettings(), loadAdminServices(), loadAdminDiscountCards(), updateBookingsBadge(), loadAdminMedia()];
-        if (adminBookingsSection && !adminBookingsSection.classList.contains("hidden")) {
+        if (activeMenuSection === "bookings" || activeMenuSection === "all") {
           tasks.push(fetchBookings());
         }
         await Promise.all(tasks);
