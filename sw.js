@@ -12,29 +12,52 @@ self.addEventListener("push", (event) => {
     }
   }
 
-  const title = payload.title || "حجز جديد — النور الساطع";
+  const isDiscount = payload.type === "discount";
   const workshopIcon = payload.icon || FALLBACK_LOGO_URL;
-  const targetUrl = payload.url || "./admin.html";
+  const workshopBadge = payload.badge || workshopIcon;
+
+  const title =
+    payload.title ||
+    (isDiscount ? "عرض خصم جديد" : "حجز جديد");
+
+  const defaultUrl = isDiscount
+    ? `./index.html${payload.workshop_id ? `?workshop=${encodeURIComponent(payload.workshop_id)}` : ""}#discount-cards`
+    : "./admin.html";
+
+  const targetUrl = payload.url || defaultUrl;
 
   const options = {
-    body: payload.body || "تم تأكيد حجز جديد في الورشة.",
+    body:
+      payload.body ||
+      (isDiscount
+        ? "تمت إضافة باقة خصم جديدة في الورشة."
+        : "تم تأكيد حجز جديد في الورشة."),
     icon: workshopIcon,
+    badge: workshopBadge,
     silent: false,
     vibrate: [200, 100, 200],
-    tag: "booking-notification",
+    tag: isDiscount
+      ? `discount-${payload.workshop_id || "general"}-${Date.now()}`
+      : "booking-notification",
     renotify: true,
     requireInteraction: true,
     dir: "rtl",
     lang: "ar",
     data: {
       url: targetUrl,
+      type: isDiscount ? "discount" : "booking",
       workshop_id: payload.workshop_id || ""
     },
-    actions: [
-      { action: "open", title: "فتح" },
-      
-      { action: "delete", title: "حذف" }
-    ]
+    actions: isDiscount
+      ? [
+          { action: "open", title: "عرض الخصم" },
+          { action: "delete", title: "إغلاق" }
+        ]
+      : [
+          { action: "open", title: "فتح" },
+          { action: "reply", title: "رد" },
+          { action: "delete", title: "حذف" }
+        ]
   };
 
   event.waitUntil(
