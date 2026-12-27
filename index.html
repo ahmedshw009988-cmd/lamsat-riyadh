@@ -3,22 +3,19 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title></title>
-  <meta name="description" content="">
-  <meta name="keywords" content="">
+  <title>منصة حجز خدمات ورش السيارات | صيانة، كهرباء، تنجيد، وميكانيكا</title>
+  <meta name="description" content="احجز موعدك بسهولة مع أفضل ورش صيانة السيارات: ميكانيكا، كهرباء سيارات، تنجيد وتلميع، تغيير زيت، وفحص شامل بأسرع وقت وأفضل جودة.">
+  <meta name="keywords" content="ورشة سيارات, صيانة سيارات, حجز موعد ورشة, ميكانيكا سيارات, كهرباء سيارات, تنجيد سيارات, تلميع سيارات, تغيير زيت, فحص كمبيوتر للسيارات, سمكرة ودهان, بنشر, قطع غيار سيارات, كراج سيارات, خدمة سيارات">
   <meta name="robots" content="index, follow">
   <link rel="canonical" href="">
   <link rel="icon" type="image/png" href="https://c4d244a0-fe96-11f1-97f8-0931fe97f525.jpg">
   <link rel="apple-touch-icon" href="https://c4d244a0-fe96-11f1-97f8-0931fe97f525.jpg">
 
-  <meta property="og:title" content="">
-  <meta property="og:description" content="">
+  <meta property="og:title" content="منصة حجز خدمات ورش السيارات | صيانة، كهرباء، وتنجيد">
+  <meta property="og:description" content="احجز خدمة سيارتك أونلاين بكل سهولة لدى ورش الصيانة المعتمدة: ميكانيكا، كهرباء، تنجيد، وتغيير زيت.">
   <meta property="og:type" content="website">
   <meta property="og:url" content="">
   <meta property="og:image" content="">
-
-  <link rel="icon" href="">
-  <link rel="apple-touch-icon" href="">
 
   <script src="https://cdn.tailwindcss.com"></script>
   <!-- مكتبة Supabase -->
@@ -62,7 +59,7 @@
 
       <div class="hidden md:flex gap-6 text-sm font-semibold text-zinc-300">
         <a href="#services" class="hover:text-orange-500">الخدمات</a>
-        <a href="#discount-cards" class="hover:text-orange-500">بطاقات الخصم</a>
+        <a href="#discount-cards" data-discount-nav-link class="hover:text-orange-500">بطاقات الخصم</a>
         <a href="#gallery" class="hover:text-orange-500">معرض الأعمال</a>
         <a href="#booking" class="hover:text-orange-500">حجز موعد</a>
         <a href="#track" class="hover:text-orange-500">تتبع سيارتك</a>
@@ -93,7 +90,7 @@
     <div id="dynamicServicesGrid" class="grid grid-cols-1 md:grid-cols-3 gap-6"></div>
   </section>
 
-  <!-- بطاقات الخصم (مرتبطة بجدول discount_cards في Supabase) -->
+  <!-- بطاقات الخصم (مرتبطة بجدول discount_cards وshow_offers في Supabase) -->
   <section id="discount-cards" class="max-w-6xl mx-auto px-4 py-8">
     <h2 class="text-2xl md:text-3xl font-black mb-6 border-r-4 border-orange-500 pr-3">بطاقات الخصم والعروض</h2>
     <div id="dynamicDiscountCardsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5"></div>
@@ -114,7 +111,7 @@
     <!-- نموذج الحجز -->
     <div id="booking" class="bg-zinc-900 border border-zinc-800 p-6 md:p-8 rounded-2xl">
       <h2 class="text-2xl font-black mb-2">احجز موعدك الآن</h2>
-      <p class="text-zinc-400 text-sm mb-6">يتم حفظ بيانات حجزك مباشرة في قاعدة البيانات وإعطاؤك كود تتبع.</p>
+      <p class="text-zinc-400 text-sm mb-6">يتم حفظ بيانات حجزك مباشرة في الورشة وإعطاؤك كود تتبع.</p>
 
       <form id="bookingForm" class="space-y-4">
         <input type="text" id="customerName" placeholder="الاسم الكامل" required class="w-full bg-zinc-950 border border-zinc-800 rounded-xl p-3">
@@ -262,12 +259,47 @@
       const icon = (p.get('icon') || '').trim();
       const img = (p.get('img') || '').trim();
 
+      const DEFAULT_TRACKING_STEPS = [
+        'تم تأكيد الحجز',
+        'تم استلام السيارة في الورشة',
+        'الفحص الفني والكمبيوتر',
+        'جاري تنفيذ أعمال الصيانة',
+        'الفحص النهائي وتجربة القيادة',
+        'السيارة جاهزة للتسليم'
+      ];
+
+      let currentTrackingSteps = [...DEFAULT_TRACKING_STEPS];
+      window.workshopTrackingSteps = currentTrackingSteps;
+
+      function normalizeTrackingSteps(raw) {
+        if (!Array.isArray(raw)) return [...DEFAULT_TRACKING_STEPS];
+        const cleaned = raw
+          .map((item) => {
+            if (typeof item === 'string') return item.trim();
+            if (item && typeof item === 'object') {
+              return String(item.label || item.title || item.name || '').trim();
+            }
+            return '';
+          })
+          .filter(Boolean);
+        return cleaned.length > 0 ? cleaned : [...DEFAULT_TRACKING_STEPS];
+      }
+
+      function escapeHtml(str) {
+        return String(str ?? '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
       if (workshopParam) {
         document.body.dataset.workshopId = workshopParam;
       }
 
       if (name) {
-        document.title = name;
+        document.title = `${name} | حجز خدمات صيانة السيارات`;
         document.querySelectorAll('[data-workshop-name], .workshop-name-text').forEach((el) => {
           el.textContent = name;
         });
@@ -325,6 +357,163 @@
           waEl.href = `https://wa.me/${digits}`;
         }
       }
+
+      // التحكم بإظهار أو إخفاء قسم العروض حسب قرار المدير ووجود بطاقات
+      const offersSection = document.getElementById('discount-cards');
+      const offersGrid = document.getElementById('dynamicDiscountCardsGrid');
+      const navOffersLinks = document.querySelectorAll('[data-discount-nav-link]');
+      let managerShowOffers = true;
+
+      function syncDiscountCardsSection() {
+        const hasCards = Boolean(offersGrid && offersGrid.children.length > 0);
+        const shouldShow = managerShowOffers && hasCards;
+
+        if (offersSection) {
+          offersSection.style.display = shouldShow ? '' : 'none';
+        }
+        navOffersLinks.forEach((link) => {
+          link.style.display = shouldShow ? '' : 'none';
+        });
+      }
+
+      syncDiscountCardsSection();
+
+      if (offersGrid && typeof MutationObserver !== 'undefined') {
+        const observer = new MutationObserver(() => syncDiscountCardsSection());
+        observer.observe(offersGrid, { childList: true });
+      }
+
+      const sbUrl = "https://hxcnvvdgwgeekmdkblxo.supabase.co";
+      const sbKey = "sb_publishable_XNUxOuEz5CCDknGvQU1miQ_ASTL94Ei";
+      const sbClient = window.supabase ? window.supabase.createClient(sbUrl, sbKey) : null;
+
+      async function loadWorkshopSettings() {
+        if (!workshopParam || !sbClient) return;
+
+        try {
+          const { data, error } = await sbClient
+            .from('workshop_settings')
+            .select('show_offers, workshop_name, tracking_steps')
+            .eq('workshop_id', workshopParam)
+            .maybeSingle();
+
+          if (!error && data) {
+            managerShowOffers = data.show_offers !== false;
+            if (!name && data.workshop_name) {
+              document.title = `${data.workshop_name} | حجز خدمات صيانة السيارات`;
+            }
+            currentTrackingSteps = normalizeTrackingSteps(data.tracking_steps);
+            window.workshopTrackingSteps = currentTrackingSteps;
+            syncDiscountCardsSection();
+          }
+        } catch (_) {}
+      }
+
+      function renderTrackingSteps(activeStepNumber, stepsList) {
+        const stepsContainer = document.getElementById('stepsContainer');
+        if (!stepsContainer) return;
+
+        const steps = Array.isArray(stepsList) && stepsList.length > 0
+          ? stepsList
+          : currentTrackingSteps;
+        const activeStep = Math.min(Math.max(Number(activeStepNumber) || 1, 1), steps.length);
+
+        stepsContainer.innerHTML = steps.map((label, index) => {
+          const stepNum = index + 1;
+          const isDone = stepNum < activeStep;
+          const isCurrent = stepNum === activeStep;
+
+          const rowClass = isCurrent
+            ? 'bg-orange-500/15 border-orange-500 text-orange-300 font-bold'
+            : isDone
+              ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-300'
+              : 'bg-zinc-950 border-zinc-800 text-zinc-500';
+
+          const badgeText = isCurrent
+            ? 'المرحلة الحالية'
+            : isDone
+              ? 'مكتملة'
+              : `${stepNum}`;
+
+          return `
+            <div class="flex items-center justify-between gap-3 p-3 rounded-xl border ${rowClass}">
+              <span>${escapeHtml(`${stepNum}. ${label}`)}</span>
+              <span class="text-xs px-2.5 py-1 rounded-lg bg-zinc-900/80">${escapeHtml(badgeText)}</span>
+            </div>
+          `;
+        }).join('');
+      }
+
+      const trackBtn = document.getElementById('trackBtn');
+      const trackCodeInput = document.getElementById('trackCodeInput');
+      const trackResult = document.getElementById('trackResult');
+      const trackError = document.getElementById('trackError');
+      const resCarInfo = document.getElementById('resCarInfo');
+      const resService = document.getElementById('resService');
+
+      if (trackBtn && trackCodeInput && sbClient) {
+        trackBtn.addEventListener('click', async () => {
+          const code = trackCodeInput.value.trim().toUpperCase();
+          trackError?.classList.add('hidden');
+          trackResult?.classList.add('hidden');
+
+          if (!code) {
+            if (trackError) {
+              trackError.textContent = 'يرجى إدخال رقم الحجز.';
+              trackError.classList.remove('hidden');
+            }
+            return;
+          }
+
+          await loadWorkshopSettings();
+
+          let query = sbClient
+            .from('bookings')
+            .select('*')
+            .eq('booking_code', code);
+
+          if (workshopParam) {
+            query = query.eq('workshop_id', workshopParam);
+          }
+
+          const { data, error } = await query.maybeSingle();
+
+          if (error || !data) {
+            if (trackError) {
+              trackError.textContent = 'لم يتم العثور على حجز بهذا الكود.';
+              trackError.classList.remove('hidden');
+            }
+            return;
+          }
+
+          const targetWorkshopId = String(data.workshop_id || workshopParam || '').trim();
+          let bookingSteps = currentTrackingSteps;
+
+          if (targetWorkshopId) {
+            const { data: wSettings } = await sbClient
+              .from('workshop_settings')
+              .select('tracking_steps')
+              .eq('workshop_id', targetWorkshopId)
+              .maybeSingle();
+
+            if (wSettings) {
+              bookingSteps = normalizeTrackingSteps(wSettings.tracking_steps);
+            }
+          }
+
+          if (resCarInfo) {
+            resCarInfo.textContent = `${data.car_model || ''} — ${data.customer_name || ''}`;
+          }
+          if (resService) {
+            resService.textContent = `الخدمة: ${data.service_type || ''}`;
+          }
+
+          renderTrackingSteps(data.status_step, bookingSteps);
+          trackResult?.classList.remove('hidden');
+        });
+      }
+
+      loadWorkshopSettings();
     })();
   </script>
   <script src="app.js"></script>
