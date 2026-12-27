@@ -8,9 +8,6 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css" />
-  <link rel="icon" type="image/png" href="https://c4d244a0-fe96-11f1-97f8-0931fe97f525.jpg">
-  <link rel="apple-touch-icon" href="https://c4d244a0-fe96-11f1-97f8-0931fe97f525.jpg">
-  
   <style>
     .dev-wrap {
       max-width: 940px;
@@ -151,13 +148,83 @@
     .hidden {
       display: none !important;
     }
+
+    /* تنسيق الوضع الفاتح عند تفعيل الزر */
+    body.light-theme {
+      background-color: #f4f4f5 !important;
+      color: #18181b !important;
+    }
+    body.light-theme .dev-card {
+      background: #ffffff !important;
+      border-color: #e4e4e7 !important;
+    }
+    body.light-theme .dev-title,
+    body.light-theme h2,
+    body.light-theme .workshop-row div:first-child {
+      color: #18181b !important;
+    }
+    body.light-theme .dev-sub,
+    body.light-theme #devUserBadge {
+      color: #52525b !important;
+    }
+    body.light-theme input[type="text"],
+    body.light-theme input[type="email"],
+    body.light-theme input[type="password"],
+    body.light-theme input[type="url"] {
+      background: #f4f4f5 !important;
+      border-color: #d4d4d8 !important;
+      color: #18181b !important;
+    }
+    body.light-theme .result-box,
+    body.light-theme .workshop-row,
+    body.light-theme .edit-box {
+      background: #fafafa !important;
+      border-color: #d4d4d8 !important;
+      color: #18181b !important;
+    }
+    body.light-theme .link-strip {
+      background: #ffffff !important;
+      border-color: #d4d4d8 !important;
+    }
+    body.light-theme .mono-ltr {
+      color: #c2410c !important;
+    }
+    body.light-theme .visits-badge {
+      background: rgba(249, 115, 22, 0.12) !important;
+      color: #c2410c !important;
+    }
+    body.light-theme .btn-secondary {
+      background: #f4f4f5 !important;
+      border-color: #d4d4d8 !important;
+      color: #18181b !important;
+    }
+    body.light-theme .btn-copy {
+      background: #e4e4e7 !important;
+      border-color: #d4d4d8 !important;
+      color: #18181b !important;
+    }
   </style>
 </head>
 <body>
   <div class="dev-wrap">
-    <div class="dev-card">
-      <h1 class="dev-title">واجهة المبرمج — إضافة وتخصيص الورش</h1>
-      <p class="dev-sub">أضف ورشاً جديدة وولّد لها روابط خفيفة (<code>?w=...</code>) مع نسخ سريع، فحص الرابط، متابعة الزيارات، وتعديل أو حذف الورش.</p>
+    <div class="dev-card" style="display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap;">
+      <div>
+        <h1 class="dev-title">واجهة المبرمج — إضافة وتخصيص الورش</h1>
+        <p class="dev-sub">أضف ورشاً جديدة وولّد لها روابط خفيفة (<code>?w=...</code>) مع نسخ سريع، فحص الرابط، متابعة الزيارات، وتعديل أو حذف الورش.</p>
+      </div>
+      <button
+        type="button"
+        id="toggleThemeBtn"
+        onclick="toggleThemeMode()"
+        aria-label="تبديل بين الوضع الفاتح والغامق"
+        title="تبديل بين الوضع الفاتح والغامق"
+        style="width: 48px; height: 28px; min-width: 48px; border-radius: 999px; background: #18181b; border: 1.5px solid #52525b; padding: 3px; display: inline-flex; align-items: center; cursor: pointer; flex-shrink: 0; transition: background 0.25s ease, border-color 0.25s ease;"
+      >
+        <span
+          id="themeToggleBall"
+          style="width: 20px; height: 20px; border-radius: 999px; background: #f97316; display: block; transform: translateX(0); transition: transform 0.25s ease, background 0.25s ease;"
+        ></span>
+      </button>
     </div>
 
     <!-- تسجيل الدخول -->
@@ -271,6 +338,54 @@
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script>
+    const THEME_STORAGE_KEY = 'workshop_ui_theme';
+    let isLightTheme = false;
+
+    function setThemeMode(light, persist = true) {
+      isLightTheme = Boolean(light);
+      document.body.classList.toggle('light-theme', isLightTheme);
+
+      const ball = document.getElementById('themeToggleBall');
+      const btn = document.getElementById('toggleThemeBtn');
+
+      if (ball) {
+        if (isLightTheme) {
+          ball.style.background = '#09090b';
+          ball.style.transform = 'translateX(-20px)';
+        } else {
+          ball.style.background = '#f97316';
+          ball.style.transform = 'translateX(0)';
+        }
+      }
+
+      if (btn) {
+        btn.style.background = isLightTheme ? '#e4e4e7' : '#18181b';
+        btn.style.borderColor = isLightTheme ? 'rgba(249, 115, 22, 0.7)' : '#52525b';
+      }
+
+      if (persist) {
+        try {
+          localStorage.setItem(THEME_STORAGE_KEY, isLightTheme ? 'light' : 'dark');
+        } catch (_) {}
+      }
+    }
+
+    function toggleThemeMode() {
+      setThemeMode(!isLightTheme, true);
+    }
+
+    try {
+      if (localStorage.getItem(THEME_STORAGE_KEY) === 'light') {
+        setThemeMode(true, false);
+      }
+    } catch (_) {}
+
+    window.addEventListener('storage', (event) => {
+      if (event.key === THEME_STORAGE_KEY) {
+        setThemeMode(event.newValue === 'light', false);
+      }
+    });
+
     const SB_URL = "https://hxcnvvdgwgeekmdkblxo.supabase.co";
     const SB_KEY = "sb_publishable_XNUxOuEz5CCDknGvQU1miQ_ASTL94Ei";
     const STORAGE_BUCKET = "workshop-assets";
