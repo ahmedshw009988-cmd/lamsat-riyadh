@@ -9,12 +9,13 @@
   <meta name="robots" content="index, follow">
   <link rel="canonical" href="">
   <link rel="manifest" href="./manifest.json">
-  <meta name="theme-color" content="#f97316">
+  <meta name="theme-color" content="#09090b">
+  <meta name="msapplication-navbutton-color" content="#09090b">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <link rel="icon" type="image/png" href="https://c4d244a0-fe96-11f1-97f8-0931fe97f525.jpg">
-  <link rel="apple-touch-icon" href="https://c4d244a0-fe96-11f1-97f8-0931fe97f525.jpg">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black">
+  <link rel="icon" type="image/png" href="https://hxcnvvdgwgeekmdkblxo.supabase.co/storage/v1/object/public/workshop-assets/icons/c4d244a0-fe96-11f1-97f8-0931fe97f525.jpg">
+  <link rel="apple-touch-icon" href="https://hxcnvvdgwgeekmdkblxo.supabase.co/storage/v1/object/public/workshop-assets/icons/c4d244a0-fe96-11f1-97f8-0931fe97f525.jpg">
 
   <meta property="og:title" content="منصة حجز خدمات ورش السيارات | صيانة، كهرباء، وتنجيد">
   <meta property="og:description" content="احجز خدمة سيارتك أونلاين بكل سهولة لدى ورش الصيانة المعتمدة: ميكانيكا، كهرباء، تنجيد، وتغيير زيت.">
@@ -28,6 +29,52 @@
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
   <style>
+    html, body {
+      background-color: #09090b;
+    }
+
+    /* شاشة البداية بالصورة الكاملة (للتطبيق المثبت فقط) */
+    #appSplashScreen {
+      position: fixed;
+      inset: 0;
+      z-index: 99999;
+      background-color: #09090b;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      transition: opacity 0.35s ease;
+    }
+
+    #appSplashScreen.hidden-splash {
+      display: none !important;
+    }
+
+    #appSplashScreen img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    /* بوابة تسجيل الدخول والاشتراك للتطبيق المثبت فقط */
+    #authGateOverlay {
+      position: fixed;
+      inset: 0;
+      z-index: 9990;
+      background: rgba(9, 9, 11, 0.96);
+      backdrop-filter: blur(8px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      overflow-y: auto;
+    }
+
+    #authGateOverlay.hidden-gate {
+      display: none;
+    }
+
     input[type="date"].hide-empty-date:not(.has-date-value),
     input[type="date"].hide-empty-date:not(.has-date-value)::-webkit-datetime-edit,
     input[type="date"].hide-empty-date:not(.has-date-value)::-webkit-datetime-edit-text,
@@ -150,21 +197,146 @@
 </head>
 <body class="bg-zinc-950 text-zinc-100">
 
+  <!-- شاشة البداية بالصورة الكاملة (تظهر في التطبيق المثبت فقط) -->
+  <div id="appSplashScreen" class="hidden-splash" aria-hidden="true">
+    <img
+      id="splashFullImg"
+      src="https://hxcnvvdgwgeekmdkblxo.supabase.co/storage/v1/object/public/workshop-assets/icons/c4d244a0-fe96-11f1-97f8-0931fe97f525.jpg"
+      alt="شاشة البداية"
+    />
+  </div>
+
+  <!-- واجهة تسجيل الدخول والاشتراك (تظهر في التطبيق المثبت فقط) -->
+  <div id="authGateOverlay" class="hidden-gate" role="dialog" aria-modal="true" aria-labelledby="authGateTitle">
+    <div class="w-full max-w-md bg-zinc-900 border border-zinc-800 rounded-2xl p-6 sm:p-7 shadow-2xl text-zinc-100">
+      <div class="flex items-center justify-between gap-3 mb-5">
+        <div class="flex items-center gap-3">
+          <img
+            src="https://hxcnvvdgwgeekmdkblxo.supabase.co/storage/v1/object/public/workshop-assets/icons/c4d244a0-fe96-11f1-97f8-0931fe97f525.jpg"
+            alt="شعار المنصة"
+            class="w-11 h-11 rounded-xl object-cover border border-orange-500/40 shrink-0"
+          />
+          <div>
+            <h2 id="authGateTitle" class="text-lg font-black text-white leading-tight">مرحباً بك في التطبيق</h2>
+            <p class="text-xs text-zinc-400 mt-0.5">سجّل دخولك أو اشترك لتفعيل حسابك وخدماتك</p>
+          </div>
+        </div>
+        <button
+          type="button"
+          id="skipAuthGateBtn"
+          class="text-xs font-bold text-zinc-400 hover:text-orange-400 px-2.5 py-1.5 rounded-lg border border-zinc-800 transition shrink-0 cursor-pointer"
+        >
+          تصفح الآن
+        </button>
+      </div>
+
+      <div class="grid grid-cols-2 gap-2 bg-zinc-950 p-1.5 rounded-xl border border-zinc-800 mb-5">
+        <button
+          type="button"
+          id="tabLoginBtn"
+          class="py-2 rounded-lg text-xs sm:text-sm font-black bg-orange-500 text-zinc-950 transition cursor-pointer"
+        >
+          تسجيل الدخول
+        </button>
+        <button
+          type="button"
+          id="tabSignupBtn"
+          class="py-2 rounded-lg text-xs sm:text-sm font-bold text-zinc-400 hover:text-white transition cursor-pointer"
+        >
+          اشتراك جديد
+        </button>
+      </div>
+
+      <form id="memberLoginForm" class="space-y-3.5">
+        <input
+          type="text"
+          id="loginIdentifier"
+          placeholder="البريد الإلكتروني أو رقم الهاتف"
+          required
+          class="w-full bg-zinc-950 border border-zinc-800 focus:border-orange-500 rounded-xl p-3 text-sm outline-none"
+        />
+        <input
+          type="password"
+          id="loginPassword"
+          placeholder="كلمة المرور أو رمز الدخول"
+          required
+          class="w-full bg-zinc-950 border border-zinc-800 focus:border-orange-500 rounded-xl p-3 text-sm outline-none"
+        />
+        <button
+          type="submit"
+          id="loginSubmitBtn"
+          class="w-full bg-orange-500 hover:bg-orange-600 text-zinc-950 font-black py-3 rounded-xl text-sm transition cursor-pointer"
+        >
+          دخول إلى الحساب
+        </button>
+      </form>
+
+      <form id="memberSignupForm" class="space-y-3.5 hidden">
+        <input
+          type="text"
+          id="signupName"
+          placeholder="الاسم الكامل أو اسم النشاط / الورشة"
+          required
+          class="w-full bg-zinc-950 border border-zinc-800 focus:border-orange-500 rounded-xl p-3 text-sm outline-none"
+        />
+        <input
+          type="tel"
+          id="signupPhone"
+          placeholder="رقم الهاتف / واتساب"
+          required
+          class="w-full bg-zinc-950 border border-zinc-800 focus:border-orange-500 rounded-xl p-3 text-sm outline-none"
+        />
+        <input
+          type="email"
+          id="signupEmail"
+          placeholder="البريد الإلكتروني (اختياري)"
+          class="w-full bg-zinc-950 border border-zinc-800 focus:border-orange-500 rounded-xl p-3 text-sm outline-none"
+        />
+        <select
+          id="signupPlan"
+          required
+          class="w-full bg-zinc-950 border border-zinc-800 focus:border-orange-500 rounded-xl p-3 text-sm outline-none"
+        >
+          <option value="" disabled selected>اختر نوع الاشتراك / الفئة</option>
+          <option value="customer">عميل وحجز خدمات</option>
+          <option value="workshop">صاحب ورشة / نشاط تجاري</option>
+          <option value="partner">شريك / مسوّق</option>
+        </select>
+        <input
+          type="password"
+          id="signupPassword"
+          placeholder="أنشئ كلمة مرور"
+          required
+          class="w-full bg-zinc-950 border border-zinc-800 focus:border-orange-500 rounded-xl p-3 text-sm outline-none"
+        />
+        <button
+          type="submit"
+          id="signupSubmitBtn"
+          class="w-full bg-emerald-500 hover:bg-emerald-600 text-zinc-950 font-black py-3 rounded-xl text-sm transition cursor-pointer"
+        >
+          إتمام الاشتراك والدخول
+        </button>
+      </form>
+
+      <div id="authGateMessage" class="hidden mt-3.5 p-3 rounded-xl text-xs font-bold border"></div>
+    </div>
+  </div>
+
   <!-- الشريط العلوي -->
   <nav class="sticky top-0 z-50 bg-zinc-950/90 backdrop-blur border-b border-zinc-800 px-4 py-4">
     <div class="max-w-6xl mx-auto flex justify-between items-center gap-3">
       <div style="display: flex; flex-direction: row; align-items: center; gap: 10px; flex-shrink: 0;">
         <div style="width: 40px; height: 40px; min-width: 40px; min-height: 40px; border-radius: 12px; overflow: hidden; border: 1px solid rgba(249, 115, 22, 0.35); background: #09090b; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
           <img
-            src=""
-            alt=""
+            src="https://hxcnvvdgwgeekmdkblxo.supabase.co/storage/v1/object/public/workshop-assets/icons/c4d244a0-fe96-11f1-97f8-0931fe97f525.jpg"
+            alt="صورة الواجهة"
             data-workshop-image
-            style="width: 100%; height: 100%; object-fit: cover; display: none;"
-            onload="this.style.display='block'; this.nextElementSibling.style.display='none';"
-            onerror="this.style.display='none'; this.nextElementSibling.style.display='block';"
+            style="width: 100%; height: 100%; object-fit: cover; display: block;"
+            onload="this.style.display='block'; if(this.nextElementSibling) this.nextElementSibling.style.display='none';"
+            onerror="this.style.display='none'; if(this.nextElementSibling) this.nextElementSibling.style.display='block';"
           />
           <svg
-            style="display:block; width:22px; height:22px;"
+            style="display:none; width:22px; height:22px;"
             viewBox="0 0 24 24"
             fill="none"
             stroke="#f97316"
@@ -193,6 +365,14 @@
       </div>
 
       <div class="flex items-center gap-2.5 shrink-0">
+        <button
+          type="button"
+          id="openAuthGateBtn"
+          class="hidden bg-zinc-900 hover:bg-zinc-800 border border-zinc-700 text-zinc-200 font-bold px-3 py-2 rounded-lg text-xs transition shrink-0 whitespace-nowrap cursor-pointer"
+        >
+          حسابي / اشتراك
+        </button>
+
         <button
           type="button"
           id="toggleThemeBtn"
@@ -225,7 +405,7 @@
       <button
         type="button"
         id="installAppBtn"
-        class="hidden bg-emerald-500 hover:bg-emerald-600 text-zinc-950 font-black px-8 py-3.5 rounded-xl transition cursor-pointer"
+        class="bg-emerald-500 hover:bg-emerald-600 text-zinc-950 font-black px-8 py-3.5 rounded-xl transition cursor-pointer"
       >
         تحميل التطبيق
       </button>
@@ -264,7 +444,7 @@
   </section>
 
   <!-- الحجز والتتبع (متصل بـ Supabase) -->
-  <section class="max-w-6xl mx-auto px-4 py-12 grid grid-cols-1 lg:grid-cols-2 gap-8">
+  <section id="booking-track-section" class="max-w-6xl mx-auto px-4 py-12 grid grid-cols-1 lg:grid-cols-2 gap-8">
 
     <!-- نموذج الحجز -->
     <div id="booking" class="bg-zinc-900 border border-zinc-800 p-6 md:p-8 rounded-2xl">
@@ -419,6 +599,342 @@
     </div>
   </footer>
 
+  <!-- شريط تبويبات للتطبيق المثبت فقط -->
+  <div id="pwaBottomNav" style="display:none;position:fixed;bottom:0;left:0;right:0;z-index:9800;background:#09090b;border-top:1px solid #27272a;padding:8px 10px;justify-content:space-around;align-items:center;gap:6px;">
+    <button type="button" data-pwa-tab="all" class="pwa-tab-btn text-xs font-black px-3 py-2 rounded-xl bg-orange-500 text-zinc-950">الكل</button>
+    <button type="button" data-pwa-tab="services" class="pwa-tab-btn text-xs font-bold px-3 py-2 rounded-xl text-zinc-300">الخدمات</button>
+    <button type="button" data-pwa-tab="booking" class="pwa-tab-btn text-xs font-bold px-3 py-2 rounded-xl text-zinc-300">الحجز</button>
+    <button type="button" data-pwa-tab="track" class="pwa-tab-btn text-xs font-bold px-3 py-2 rounded-xl text-zinc-300">التتبع</button>
+    <button type="button" data-pwa-tab="account" class="pwa-tab-btn text-xs font-bold px-3 py-2 rounded-xl text-zinc-300">حسابي</button>
+  </div>
+
+  <!-- منطق التبويبات للتطبيق المثبت فقط -->
+  <script>
+    (() => {
+      const isStandaloneApp =
+        window.matchMedia('(display-mode: standalone)').matches ||
+        window.navigator.standalone === true;
+
+      const bottomNav = document.getElementById('pwaBottomNav');
+      if (!isStandaloneApp || !bottomNav) return;
+
+      bottomNav.style.display = 'flex';
+      document.body.style.paddingBottom = '68px';
+
+      const sectionsMap = {
+        services: ['services', 'discount-cards', 'gallery'],
+        booking: ['booking-track-section', 'booking'],
+        track: ['booking-track-section', 'track', 'reviews', 'location-map']
+      };
+
+      const allManagedIds = [
+        'services',
+        'discount-cards',
+        'gallery',
+        'booking-track-section',
+        'booking',
+        'track',
+        'reviews',
+        'location-map'
+      ];
+
+      function activateTab(tab) {
+        document.querySelectorAll('#pwaBottomNav .pwa-tab-btn').forEach((btn) => {
+          const active = btn.dataset.pwaTab === tab;
+          btn.className = active
+            ? 'pwa-tab-btn text-xs font-black px-3 py-2 rounded-xl bg-orange-500 text-zinc-950'
+            : 'pwa-tab-btn text-xs font-bold px-3 py-2 rounded-xl text-zinc-300';
+        });
+
+        if (tab === 'account') {
+          document.getElementById('openAuthGateBtn')?.click();
+          return;
+        }
+
+        if (tab === 'all') {
+          allManagedIds.forEach((id) => {
+            const el = document.getElementById(id);
+            if (el) el.style.display = '';
+          });
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+          return;
+        }
+
+        const visibleSet = new Set(sectionsMap[tab] || []);
+        allManagedIds.forEach((id) => {
+          const el = document.getElementById(id);
+          if (!el) return;
+          el.style.display = visibleSet.has(id) ? '' : 'none';
+        });
+
+        if (tab === 'booking') {
+          const bEl = document.getElementById('booking');
+          if (bEl) bEl.style.display = '';
+          const tEl = document.getElementById('track');
+          if (tEl) tEl.style.display = 'none';
+        } else if (tab === 'track') {
+          const tEl = document.getElementById('track');
+          if (tEl) tEl.style.display = '';
+          const bEl = document.getElementById('booking');
+          if (bEl) bEl.style.display = 'none';
+        }
+
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+
+      bottomNav.addEventListener('click', (e) => {
+        const btn = e.target.closest('.pwa-tab-btn');
+        if (!btn) return;
+        activateTab(btn.dataset.pwaTab);
+      });
+    })();
+  </script>
+
+  <!-- شاشة البداية: تظهر في التطبيق المثبت فقط ولا تظهر في المتصفح -->
+  <script>
+    (() => {
+      const splash = document.getElementById('appSplashScreen');
+      const isStandaloneApp =
+        window.matchMedia('(display-mode: standalone)').matches ||
+        window.navigator.standalone === true;
+
+      if (!isStandaloneApp) {
+        splash?.remove();
+        return;
+      }
+
+      splash?.classList.remove('hidden-splash');
+
+      const p = new URLSearchParams(window.location.search);
+      const splashParam = (p.get('splash') || p.get('img') || '').trim();
+      const splashImg = document.getElementById('splashFullImg');
+      if (splashParam && splashImg) {
+        splashImg.src = splashParam;
+      }
+
+      const hideSplash = () => {
+        if (!splash) return;
+        splash.classList.add('hidden-splash');
+        splash.style.opacity = '0';
+        setTimeout(() => splash.remove(), 350);
+      };
+
+      if (document.readyState === 'complete') {
+        setTimeout(hideSplash, 500);
+      } else {
+        window.addEventListener('load', () => setTimeout(hideSplash, 500));
+        setTimeout(hideSplash, 2500);
+      }
+    })();
+  </script>
+
+  <!-- بوابة تسجيل الدخول والاشتراك (تظهر في التطبيق المثبت فقط) -->
+  <script>
+    (() => {
+      const AUTH_SESSION_KEY = 'workshop_member_session_v1';
+      const isStandaloneApp =
+        window.matchMedia('(display-mode: standalone)').matches ||
+        window.navigator.standalone === true;
+
+      const sbUrl = "https://hxcnvvdgwgeekmdkblxo.supabase.co";
+      const sbKey = "sb_publishable_XNUxOuEz5CCDknGvQU1miQ_ASTL94Ei";
+      const sbClient = window.supabase ? window.supabase.createClient(sbUrl, sbKey) : null;
+
+      const overlay = document.getElementById('authGateOverlay');
+      const openBtn = document.getElementById('openAuthGateBtn');
+      const skipBtn = document.getElementById('skipAuthGateBtn');
+      const tabLogin = document.getElementById('tabLoginBtn');
+      const tabSignup = document.getElementById('tabSignupBtn');
+      const loginForm = document.getElementById('memberLoginForm');
+      const signupForm = document.getElementById('memberSignupForm');
+      const msgBox = document.getElementById('authGateMessage');
+
+      if (isStandaloneApp && openBtn) {
+        openBtn.classList.remove('hidden');
+      }
+
+      function showAuthMessage(text, isError = true) {
+        if (!msgBox) return;
+        msgBox.classList.remove('hidden');
+        msgBox.style.background = isError ? 'rgba(239,68,68,0.12)' : 'rgba(16,185,129,0.12)';
+        msgBox.style.borderColor = isError ? 'rgba(239,68,68,0.35)' : 'rgba(16,185,129,0.35)';
+        msgBox.style.color = isError ? '#f87171' : '#34d399';
+        msgBox.textContent = text;
+      }
+
+      function setMode(mode) {
+        const isLogin = mode === 'login';
+        loginForm?.classList.toggle('hidden', !isLogin);
+        signupForm?.classList.toggle('hidden', isLogin);
+        msgBox?.classList.add('hidden');
+
+        if (tabLogin && tabSignup) {
+          tabLogin.className = isLogin
+            ? 'py-2 rounded-lg text-xs sm:text-sm font-black bg-orange-500 text-zinc-950 transition cursor-pointer'
+            : 'py-2 rounded-lg text-xs sm:text-sm font-bold text-zinc-400 hover:text-white transition cursor-pointer';
+          tabSignup.className = !isLogin
+            ? 'py-2 rounded-lg text-xs sm:text-sm font-black bg-orange-500 text-zinc-950 transition cursor-pointer'
+            : 'py-2 rounded-lg text-xs sm:text-sm font-bold text-zinc-400 hover:text-white transition cursor-pointer';
+        }
+      }
+
+      function closeOverlay() {
+        overlay?.classList.add('hidden-gate');
+      }
+
+      function openOverlay() {
+        if (!isStandaloneApp) return;
+        overlay?.classList.remove('hidden-gate');
+      }
+
+      function applySessionUi(sessionData) {
+        if (!sessionData || !openBtn) return;
+        const label = sessionData.name || sessionData.identifier || 'حسابي';
+        openBtn.textContent = label.length > 14 ? `${label.slice(0, 14)}…` : label;
+      }
+
+      tabLogin?.addEventListener('click', () => setMode('login'));
+      tabSignup?.addEventListener('click', () => setMode('signup'));
+      skipBtn?.addEventListener('click', closeOverlay);
+      openBtn?.addEventListener('click', openOverlay);
+
+      try {
+        const saved = JSON.parse(localStorage.getItem(AUTH_SESSION_KEY) || 'null');
+        if (saved && saved.identifier) {
+          applySessionUi(saved);
+          closeOverlay();
+        } else if (isStandaloneApp) {
+          openOverlay();
+        } else {
+          closeOverlay();
+        }
+      } catch (_) {
+        if (isStandaloneApp) {
+          openOverlay();
+        } else {
+          closeOverlay();
+        }
+      }
+
+      signupForm?.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        if (!isStandaloneApp) return;
+        if (navigator.onLine === false) {
+          showAuthMessage('إتمام الاشتراك يتطلب اتصالاً بالإنترنت.', true);
+          return;
+        }
+
+        const name = document.getElementById('signupName')?.value.trim() || '';
+        const phone = document.getElementById('signupPhone')?.value.trim() || '';
+        const email = document.getElementById('signupEmail')?.value.trim() || '';
+        const plan = document.getElementById('signupPlan')?.value || 'customer';
+        const password = document.getElementById('signupPassword')?.value || '';
+        const workshopId = document.body.dataset.workshopId || null;
+
+        if (!sbClient) {
+          showAuthMessage('تعذر الاتصال بقاعدة البيانات.', true);
+          return;
+        }
+
+        const btn = document.getElementById('signupSubmitBtn');
+        if (btn) btn.disabled = true;
+
+        try {
+          const { error } = await sbClient.from('subscribers').insert([
+            {
+              full_name: name,
+              phone,
+              email: email || null,
+              account_type: plan,
+              password_hash: password,
+              workshop_id: workshopId
+            }
+          ]);
+
+          if (error) throw error;
+
+          const sessionObj = {
+            name,
+            identifier: email || phone,
+            plan,
+            loggedAt: Date.now()
+          };
+          localStorage.setItem(AUTH_SESSION_KEY, JSON.stringify(sessionObj));
+          applySessionUi(sessionObj);
+
+          const cName = document.getElementById('customerName');
+          const cPhone = document.getElementById('customerPhone');
+          if (cName && !cName.value) cName.value = name;
+          if (cPhone && !cPhone.value) cPhone.value = phone;
+
+          showAuthMessage('تم اشتراكك بنجاح! جاري فتح التطبيق...', false);
+          setTimeout(closeOverlay, 700);
+        } catch (err) {
+          showAuthMessage('تعذر إتمام الاشتراك: ' + (err?.message || String(err)), true);
+        } finally {
+          if (btn) btn.disabled = false;
+        }
+      });
+
+      loginForm?.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        if (!isStandaloneApp) return;
+        if (navigator.onLine === false) {
+          showAuthMessage('تسجيل الدخول يتطلب اتصالاً بالإنترنت.', true);
+          return;
+        }
+
+        const identifier = document.getElementById('loginIdentifier')?.value.trim() || '';
+        const password = document.getElementById('loginPassword')?.value || '';
+
+        if (!sbClient) {
+          showAuthMessage('تعذر الاتصال بقاعدة البيانات.', true);
+          return;
+        }
+
+        const btn = document.getElementById('loginSubmitBtn');
+        if (btn) btn.disabled = true;
+
+        try {
+          const { data, error } = await sbClient
+            .from('subscribers')
+            .select('id, full_name, phone, email, account_type, password_hash')
+            .or(`phone.eq.${identifier},email.eq.${identifier}`)
+            .limit(1)
+            .maybeSingle();
+
+          if (error) throw error;
+          if (!data || data.password_hash !== password) {
+            showAuthMessage('بيانات الدخول غير صحيحة، أو يمكنك إنشاء اشتراك جديد.', true);
+            return;
+          }
+
+          const sessionObj = {
+            name: data.full_name || identifier,
+            identifier,
+            plan: data.account_type || 'customer',
+            loggedAt: Date.now()
+          };
+          localStorage.setItem(AUTH_SESSION_KEY, JSON.stringify(sessionObj));
+          applySessionUi(sessionObj);
+
+          const cName = document.getElementById('customerName');
+          const cPhone = document.getElementById('customerPhone');
+          if (cName && !cName.value && data.full_name) cName.value = data.full_name;
+          if (cPhone && !cPhone.value && data.phone) cPhone.value = data.phone;
+
+          showAuthMessage('تم تسجيل الدخول بنجاح!', false);
+          setTimeout(closeOverlay, 600);
+        } catch (err) {
+          showAuthMessage('تعذر تسجيل الدخول: ' + (err?.message || String(err)), true);
+        } finally {
+          if (btn) btn.disabled = false;
+        }
+      });
+    })();
+  </script>
+
+  <!-- تثبيت التطبيق PWA (الزر يبقى ظاهراً حتى بعد التثبيت) -->
   <script>
     (() => {
       let deferredInstallPrompt = null;
@@ -434,14 +950,14 @@
         });
       }
 
-      if (!isStandalone && isIos && installBtn) {
+      if (installBtn) {
         installBtn.classList.remove('hidden');
       }
 
       window.addEventListener('beforeinstallprompt', (e) => {
         e.preventDefault();
         deferredInstallPrompt = e;
-        if (installBtn && !isStandalone) {
+        if (installBtn) {
           installBtn.classList.remove('hidden');
         }
       });
@@ -451,22 +967,167 @@
           deferredInstallPrompt.prompt();
           await deferredInstallPrompt.userChoice;
           deferredInstallPrompt = null;
-          installBtn.classList.add('hidden');
+          return;
+        }
+
+        if (isStandalone) {
+          alert('التطبيق مثبّت ومفتوح بالفعل على جهازك.');
           return;
         }
 
         if (isIos) {
-          alert('لتثبيت التطبيق على الآيفون: اضغط على زر المشاركة (Share) في سفاري ثم اختر «إضافة إلى الشاشة الرئيسية».');
+          alert('لتثبيت التطبيق على الآيفون: اضغطي على زر المشاركة (Share) في سفاري ثم اختاري «إضافة إلى الشاشة الرئيسية».');
+          return;
         }
+
+        alert('يمكنك تثبيت التطبيق من قائمة المتصفح عبر خيار «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية».');
       });
 
       window.addEventListener('appinstalled', () => {
         deferredInstallPrompt = null;
-        installBtn?.classList.add('hidden');
+        if (installBtn) {
+          installBtn.classList.remove('hidden');
+        }
       });
     })();
   </script>
 
+  <!-- وضع التصفح بدون إنترنت + اشتراط الإنترنت للحجز والتقييم -->
+  <script>
+    (() => {
+      const OFFLINE_DATA_KEY = 'workshop_offline_snapshot_v1';
+      const bookingForm = document.getElementById('bookingForm');
+      const bookingResult = document.getElementById('bookingResult');
+      const submitBtn = document.getElementById('submitBtn');
+      const reviewForm = document.getElementById('reviewForm');
+      const revMessage = document.getElementById('revMessage');
+
+      const offlineBanner = document.createElement('div');
+      offlineBanner.id = 'offlineModeBanner';
+      offlineBanner.style.cssText =
+        'display:none;position:fixed;bottom:14px;left:14px;right:14px;z-index:9999;max-width:640px;margin:0 auto;background:#09090b;color:#fbbf24;border:1px solid rgba(249,115,22,0.5);border-radius:12px;padding:10px 14px;font-size:13px;font-weight:700;text-align:center;box-shadow:0 8px 24px rgba(0,0,0,0.55);';
+      offlineBanner.textContent =
+        'أنت تتصفح بدون إنترنت حالياً — التصفح متاح، والحجز يتطلب اتصالاً بالإنترنت.';
+      document.body.appendChild(offlineBanner);
+
+      function showFormAlert(targetEl, message, isError = true) {
+        if (!targetEl) {
+          alert(message);
+          return;
+        }
+        targetEl.classList.remove('hidden');
+        targetEl.style.background = isError ? 'rgba(239,68,68,0.12)' : 'rgba(16,185,129,0.12)';
+        targetEl.style.borderColor = isError ? 'rgba(239,68,68,0.4)' : 'rgba(16,185,129,0.4)';
+        targetEl.style.color = isError ? '#f87171' : '#34d399';
+        targetEl.textContent = message;
+      }
+
+      function syncOnlineStatus() {
+        const online = navigator.onLine !== false;
+        offlineBanner.style.display = online ? 'none' : 'block';
+        if (submitBtn) {
+          submitBtn.title = online
+            ? 'تأكيد الحجز'
+            : 'يتطلب الحجز اتصالاً بالإنترنت';
+        }
+      }
+
+      function savePageSnapshot() {
+        if (navigator.onLine === false) return;
+        try {
+          const snapshot = {
+            servicesHtml: document.getElementById('dynamicServicesGrid')?.innerHTML || '',
+            offersHtml: document.getElementById('dynamicDiscountCardsGrid')?.innerHTML || '',
+            galleryHtml: document.getElementById('dynamicGalleryGrid')?.innerHTML || '',
+            reviewsHtml: document.getElementById('reviewsList')?.innerHTML || '',
+            savedAt: Date.now()
+          };
+          localStorage.setItem(OFFLINE_DATA_KEY, JSON.stringify(snapshot));
+        } catch (_) {}
+      }
+
+      function restorePageSnapshotIfOffline() {
+        if (navigator.onLine !== false) return;
+        try {
+          const raw = localStorage.getItem(OFFLINE_DATA_KEY);
+          if (!raw) return;
+          const snap = JSON.parse(raw);
+
+          const servicesEl = document.getElementById('dynamicServicesGrid');
+          const offersEl = document.getElementById('dynamicDiscountCardsGrid');
+          const galleryEl = document.getElementById('dynamicGalleryGrid');
+          const reviewsEl = document.getElementById('reviewsList');
+
+          if (servicesEl && !servicesEl.children.length && snap.servicesHtml) {
+            servicesEl.innerHTML = snap.servicesHtml;
+          }
+          if (offersEl && !offersEl.children.length && snap.offersHtml) {
+            offersEl.innerHTML = snap.offersHtml;
+          }
+          if (galleryEl && !galleryEl.children.length && snap.galleryHtml) {
+            galleryEl.innerHTML = snap.galleryHtml;
+          }
+          if (reviewsEl && !reviewsEl.children.length && snap.reviewsHtml) {
+            reviewsEl.innerHTML = snap.reviewsHtml;
+          }
+        } catch (_) {}
+      }
+
+      bookingForm?.addEventListener(
+        'submit',
+        (e) => {
+          if (navigator.onLine === false) {
+            e.preventDefault();
+            e.stopImmediatePropagation();
+            showFormAlert(
+              bookingResult,
+              'لا يوجد اتصال بالإنترنت حالياً. يمكنك تصفح الموقع، لكن تأكيد الحجز يتطلب اتصالاً بالإنترنت.',
+              true
+            );
+            bookingResult?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+          }
+        },
+        true
+      );
+
+      reviewForm?.addEventListener(
+        'submit',
+        (e) => {
+          if (navigator.onLine === false) {
+            e.preventDefault();
+            e.stopImmediatePropagation();
+            showFormAlert(
+              revMessage,
+              'إرسال التقييم يتطلب اتصالاً بالإنترنت. يرجى المحاولة عند عودة الشبكة.',
+              true
+            );
+          }
+        },
+        true
+      );
+
+      window.addEventListener('online', () => {
+        syncOnlineStatus();
+        savePageSnapshot();
+      });
+
+      window.addEventListener('offline', () => {
+        syncOnlineStatus();
+        restorePageSnapshotIfOffline();
+      });
+
+      window.addEventListener('load', () => {
+        syncOnlineStatus();
+        restorePageSnapshotIfOffline();
+        setTimeout(savePageSnapshot, 2500);
+      });
+
+      syncOnlineStatus();
+      restorePageSnapshotIfOffline();
+    })();
+  </script>
+
+  <!-- سكريبت إعدادات الورشة والتتبع والسمات -->
   <script>
     const THEME_STORAGE_KEY = 'workshop_ui_theme';
     const VAPID_PUBLIC_KEY = 'BPw4kzPd9caTGTyP68muzHNbQtqL_wBYtFvZM3OXFDAr36R_2VrxDQPjj0XwdGfeBCAZ5iRhgaGS2-JDvKXY2vg';
@@ -678,7 +1339,6 @@
         }
       }
 
-      // التحكم بإظهار أو إخفاء قسم العروض حسب قرار المدير ووجود بطاقات
       const offersSection = document.getElementById('discount-cards');
       const offersGrid = document.getElementById('dynamicDiscountCardsGrid');
       const navOffersLinks = document.querySelectorAll('[data-discount-nav-link]');
