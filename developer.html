@@ -145,6 +145,62 @@
       background: #111115;
       border: 1px solid #f97316;
     }
+    .qr-panel {
+      margin-top: 6px;
+      padding: 14px;
+      border-radius: 12px;
+      background: #09090b;
+      border: 1px solid #27272a;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+    }
+    .qr-box {
+      background: #ffffff;
+      padding: 10px;
+      border-radius: 12px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 176px;
+      min-height: 176px;
+    }
+    .qr-box img,
+    .qr-box canvas {
+      display: block;
+      width: 156px;
+      height: 156px;
+    }
+    .qr-meta {
+      flex: 1;
+      min-width: 220px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .qr-modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.72);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 9999;
+    }
+    .qr-modal-card {
+      width: 100%;
+      max-width: 440px;
+      background: #18181b;
+      border: 1px solid #3f3f46;
+      border-radius: 16px;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
     .hidden {
       display: none !important;
     }
@@ -154,12 +210,14 @@
       background-color: #f4f4f5 !important;
       color: #18181b !important;
     }
-    body.light-theme .dev-card {
+    body.light-theme .dev-card,
+    body.light-theme .qr-modal-card {
       background: #ffffff !important;
       border-color: #e4e4e7 !important;
     }
     body.light-theme .dev-title,
     body.light-theme h2,
+    body.light-theme h3,
     body.light-theme .workshop-row div:first-child {
       color: #18181b !important;
     }
@@ -170,7 +228,9 @@
     body.light-theme input[type="text"],
     body.light-theme input[type="email"],
     body.light-theme input[type="password"],
-    body.light-theme input[type="url"] {
+    body.light-theme input[type="url"],
+    body.light-theme input[type="number"],
+    body.light-theme select {
       background: #f4f4f5 !important;
       border-color: #d4d4d8 !important;
       color: #18181b !important;
@@ -182,9 +242,13 @@
       border-color: #d4d4d8 !important;
       color: #18181b !important;
     }
-    body.light-theme .link-strip {
+    body.light-theme .link-strip,
+    body.light-theme .qr-panel {
       background: #ffffff !important;
       border-color: #d4d4d8 !important;
+    }
+    body.light-theme .qr-box {
+      border: 1px solid #e4e4e7;
     }
     body.light-theme .mono-ltr {
       color: #c2410c !important;
@@ -209,8 +273,8 @@
   <div class="dev-wrap">
     <div class="dev-card" style="display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap;">
       <div>
-        <h1 class="dev-title">واجهة المبرمج — إضافة وتخصيص الورش</h1>
-        <p class="dev-sub">أضف ورشاً جديدة وولّد لها روابط خفيفة (<code>?w=...</code>) مع نسخ سريع، فحص الرابط، متابعة الزيارات، وتعديل أو حذف الورش.</p>
+        <h1 class="dev-title">واجهة المبرمج — إضافة وتخصيص الأنشطة والورش</h1>
+        <p class="dev-sub">إدارة الأنشطة الدولية (الدولة، المدينة، نوع النشاط، العملة، الإحداثيات) وتوليد روابط خفيفة (<code>?w=...</code>) وباركود جاهز.</p>
       </div>
       <button
         type="button"
@@ -253,17 +317,47 @@
         <button type="button" id="devLogoutBtn" class="btn-secondary">تسجيل خروج</button>
       </div>
 
-      <!-- نموذج إضافة وتخصيص ورشة -->
+      <!-- نموذج إضافة وتخصيص ورشة / محل -->
       <div class="dev-card">
-        <h2 style="font-size: 16px; font-weight: 800; margin: 0 0 8px;">إضافة ورشة جديدة وتوليد رابط خفيف</h2>
+        <h2 style="font-size: 16px; font-weight: 800; margin: 0 0 8px;">إضافة نشاط جديد وتوليد رابط خفيف وباركود</h2>
         <p class="dev-sub" style="margin-bottom: 12px;">
-          أدخل اسم الورشة، ويمكنك تحديد كود مختصر للرابط أو تركه ليُولّد تلقائياً، وتحديد الأيقونة والصورة والمكان عند الحاجة.
+          حدّد نوع النشاط والدولة والمدينة والعملة، وأدخل رابط خرائط جوجل لاستخراج الإحداثيات (<code>lat</code> و <code>lng</code>) تلقائياً.
         </p>
         <form id="createWorkshopForm">
           <div class="form-grid">
-            <input type="text" id="wsNameInput" placeholder="اسم الورشة" required />
+            <input type="text" id="wsNameInput" placeholder="اسم الورشة أو المحل" required />
+            <select id="wsBusinessTypeInput">
+              <option value="workshop">ورشة صيانة وإصلاح</option>
+              <option value="oil_shop">محل زيوت وفلاتر</option>
+              <option value="parts_shop">محل خردوات وقطع غيار</option>
+              <option value="tires_shop">بناشر وإطارات</option>
+              <option value="upholstery_shop">تنجيد وزينة</option>
+              <option value="wash_shop">غسيل وتلميع</option>
+              <option value="towing_service">سطحة / ونش إنقاذ</option>
+            </select>
+            <select id="wsCountryInput">
+              <option value="SA">السعودية (SA)</option>
+              <option value="YE">اليمن (YE)</option>
+              <option value="AE">الإمارات (AE)</option>
+              <option value="IQ">العراق (IQ)</option>
+              <option value="EG">مصر (EG)</option>
+              <option value="JO">الأردن (JO)</option>
+              <option value="KW">الكويت (KW)</option>
+              <option value="QA">قطر (QA)</option>
+              <option value="OM">عُمان (OM)</option>
+              <option value="BH">البحرين (BH)</option>
+              <option value="OTHER">دولة أخرى (OTHER)</option>
+            </select>
+            <input type="text" id="wsCityInput" placeholder="المدينة أو الحي (مثال: الرياض / صنعاء)" />
+            <input type="text" id="wsCurrencyInput" placeholder="العملة (مثال: SAR / YER / USD)" dir="ltr" />
             <input type="text" id="wsSlugInput" placeholder="كود خفيف للرابط (اختياري)" dir="ltr" />
-            <input type="text" id="wsLocationInput" placeholder="مكان الورشة (اختياري)" />
+          </div>
+
+          <div class="form-grid">
+            <input type="url" id="wsMapUrlInput" placeholder="رابط خرائط جوجل لاستخراج الإحداثيات (اختياري)" dir="ltr" />
+            <input type="number" step="any" id="wsLatInput" placeholder="خط العرض lat (اختياري)" dir="ltr" />
+            <input type="number" step="any" id="wsLngInput" placeholder="خط الطول lng (اختياري)" dir="ltr" />
+            <input type="text" id="wsLocationInput" placeholder="وصف مختصر للعنوان (اختياري)" />
             <input type="url" id="wsIconInput" placeholder="رابط أيقونة الموقع Favicon (اختياري)" dir="ltr" />
             <input type="url" id="wsImageInput" placeholder="رابط صورة داخل الموقع (اختياري)" dir="ltr" />
             <input type="text" id="wsOwnerInput" placeholder="owner_id (اختياري - افتراضياً حسابك)" dir="ltr" />
@@ -284,31 +378,60 @@
 
           <div style="display: flex; gap: 8px; flex-wrap: wrap;">
             <button type="submit" id="createWorkshopBtn" class="btn-orange">حفظ وتوليد الرابط الخفيف</button>
-            <button type="button" id="previewLightLinkBtn" class="btn-secondary">معاينة رابط خفيف</button>
+            <button type="button" id="previewLightLinkBtn" class="btn-secondary">معاينة رابط خفيف وباركود</button>
           </div>
         </form>
         <p id="createWsMsg" class="hidden" style="font-size: 13px; margin: 10px 0 0;"></p>
         <div id="newWsLinksBox" class="result-box hidden"></div>
       </div>
 
-      <!-- قائمة الورش الحالية -->
+      <!-- قائمة الورش والأنشطة الحالية -->
       <div class="dev-card">
         <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 12px;">
-          <h2 style="font-size: 16px; font-weight: 800; margin: 0;">جميع الورش المسجلة</h2>
+          <h2 style="font-size: 16px; font-weight: 800; margin: 0;">جميع الأنشطة والورش المسجلة</h2>
           <button type="button" id="reloadWsBtn" class="btn-secondary">تحديث القائمة</button>
         </div>
 
         <p id="listActionMsg" class="hidden" style="font-size: 13px; margin: 0 0 10px;"></p>
 
-        <!-- صندوق تعديل الورشة -->
+        <!-- صندوق تعديل النشاط / الورشة -->
         <div id="editWorkshopBox" class="edit-box hidden">
-          <h3 style="font-size: 15px; font-weight: 800; margin: 0 0 10px; color: #fbbf24;">تعديل بيانات الورشة</h3>
+          <h3 style="font-size: 15px; font-weight: 800; margin: 0 0 10px; color: #fbbf24;">تعديل بيانات النشاط</h3>
           <form id="editWorkshopForm">
             <input type="hidden" id="editWsId" />
             <div class="form-grid">
-              <input type="text" id="editWsName" placeholder="اسم الورشة" required />
+              <input type="text" id="editWsName" placeholder="اسم الورشة أو المحل" required />
+              <select id="editWsBusinessType">
+                <option value="workshop">ورشة صيانة وإصلاح</option>
+                <option value="oil_shop">محل زيوت وفلاتر</option>
+                <option value="parts_shop">محل خردوات وقطع غيار</option>
+                <option value="tires_shop">بناشر وإطارات</option>
+                <option value="upholstery_shop">تنجيد وزينة</option>
+                <option value="wash_shop">غسيل وتلميع</option>
+                <option value="towing_service">سطحة / ونش إنقاذ</option>
+              </select>
+              <select id="editWsCountry">
+                <option value="SA">السعودية (SA)</option>
+                <option value="YE">اليمن (YE)</option>
+                <option value="AE">الإمارات (AE)</option>
+                <option value="IQ">العراق (IQ)</option>
+                <option value="EG">مصر (EG)</option>
+                <option value="JO">الأردن (JO)</option>
+                <option value="KW">الكويت (KW)</option>
+                <option value="QA">قطر (QA)</option>
+                <option value="OM">عُمان (OM)</option>
+                <option value="BH">البحرين (BH)</option>
+                <option value="OTHER">دولة أخرى (OTHER)</option>
+              </select>
+              <input type="text" id="editWsCity" placeholder="المدينة أو الحي" />
+              <input type="text" id="editWsCurrency" placeholder="العملة (مثال: SAR / YER / USD)" dir="ltr" />
               <input type="text" id="editWsSlug" placeholder="كود خفيف للرابط (اختياري)" dir="ltr" />
-              <input type="text" id="editWsLocation" placeholder="مكان الورشة (اختياري)" />
+            </div>
+            <div class="form-grid">
+              <input type="url" id="editWsMapUrl" placeholder="رابط خرائط جوجل لاستخراج الإحداثيات (اختياري)" dir="ltr" />
+              <input type="number" step="any" id="editWsLat" placeholder="خط العرض lat" dir="ltr" />
+              <input type="number" step="any" id="editWsLng" placeholder="خط الطول lng" dir="ltr" />
+              <input type="text" id="editWsLocation" placeholder="وصف مختصر للعنوان (اختياري)" />
               <input type="url" id="editWsIcon" placeholder="رابط الأيقونة Favicon (اختياري)" dir="ltr" />
               <input type="url" id="editWsImage" placeholder="رابط صورة داخل الموقع (اختياري)" dir="ltr" />
             </div>
@@ -336,6 +459,36 @@
     </div>
   </div>
 
+  <!-- نافذة باركود الورشة من القائمة -->
+  <div id="qrModalBackdrop" class="qr-modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="qrModalTitle">
+    <div class="qr-modal-card">
+      <div style="display: flex; justify-content: space-between; align-items: center; gap: 10px;">
+        <h3 id="qrModalTitle" style="font-size: 16px; font-weight: 900; margin: 0;">باركود الورشة</h3>
+        <button type="button" id="closeQrModalBtn" class="btn-secondary">إغلاق</button>
+      </div>
+
+      <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+        <button type="button" id="qrTargetClientBtn" class="btn-orange" style="padding: 7px 12px; font-size: 12px;">صفحة الزوار</button>
+        <button type="button" id="qrTargetAdminBtn" class="btn-secondary" style="padding: 7px 12px; font-size: 12px;">لوحة الإدارة</button>
+      </div>
+
+      <div style="display: flex; justify-content: center; margin: 4px 0;">
+        <div id="qrModalCanvasWrap" class="qr-box"></div>
+      </div>
+
+      <div class="link-strip">
+        <span id="qrModalUrlText" class="mono-ltr"></span>
+        <button type="button" id="qrModalCopyBtn" class="btn-copy">نسخ</button>
+      </div>
+
+      <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+        <button type="button" id="qrModalDownloadBtn" class="btn-secondary" style="flex: 1;">تحميل PNG</button>
+        <button type="button" id="qrModalPrintBtn" class="btn-secondary" style="flex: 1;">طباعة الباركود</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.4/build/qrcode.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script>
     const THEME_STORAGE_KEY = 'workshop_ui_theme';
@@ -392,6 +545,29 @@
     const DEV_OWNER_ID = "e91ed324-c640-4344-8862-6353704bd108";
     const sbClient = window.supabase ? window.supabase.createClient(SB_URL, SB_KEY) : null;
 
+    const BUSINESS_TYPE_LABELS = {
+      workshop: "ورشة صيانة",
+      oil_shop: "محل زيوت",
+      parts_shop: "خردوات وقطع غيار",
+      tires_shop: "بناشر وكفرات",
+      upholstery_shop: "تنجيد وزينة",
+      wash_shop: "غسيل وتلميع",
+      towing_service: "سطحة وإنقاذ"
+    };
+
+    const COUNTRY_CURRENCIES = {
+      SA: "SAR",
+      YE: "YER",
+      AE: "AED",
+      IQ: "IQD",
+      EG: "EGP",
+      JO: "JOD",
+      KW: "KWD",
+      QA: "QAR",
+      OM: "OMR",
+      BH: "BHD"
+    };
+
     const loginBox = document.getElementById("devLoginBox");
     const loginForm = document.getElementById("devLoginForm");
     const emailInput = document.getElementById("devEmail");
@@ -405,7 +581,14 @@
 
     const createForm = document.getElementById("createWorkshopForm");
     const wsNameInput = document.getElementById("wsNameInput");
+    const wsBusinessTypeInput = document.getElementById("wsBusinessTypeInput");
+    const wsCountryInput = document.getElementById("wsCountryInput");
+    const wsCityInput = document.getElementById("wsCityInput");
+    const wsCurrencyInput = document.getElementById("wsCurrencyInput");
     const wsSlugInput = document.getElementById("wsSlugInput");
+    const wsMapUrlInput = document.getElementById("wsMapUrlInput");
+    const wsLatInput = document.getElementById("wsLatInput");
+    const wsLngInput = document.getElementById("wsLngInput");
     const wsLocationInput = document.getElementById("wsLocationInput");
     const wsIconInput = document.getElementById("wsIconInput");
     const wsImageInput = document.getElementById("wsImageInput");
@@ -424,7 +607,14 @@
     const editWorkshopForm = document.getElementById("editWorkshopForm");
     const editWsId = document.getElementById("editWsId");
     const editWsName = document.getElementById("editWsName");
+    const editWsBusinessType = document.getElementById("editWsBusinessType");
+    const editWsCountry = document.getElementById("editWsCountry");
+    const editWsCity = document.getElementById("editWsCity");
+    const editWsCurrency = document.getElementById("editWsCurrency");
     const editWsSlug = document.getElementById("editWsSlug");
+    const editWsMapUrl = document.getElementById("editWsMapUrl");
+    const editWsLat = document.getElementById("editWsLat");
+    const editWsLng = document.getElementById("editWsLng");
     const editWsLocation = document.getElementById("editWsLocation");
     const editWsIcon = document.getElementById("editWsIcon");
     const editWsImage = document.getElementById("editWsImage");
@@ -434,7 +624,20 @@
     const cancelEditWsBtn = document.getElementById("cancelEditWsBtn");
     const workshopsListEl = document.getElementById("workshopsListEl");
 
+    const qrModalBackdrop = document.getElementById("qrModalBackdrop");
+    const qrModalTitle = document.getElementById("qrModalTitle");
+    const closeQrModalBtn = document.getElementById("closeQrModalBtn");
+    const qrTargetClientBtn = document.getElementById("qrTargetClientBtn");
+    const qrTargetAdminBtn = document.getElementById("qrTargetAdminBtn");
+    const qrModalCanvasWrap = document.getElementById("qrModalCanvasWrap");
+    const qrModalUrlText = document.getElementById("qrModalUrlText");
+    const qrModalCopyBtn = document.getElementById("qrModalCopyBtn");
+    const qrModalDownloadBtn = document.getElementById("qrModalDownloadBtn");
+    const qrModalPrintBtn = document.getElementById("qrModalPrintBtn");
+
     let cachedWorkshops = [];
+    let modalWorkshopItem = null;
+    let modalTargetType = "client";
 
     function isAuthorizedDeveloper(user) {
       return Boolean(user && String(user.id || "").trim() === DEV_OWNER_ID);
@@ -462,6 +665,68 @@
         return "";
       }
     }
+
+    function extractCoordsFromMapUrl(rawUrl) {
+      const str = String(rawUrl || "").trim();
+      if (!str) return null;
+
+      const atMatch = str.match(/@(-?\d+(?:\.\d+)?),\s*(-?\d+(?:\.\d+)?)/);
+      if (atMatch) {
+        const lat = Number(atMatch[1]);
+        const lng = Number(atMatch[2]);
+        if (Math.abs(lat) <= 90 && Math.abs(lng) <= 180) return { lat, lng };
+      }
+
+      const qMatch = str.match(/[?&](?:q|query|ll|center)=(-?\d+(?:\.\d+)?),\s*(-?\d+(?:\.\d+)?)/i);
+      if (qMatch) {
+        const lat = Number(qMatch[1]);
+        const lng = Number(qMatch[2]);
+        if (Math.abs(lat) <= 90 && Math.abs(lng) <= 180) return { lat, lng };
+      }
+
+      const pairMatch = str.match(/(-?\d{1,2}\.\d{3,}),\s*(-?\d{1,3}\.\d{3,})/);
+      if (pairMatch) {
+        const lat = Number(pairMatch[1]);
+        const lng = Number(pairMatch[2]);
+        if (Math.abs(lat) <= 90 && Math.abs(lng) <= 180) return { lat, lng };
+      }
+
+      return null;
+    }
+
+    function bindMapAutoExtract(mapInputEl, latInputEl, lngInputEl) {
+      if (!mapInputEl || !latInputEl || !lngInputEl) return;
+      mapInputEl.addEventListener("input", () => {
+        const coords = extractCoordsFromMapUrl(mapInputEl.value);
+        if (coords) {
+          if (!latInputEl.value) latInputEl.value = String(coords.lat);
+          if (!lngInputEl.value) lngInputEl.value = String(coords.lng);
+        }
+      });
+      mapInputEl.addEventListener("change", () => {
+        const coords = extractCoordsFromMapUrl(mapInputEl.value);
+        if (coords) {
+          latInputEl.value = String(coords.lat);
+          lngInputEl.value = String(coords.lng);
+        }
+      });
+    }
+
+    bindMapAutoExtract(wsMapUrlInput, wsLatInput, wsLngInput);
+    bindMapAutoExtract(editWsMapUrl, editWsLat, editWsLng);
+
+    function parseNullableCoord(val) {
+      if (val === "" || val === null || val === undefined) return null;
+      const num = Number(val);
+      return Number.isFinite(num) ? num : null;
+    }
+
+    wsCountryInput?.addEventListener("change", () => {
+      const code = wsCountryInput.value;
+      if (wsCurrencyInput && !wsCurrencyInput.value.trim() && COUNTRY_CURRENCIES[code]) {
+        wsCurrencyInput.value = COUNTRY_CURRENCIES[code];
+      }
+    });
 
     function makeLightCode(rawSlug = "", nameText = "", fallbackId = "") {
       const explicit = String(rawSlug || "")
@@ -517,6 +782,122 @@
         params.set("workshop", cleanWorkshopId);
       }
       return `${cleanFile}?${params.toString()}`;
+    }
+
+    function getAbsoluteQrPayload(rawUrl) {
+      if (!rawUrl) return "";
+      try {
+        return new URL(rawUrl, window.location.href).toString();
+      } catch (_) {
+        return rawUrl;
+      }
+    }
+
+    async function renderQrIntoElement(containerEl, payloadText, size = 180) {
+      if (!containerEl) return;
+      containerEl.innerHTML = "";
+      const text = String(payloadText || "").trim();
+      if (!text) return;
+
+      if (window.QRCode && typeof window.QRCode.toCanvas === "function") {
+        const canvas = document.createElement("canvas");
+        await window.QRCode.toCanvas(canvas, text, {
+          width: size,
+          margin: 1,
+          color: {
+            dark: "#09090b",
+            light: "#ffffff"
+          }
+        });
+        containerEl.appendChild(canvas);
+        return;
+      }
+
+      if (window.QRCode && typeof window.QRCode.toDataURL === "function") {
+        const dataUrl = await window.QRCode.toDataURL(text, {
+          width: size,
+          margin: 1,
+          color: {
+            dark: "#09090b",
+            light: "#ffffff"
+          }
+        });
+        const img = document.createElement("img");
+        img.src = dataUrl;
+        img.alt = "QR Code";
+        containerEl.appendChild(img);
+        return;
+      }
+
+      const fallbackImg = document.createElement("img");
+      fallbackImg.src = `https://api.qrserver.com/v1/create-qr-code/?size=${size}x${size}&data=${encodeURIComponent(text)}`;
+      fallbackImg.alt = "QR Code";
+      containerEl.appendChild(fallbackImg);
+    }
+
+    function extractQrDataUrl(containerEl) {
+      if (!containerEl) return "";
+      const canvas = containerEl.querySelector("canvas");
+      if (canvas) {
+        try {
+          return canvas.toDataURL("image/png");
+        } catch (_) {}
+      }
+      const img = containerEl.querySelector("img");
+      if (img && img.src) return img.src;
+      return "";
+    }
+
+    function downloadQrImage(containerEl, fileName = "workshop-qr.png") {
+      const dataUrl = extractQrDataUrl(containerEl);
+      if (!dataUrl) return;
+      const a = document.createElement("a");
+      a.href = dataUrl;
+      a.download = fileName;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+    }
+
+    function printQrCard(titleText, urlText, containerEl) {
+      const dataUrl = extractQrDataUrl(containerEl);
+      const win = window.open("", "_blank", "width=420,height=520");
+      if (!win) return;
+      win.document.write(`
+        <!DOCTYPE html>
+        <html lang="ar" dir="rtl">
+        <head>
+          <meta charset="UTF-8" />
+          <title>طباعة باركود — ${escapeHtml(titleText)}</title>
+          <style>
+            body {
+              font-family: 'Cairo', sans-serif;
+              text-align: center;
+              padding: 32px 16px;
+              color: #111;
+            }
+            .box {
+              display: inline-block;
+              border: 1px solid #ddd;
+              border-radius: 16px;
+              padding: 24px;
+              max-width: 340px;
+            }
+            img { width: 220px; height: 220px; margin: 12px auto; display: block; }
+            .url { font-size: 12px; word-break: break-all; direction: ltr; color: #333; margin-top: 10px; }
+          </style>
+        </head>
+        <body>
+          <div class="box">
+            <h2 style="margin:0 0 6px;">${escapeHtml(titleText)}</h2>
+            ${dataUrl ? `<img src="${dataUrl}" alt="QR" />` : ""}
+            <div class="url">${escapeHtml(urlText)}</div>
+          </div>
+          <script>window.onload = function() { window.print(); };<\/script>
+        </body>
+        </html>
+      `);
+      win.document.close();
     }
 
     function showAssetMsg(text, isError = false) {
@@ -638,9 +1019,16 @@
       const payload = {
         workshop_id: workshopId,
         workshop_name: meta.name || null,
+        business_type: meta.business_type || "workshop",
+        country_code: meta.country_code || null,
+        city: meta.city || null,
+        currency: meta.currency || null,
+        lat: meta.lat ?? null,
+        lng: meta.lng ?? null,
         location_label: meta.location || null,
         updated_at: new Date().toISOString()
       };
+      if (meta.map_url) payload.map_url = meta.map_url;
       if (meta.icon) payload.icon_url = meta.icon;
       if (meta.image) payload.image_url = meta.image;
 
@@ -651,15 +1039,20 @@
 
     function renderLightLinks(workshop, meta = {}) {
       if (!newWsLinksBox) return;
-      const code = makeLightCode(meta.slug, meta.name || workshop.name, workshop.id);
+      const wsTitle = meta.name || workshop.name || "";
+      const code = makeLightCode(meta.slug, wsTitle, workshop.id);
       const clientUrl = buildLightUrl("./index.html", code, workshop?.id || "");
       const adminUrl = buildLightUrl("./admin.html", code, workshop?.id || "");
+      const typeLabel = BUSINESS_TYPE_LABELS[meta.business_type] || meta.business_type || "";
+      const regionStr = [meta.country_code, meta.city].filter(Boolean).join(" - ");
 
       newWsLinksBox.classList.remove("hidden");
       newWsLinksBox.innerHTML = `
-        <div><strong>الورشة:</strong> ${escapeHtml(meta.name || workshop.name || "")}</div>
+        <div><strong>النشاط:</strong> ${escapeHtml(wsTitle)} ${typeLabel ? `(${escapeHtml(typeLabel)})` : ""}</div>
+        ${regionStr ? `<div><strong>المنطقة والعملة:</strong> ${escapeHtml(regionStr)} ${meta.currency ? `| ${escapeHtml(meta.currency)}` : ""}</div>` : ""}
         <div><strong>الكود الخفيف:</strong> <span class="mono-ltr" style="display:inline;">?w=${escapeHtml(code)}</span></div>
-        ${meta.location ? `<div><strong>المكان:</strong> ${escapeHtml(meta.location)}</div>` : ""}
+        ${(meta.lat != null && meta.lng != null) ? `<div><strong>الإحداثيات:</strong> <span dir="ltr">${meta.lat}, ${meta.lng}</span></div>` : ""}
+        ${meta.location ? `<div><strong>العنوان:</strong> ${escapeHtml(meta.location)}</div>` : ""}
         <div class="link-strip">
           <span class="mono-ltr">${escapeHtml(clientUrl)}</span>
           <button type="button" class="btn-copy copy-trigger" data-copy="${escapeHtml(clientUrl)}">نسخ</button>
@@ -670,6 +1063,20 @@
           <button type="button" class="btn-copy copy-trigger" data-copy="${escapeHtml(adminUrl)}">نسخ</button>
           <a href="${escapeHtml(adminUrl)}" target="_blank" rel="noopener noreferrer" class="btn-secondary">فتح لوحة الإدارة</a>
         </div>
+        <div class="qr-panel">
+          <div id="newWsQrBox" class="qr-box"></div>
+          <div class="qr-meta">
+            <div style="font-weight: 800; font-size: 14px;">باركود الورشة (<span id="newWsQrModeLabel">صفحة الزوار</span>)</div>
+            <div style="display: flex; gap: 6px; flex-wrap: wrap;">
+              <button type="button" id="newWsQrClientBtn" class="btn-orange" style="padding: 6px 11px; font-size: 12px;">باركود الزوار</button>
+              <button type="button" id="newWsQrAdminBtn" class="btn-secondary" style="padding: 6px 11px; font-size: 12px;">باركود الإدارة</button>
+            </div>
+            <div style="display: flex; gap: 8px; flex-wrap: wrap; margin-top: 2px;">
+              <button type="button" id="newWsQrDownloadBtn" class="btn-copy">تحميل PNG</button>
+              <button type="button" id="newWsQrPrintBtn" class="btn-copy">طباعة</button>
+            </div>
+          </div>
+        </div>
         <div id="linkCheckStatus" style="font-size:12px; color:#a1a1aa;"></div>
       `;
 
@@ -679,6 +1086,39 @@
         });
       });
 
+      const qrBoxEl = document.getElementById("newWsQrBox");
+      const qrModeLabel = document.getElementById("newWsQrModeLabel");
+      const qrClientBtn = document.getElementById("newWsQrClientBtn");
+      const qrAdminBtn = document.getElementById("newWsQrAdminBtn");
+      const qrDownloadBtn = document.getElementById("newWsQrDownloadBtn");
+      const qrPrintBtn = document.getElementById("newWsQrPrintBtn");
+
+      let currentQrUrl = getAbsoluteQrPayload(clientUrl);
+      let currentQrName = `${code}-client-qr.png`;
+
+      const updateNewQr = async (mode) => {
+        const isAdmin = mode === "admin";
+        currentQrUrl = getAbsoluteQrPayload(isAdmin ? adminUrl : clientUrl);
+        currentQrName = `${code}-${isAdmin ? "admin" : "client"}-qr.png`;
+        if (qrModeLabel) qrModeLabel.textContent = isAdmin ? "لوحة الإدارة" : "صفحة الزوار";
+        if (qrClientBtn && qrAdminBtn) {
+          qrClientBtn.className = isAdmin ? "btn-secondary" : "btn-orange";
+          qrClientBtn.style.padding = "6px 11px";
+          qrClientBtn.style.fontSize = "12px";
+          qrAdminBtn.className = isAdmin ? "btn-orange" : "btn-secondary";
+          qrAdminBtn.style.padding = "6px 11px";
+          qrAdminBtn.style.fontSize = "12px";
+        }
+        await renderQrIntoElement(qrBoxEl, currentQrUrl, 156);
+      };
+
+      updateNewQr("client");
+
+      qrClientBtn?.addEventListener("click", () => updateNewQr("client"));
+      qrAdminBtn?.addEventListener("click", () => updateNewQr("admin"));
+      qrDownloadBtn?.addEventListener("click", () => downloadQrImage(qrBoxEl, currentQrName));
+      qrPrintBtn?.addEventListener("click", () => printQrCard(wsTitle || code, currentQrUrl, qrBoxEl));
+
       const statusEl = document.getElementById("linkCheckStatus");
       if (statusEl) {
         statusEl.textContent = clientUrl.startsWith("https://")
@@ -687,30 +1127,111 @@
       }
     }
 
+    async function refreshModalQr() {
+      if (!modalWorkshopItem || !qrModalCanvasWrap || !qrModalUrlText) return;
+      const code = makeLightCode("", modalWorkshopItem.name || "", modalWorkshopItem.id || "");
+      const targetFile = modalTargetType === "admin" ? "./admin.html" : "./index.html";
+      const rawUrl = buildLightUrl(targetFile, code, modalWorkshopItem.id || "");
+      const absUrl = getAbsoluteQrPayload(rawUrl);
+
+      if (qrModalTitle) {
+        qrModalTitle.textContent = `باركود — ${modalWorkshopItem.name || code}`;
+      }
+      qrModalUrlText.textContent = absUrl;
+
+      if (qrTargetClientBtn && qrTargetAdminBtn) {
+        const isAdmin = modalTargetType === "admin";
+        qrTargetClientBtn.className = isAdmin ? "btn-secondary" : "btn-orange";
+        qrTargetClientBtn.style.padding = "7px 12px";
+        qrTargetClientBtn.style.fontSize = "12px";
+        qrTargetAdminBtn.className = isAdmin ? "btn-orange" : "btn-secondary";
+        qrTargetAdminBtn.style.padding = "7px 12px";
+        qrTargetAdminBtn.style.fontSize = "12px";
+      }
+
+      await renderQrIntoElement(qrModalCanvasWrap, absUrl, 180);
+    }
+
+    function openWorkshopQrModal(workshop) {
+      if (!workshop || !qrModalBackdrop) return;
+      modalWorkshopItem = workshop;
+      modalTargetType = "client";
+      qrModalBackdrop.classList.remove("hidden");
+      refreshModalQr();
+    }
+
+    function closeWorkshopQrModal() {
+      qrModalBackdrop?.classList.add("hidden");
+    }
+
+    closeQrModalBtn?.addEventListener("click", closeWorkshopQrModal);
+    qrModalBackdrop?.addEventListener("click", (e) => {
+      if (e.target === qrModalBackdrop) closeWorkshopQrModal();
+    });
+    qrTargetClientBtn?.addEventListener("click", () => {
+      modalTargetType = "client";
+      refreshModalQr();
+    });
+    qrTargetAdminBtn?.addEventListener("click", () => {
+      modalTargetType = "admin";
+      refreshModalQr();
+    });
+    qrModalCopyBtn?.addEventListener("click", () => {
+      copyToClipboard(qrModalUrlText?.textContent || "", qrModalCopyBtn);
+    });
+    qrModalDownloadBtn?.addEventListener("click", () => {
+      const code = makeLightCode("", modalWorkshopItem?.name || "", modalWorkshopItem?.id || "");
+      downloadQrImage(qrModalCanvasWrap, `${code}-${modalTargetType}-qr.png`);
+    });
+    qrModalPrintBtn?.addEventListener("click", () => {
+      const code = makeLightCode("", modalWorkshopItem?.name || "", modalWorkshopItem?.id || "");
+      printQrCard(modalWorkshopItem?.name || code, qrModalUrlText?.textContent || "", qrModalCanvasWrap);
+    });
+
     previewLightLinkBtn?.addEventListener("click", () => {
       const name = (wsNameInput?.value || "").trim();
+      const business_type = wsBusinessTypeInput?.value || "workshop";
+      const country_code = wsCountryInput?.value || "";
+      const city = (wsCityInput?.value || "").trim();
+      const currency = (wsCurrencyInput?.value || "").trim();
       const slug = (wsSlugInput?.value || "").trim();
+      const lat = parseNullableCoord(wsLatInput?.value);
+      const lng = parseNullableCoord(wsLngInput?.value);
       const location = (wsLocationInput?.value || "").trim();
-      renderLightLinks({ id: "", name }, { name, slug, location });
+      renderLightLinks({ id: "", name }, { name, business_type, country_code, city, currency, slug, lat, lng, location });
     });
 
     async function openEditBox(workshop) {
       if (!editWorkshopBox || !workshop) return;
       editWsId.value = workshop.id || "";
       editWsName.value = workshop.name || "";
+      editWsBusinessType.value = workshop.business_type || "workshop";
+      editWsCountry.value = workshop.country_code || "SA";
+      editWsCity.value = workshop.city || "";
+      editWsCurrency.value = workshop.currency || "";
       editWsSlug.value = makeLightCode("", workshop.name || "", workshop.id || "");
-      editWsLocation.value = "";
-      editWsIcon.value = "";
-      editWsImage.value = "";
+      editWsMapUrl.value = workshop.map_url || "";
+      editWsLat.value = workshop.lat != null ? String(workshop.lat) : "";
+      editWsLng.value = workshop.lng != null ? String(workshop.lng) : "";
+      editWsLocation.value = workshop.location_label || "";
+      editWsIcon.value = workshop.icon_url || "";
+      editWsImage.value = workshop.image_url || "";
 
       if (sbClient && workshop.id) {
         try {
           const { data } = await sbClient
             .from("workshop_settings")
-            .select("location_label, icon_url, image_url")
+            .select("business_type, country_code, city, currency, lat, lng, map_url, location_label, icon_url, image_url")
             .eq("workshop_id", workshop.id)
             .maybeSingle();
           if (data) {
+            if (data.business_type) editWsBusinessType.value = data.business_type;
+            if (data.country_code) editWsCountry.value = data.country_code;
+            if (data.city) editWsCity.value = data.city;
+            if (data.currency) editWsCurrency.value = data.currency;
+            if (data.map_url) editWsMapUrl.value = data.map_url;
+            if (data.lat != null) editWsLat.value = String(data.lat);
+            if (data.lng != null) editWsLng.value = String(data.lng);
             if (data.location_label) editWsLocation.value = data.location_label;
             if (data.icon_url) editWsIcon.value = data.icon_url;
             if (data.image_url) editWsImage.value = data.image_url;
@@ -740,7 +1261,15 @@
       const name = (editWsName?.value || "").trim();
       if (!id || !name) return;
 
+      const business_type = editWsBusinessType?.value || "workshop";
+      const country_code = editWsCountry?.value || null;
+      const city = (editWsCity?.value || "").trim();
+      const currency = (editWsCurrency?.value || "").trim();
       const slug = (editWsSlug?.value || "").trim();
+      const map_url = normalizeHttpsUrl(editWsMapUrl?.value || "");
+      const extracted = extractCoordsFromMapUrl(editWsMapUrl?.value || "");
+      const lat = parseNullableCoord(editWsLat?.value) ?? (extracted ? extracted.lat : null);
+      const lng = parseNullableCoord(editWsLng?.value) ?? (extracted ? extracted.lng : null);
       const location = (editWsLocation?.value || "").trim();
       const icon = normalizeHttpsUrl(editWsIcon?.value || "");
       const image = normalizeHttpsUrl(editWsImage?.value || "");
@@ -767,10 +1296,14 @@
         return;
       }
 
-      await syncWorkshopSettings(id, { name, location, icon, image });
-      showListMsg("تم تحديث بيانات الورشة بنجاح.");
+      await syncWorkshopSettings(id, {
+        name, business_type, country_code, city, currency, lat, lng, map_url, location, icon, image
+      });
+      showListMsg("تم تحديث بيانات النشاط بنجاح.");
       editWorkshopBox?.classList.add("hidden");
-      renderLightLinks(data, { name, slug, location, icon, image });
+      renderLightLinks(data, {
+        name, business_type, country_code, city, currency, slug, lat, lng, location, icon, image
+      });
       await loadWorkshops();
     });
 
@@ -783,7 +1316,7 @@
         return;
       }
 
-      const confirmed = confirm(`هل أنت متأكد من حذف الورشة "${name || id}" نهائياً؟`);
+      const confirmed = confirm(`هل أنت متأكد من حذف "${name || id}" نهائياً؟`);
       if (!confirmed) return;
 
       const { error } = await sbClient
@@ -792,7 +1325,7 @@
         .eq("id", id);
 
       if (error) {
-        showListMsg(`تعذر حذف الورشة: ${error.message}`, true);
+        showListMsg(`تعذر حذف النشاط: ${error.message}`, true);
         return;
       }
 
@@ -800,24 +1333,24 @@
         editWorkshopBox?.classList.add("hidden");
       }
 
-      showListMsg("تم حذف الورشة بنجاح.");
+      showListMsg("تم حذف النشاط بنجاح.");
       await loadWorkshops();
     }
 
-    async function fetchVisitsMap(workshopIds) {
+    async function fetchSettingsMap(workshopIds) {
       const map = new Map();
       if (!sbClient || !Array.isArray(workshopIds) || workshopIds.length === 0) return map;
 
       try {
         const { data, error } = await sbClient
           .from("workshop_settings")
-          .select("workshop_id, visits_count")
+          .select("workshop_id, visits_count, business_type, country_code, city, currency, lat, lng, map_url, location_label, icon_url, image_url")
           .in("workshop_id", workshopIds);
 
         if (!error && Array.isArray(data)) {
           data.forEach((row) => {
             if (row?.workshop_id) {
-              map.set(String(row.workshop_id), Number(row.visits_count) || 0);
+              map.set(String(row.workshop_id), row);
             }
           });
         }
@@ -848,15 +1381,19 @@
       }
 
       const list = Array.isArray(data) ? data : [];
-      const visitsMap = await fetchVisitsMap(list.map((w) => w.id));
+      const settingsMap = await fetchSettingsMap(list.map((w) => w.id));
 
-      cachedWorkshops = list.map((ws) => ({
-        ...ws,
-        visits_count: visitsMap.get(String(ws.id)) ?? 0
-      }));
+      cachedWorkshops = list.map((ws) => {
+        const st = settingsMap.get(String(ws.id)) || {};
+        return {
+          ...ws,
+          ...st,
+          visits_count: Number(st.visits_count) || 0
+        };
+      });
 
       if (cachedWorkshops.length === 0) {
-        workshopsListEl.innerHTML = '<p class="dev-sub">لا توجد ورش مسجلة حالياً.</p>';
+        workshopsListEl.innerHTML = '<p class="dev-sub">لا توجد ورش أو أنشطة مسجلة حالياً.</p>';
         return;
       }
 
@@ -865,15 +1402,20 @@
         const clientUrl = buildLightUrl("./index.html", code, ws.id || "");
         const adminUrl = buildLightUrl("./admin.html", code, ws.id || "");
         const visits = Number(ws.visits_count) || 0;
+        const typeLabel = BUSINESS_TYPE_LABELS[ws.business_type] || "ورشة صيانة";
+        const locSummary = [ws.country_code, ws.city, ws.currency].filter(Boolean).join(" • ");
+
         return `
           <div class="workshop-row">
             <div>
-              <div style="font-weight: 800; font-size: 15px;">${escapeHtml(ws.name || "")}</div>
+              <div style="font-weight: 800; font-size: 15px;">${escapeHtml(ws.name || "")} <span style="font-size: 12px; color: #fbbf24;">(${escapeHtml(typeLabel)})</span></div>
+              ${locSummary ? `<div style="font-size: 12px; color: #d4d4d8; margin-top: 2px;">${escapeHtml(locSummary)}</div>` : ""}
               <div class="mono-ltr" style="color: #fbbf24; margin-top: 2px;">?w=${escapeHtml(code)}</div>
               <div style="font-size: 11px; color: #a1a1aa; margin-top: 2px;">owner_id: <span dir="ltr">${escapeHtml(ws.owner_id || "—")}</span></div>
               <span class="visits-badge">عدد الزيارات: ${visits}</span>
             </div>
             <div style="display: flex; gap: 8px; flex-wrap: wrap; align-items: center;">
+              <button type="button" class="btn-copy ws-qr-btn" data-id="${escapeHtml(ws.id)}">باركود</button>
               <button type="button" class="btn-copy ws-copy-btn" data-copy="${escapeHtml(clientUrl)}">نسخ الرابط</button>
               <a href="${escapeHtml(clientUrl)}" class="btn-secondary">صفحة الزوار</a>
               <a href="${escapeHtml(adminUrl)}" class="btn-orange" style="padding: 9px 13px; font-size: 12px; text-decoration: none;">لوحة الإدارة</a>
@@ -883,6 +1425,14 @@
           </div>
         `;
       }).join("");
+
+      workshopsListEl.querySelectorAll(".ws-qr-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const wsId = btn.getAttribute("data-id");
+          const found = cachedWorkshops.find((item) => String(item.id) === String(wsId));
+          if (found) openWorkshopQrModal(found);
+        });
+      });
 
       workshopsListEl.querySelectorAll(".ws-copy-btn").forEach((btn) => {
         btn.addEventListener("click", () => {
@@ -988,7 +1538,15 @@
       const name = (wsNameInput?.value || "").trim();
       if (!name) return;
 
+      const business_type = wsBusinessTypeInput?.value || "workshop";
+      const country_code = wsCountryInput?.value || null;
+      const city = (wsCityInput?.value || "").trim();
+      const currency = (wsCurrencyInput?.value || "").trim() || (country_code ? COUNTRY_CURRENCIES[country_code] || "" : "");
       const slug = (wsSlugInput?.value || "").trim();
+      const map_url = normalizeHttpsUrl(wsMapUrlInput?.value || "");
+      const extracted = extractCoordsFromMapUrl(wsMapUrlInput?.value || "");
+      const lat = parseNullableCoord(wsLatInput?.value) ?? (extracted ? extracted.lat : null);
+      const lng = parseNullableCoord(wsLngInput?.value) ?? (extracted ? extracted.lng : null);
       const location = (wsLocationInput?.value || "").trim();
       const icon = normalizeHttpsUrl(wsIconInput?.value || "");
       const image = normalizeHttpsUrl(wsImageInput?.value || "");
@@ -1019,18 +1577,27 @@
 
       if (error || !data) {
         createMsg.style.color = "#f87171";
-        createMsg.textContent = `تعذر إضافة الورشة: ${error?.message || "خطأ غير معروف"}`;
+        createMsg.textContent = `تعذر إضافة النشاط: ${error?.message || "خطأ غير معروف"}`;
         return;
       }
 
-      await syncWorkshopSettings(data.id, { name, location, icon, image });
+      await syncWorkshopSettings(data.id, {
+        name, business_type, country_code, city, currency, lat, lng, map_url, location, icon, image
+      });
 
       createMsg.style.color = "#4ade80";
-      createMsg.textContent = "تمت إضافة الورشة وتوليد الرابط الخفيف بنجاح.";
-      renderLightLinks(data, { name, slug, location, icon, image });
+      createMsg.textContent = "تمت إضافة النشاط وتوليد الرابط الخفيف والباركود بنجاح.";
+      renderLightLinks(data, {
+        name, business_type, country_code, city, currency, slug, lat, lng, location, icon, image
+      });
 
       if (wsNameInput) wsNameInput.value = "";
+      if (wsCityInput) wsCityInput.value = "";
+      if (wsCurrencyInput) wsCurrencyInput.value = "";
       if (wsSlugInput) wsSlugInput.value = "";
+      if (wsMapUrlInput) wsMapUrlInput.value = "";
+      if (wsLatInput) wsLatInput.value = "";
+      if (wsLngInput) wsLngInput.value = "";
       if (wsLocationInput) wsLocationInput.value = "";
       if (wsIconInput) wsIconInput.value = "";
       if (wsImageInput) wsImageInput.value = "";
