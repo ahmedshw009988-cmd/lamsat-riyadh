@@ -8,6 +8,11 @@
   <meta name="keywords" content="ورشة سيارات, صيانة سيارات, حجز موعد ورشة, ميكانيكا سيارات, كهرباء سيارات, تنجيد سيارات, تلميع سيارات, تغيير زيت, فحص كمبيوتر للسيارات, سمكرة ودهان, بنشر, قطع غيار سيارات, كراج سيارات, خدمة سيارات">
   <meta name="robots" content="index, follow">
   <link rel="canonical" href="">
+  <link rel="manifest" href="./manifest.json">
+  <meta name="theme-color" content="#f97316">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <link rel="icon" type="image/png" href="https://c4d244a0-fe96-11f1-97f8-0931fe97f525.jpg">
   <link rel="apple-touch-icon" href="https://c4d244a0-fe96-11f1-97f8-0931fe97f525.jpg">
 
@@ -217,6 +222,13 @@
     <div class="flex flex-wrap justify-center gap-4">
       <a href="#booking" class="bg-orange-500 hover:bg-orange-600 text-zinc-950 font-black px-8 py-3.5 rounded-xl transition">احجز موعد صيانة</a>
       <a href="#services" class="bg-zinc-900 hover:bg-zinc-800 border border-zinc-700 font-bold px-8 py-3.5 rounded-xl transition">اكتشف خدماتنا</a>
+      <button
+        type="button"
+        id="installAppBtn"
+        class="hidden bg-emerald-500 hover:bg-emerald-600 text-zinc-950 font-black px-8 py-3.5 rounded-xl transition cursor-pointer"
+      >
+        تحميل التطبيق
+      </button>
     </div>
   </header>
 
@@ -406,6 +418,54 @@
       </div>
     </div>
   </footer>
+
+  <script>
+    (() => {
+      let deferredInstallPrompt = null;
+      const installBtn = document.getElementById('installAppBtn');
+      const isIos = /iphone|ipad|ipod/i.test(window.navigator.userAgent);
+      const isStandalone =
+        window.matchMedia('(display-mode: standalone)').matches ||
+        window.navigator.standalone === true;
+
+      if ('serviceWorker' in navigator) {
+        window.addEventListener('load', () => {
+          navigator.serviceWorker.register('./sw.js', { scope: './' }).catch(() => {});
+        });
+      }
+
+      if (!isStandalone && isIos && installBtn) {
+        installBtn.classList.remove('hidden');
+      }
+
+      window.addEventListener('beforeinstallprompt', (e) => {
+        e.preventDefault();
+        deferredInstallPrompt = e;
+        if (installBtn && !isStandalone) {
+          installBtn.classList.remove('hidden');
+        }
+      });
+
+      installBtn?.addEventListener('click', async () => {
+        if (deferredInstallPrompt) {
+          deferredInstallPrompt.prompt();
+          await deferredInstallPrompt.userChoice;
+          deferredInstallPrompt = null;
+          installBtn.classList.add('hidden');
+          return;
+        }
+
+        if (isIos) {
+          alert('لتثبيت التطبيق على الآيفون: اضغط على زر المشاركة (Share) في سفاري ثم اختر «إضافة إلى الشاشة الرئيسية».');
+        }
+      });
+
+      window.addEventListener('appinstalled', () => {
+        deferredInstallPrompt = null;
+        installBtn?.classList.add('hidden');
+      });
+    })();
+  </script>
 
   <script>
     const THEME_STORAGE_KEY = 'workshop_ui_theme';
