@@ -184,6 +184,12 @@
       color: #18181b !important;
     }
 
+    body.light-theme header #installAppBtn {
+      background-color: #fff7ed !important;
+      border-color: #fb923c !important;
+      color: #c2410c !important;
+    }
+
     body.light-theme footer {
       background-color: #ffffff !important;
       border-color: #e4e4e7 !important;
@@ -323,9 +329,9 @@
   </div>
 
   <!-- الشريط العلوي -->
-  <nav class="sticky top-0 z-50 bg-zinc-950/90 backdrop-blur border-b border-zinc-800 px-4 py-4">
-    <div class="max-w-6xl mx-auto flex justify-between items-center gap-3">
-      <div style="display: flex; flex-direction: row; align-items: center; gap: 10px; flex-shrink: 0;">
+  <nav class="sticky top-0 z-50 bg-zinc-950/90 backdrop-blur border-b border-zinc-800 px-3 sm:px-4 py-3.5">
+    <div class="max-w-6xl mx-auto flex justify-between items-center gap-2 sm:gap-3">
+      <div style="display: flex; flex-direction: row; align-items: center; gap: 10px; flex: 1; min-width: 0;">
         <div style="width: 40px; height: 40px; min-width: 40px; min-height: 40px; border-radius: 12px; overflow: hidden; border: 1px solid rgba(249, 115, 22, 0.35); background: #09090b; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
           <img
             src="https://hxcnvvdgwgeekmdkblxo.supabase.co/storage/v1/object/public/workshop-assets/icons/c4d244a0-fe96-11f1-97f8-0931fe97f525.jpg"
@@ -348,9 +354,9 @@
             <path d="M3.34 19a10 10 0 1 1 17.32 0" />
           </svg>
         </div>
-        <div style="display: flex; flex-direction: column; justify-content: center;">
-          <span class="text-lg font-black text-zinc-100 leading-none whitespace-nowrap" data-workshop-name></span>
-          <span class="text-[11px] font-bold text-zinc-400 leading-tight mt-1 whitespace-nowrap" data-workshop-tagline></span>
+        <div style="display: flex; flex-direction: column; justify-content: center; min-width: 0; flex: 1;">
+          <span class="text-sm sm:text-lg font-black text-zinc-100 leading-snug truncate" data-workshop-name></span>
+          <span class="text-[10px] sm:text-[11px] font-bold text-zinc-400 leading-tight mt-0.5 truncate" data-workshop-tagline></span>
         </div>
       </div>
 
@@ -364,13 +370,34 @@
         <a href="#reviews" class="hover:text-orange-500">التقييمات</a>
       </div>
 
-      <div class="flex items-center gap-2.5 shrink-0">
+      <div class="flex items-center gap-2 shrink-0">
         <button
           type="button"
           id="openAuthGateBtn"
-          class="hidden bg-zinc-900 hover:bg-zinc-800 border border-zinc-700 text-zinc-200 font-bold px-3 py-2 rounded-lg text-xs transition shrink-0 whitespace-nowrap cursor-pointer"
+          class="hidden bg-zinc-900 hover:bg-zinc-800 border border-zinc-700 text-zinc-200 font-bold px-2.5 sm:px-3 py-2 rounded-lg text-xs transition shrink-0 whitespace-nowrap cursor-pointer"
         >
           حسابي / اشتراك
+        </button>
+
+        <button
+          type="button"
+          id="subscribeOffersPushBtn"
+          aria-label="تنبيهات الخصومات الجديدة"
+          title="تنبيهات الخصومات الجديدة"
+          class="bg-zinc-900 hover:bg-zinc-800 border border-orange-500/40 text-orange-400 w-9 h-9 rounded-lg flex items-center justify-center transition shrink-0 cursor-pointer"
+        >
+          <svg
+            class="w-4 h-4 sm:w-5 sm:h-5"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2.2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9" />
+            <path d="M10.3 21a1.94 1.94 0 0 0 3.4 0" />
+          </svg>
         </button>
 
         <button
@@ -387,17 +414,20 @@
           ></span>
         </button>
 
-        <a href="#booking" class="bg-orange-500 hover:bg-orange-600 text-zinc-950 font-bold px-4 py-2 rounded-lg text-sm transition shrink-0 whitespace-nowrap">
+        <a href="#booking" class="bg-orange-500 hover:bg-orange-600 text-zinc-950 font-bold px-3 sm:px-4 py-2 rounded-lg text-xs sm:text-sm transition shrink-0 whitespace-nowrap">
           احجز الآن
         </a>
       </div>
     </div>
+    <div class="max-w-6xl mx-auto">
+      <p id="offersPushStatusMsg" class="text-xs mt-1.5 hidden"></p>
+    </div>
   </nav>
 
   <!-- القسم الرئيسي -->
-  <header class="max-w-6xl mx-auto px-4 py-16 text-center">
-    <span class="inline-block bg-orange-500/10 text-orange-400 border border-orange-500/30 px-4 py-1.5 rounded-full text-xs font-bold mb-5" data-workshop-badge></span>
-    <h1 class="text-4xl md:text-6xl font-black leading-tight mb-6" data-workshop-hero-title></h1>
+  <header class="max-w-6xl mx-auto px-4 py-14 text-center">
+    <span class="inline-block bg-orange-500/10 text-orange-400 border border-orange-500/30 px-4 py-1.5 rounded-full text-xs font-bold mb-5 min-h-[28px] min-w-[60px]" data-workshop-badge></span>
+    <h1 class="text-3xl sm:text-4xl md:text-6xl font-black leading-tight mb-4" data-workshop-hero-title></h1>
     <p class="text-zinc-400 max-w-2xl mx-auto mb-8 text-base md:text-lg leading-relaxed" data-workshop-hero-desc></p>
     <div class="flex flex-wrap justify-center gap-4">
       <a href="#booking" class="bg-orange-500 hover:bg-orange-600 text-zinc-950 font-black px-8 py-3.5 rounded-xl transition">احجز موعد صيانة</a>
@@ -405,7 +435,7 @@
       <button
         type="button"
         id="installAppBtn"
-        class="bg-emerald-500 hover:bg-emerald-600 text-zinc-950 font-black px-8 py-3.5 rounded-xl transition cursor-pointer"
+        class="bg-orange-500/15 hover:bg-orange-500/25 text-orange-400 border border-orange-500/40 font-black px-8 py-3.5 rounded-xl transition cursor-pointer"
       >
         تحميل التطبيق
       </button>
@@ -422,15 +452,7 @@
   <section id="discount-cards" class="max-w-6xl mx-auto px-4 py-8">
     <div class="flex flex-wrap justify-between items-center gap-3 mb-6">
       <h2 class="text-2xl md:text-3xl font-black border-r-4 border-orange-500 pr-3 mb-0">بطاقات الخصم والعروض</h2>
-      <button
-        type="button"
-        id="subscribeOffersPushBtn"
-        class="bg-zinc-900 hover:bg-zinc-800 border border-orange-500/40 text-orange-400 font-bold px-4 py-2 rounded-xl text-xs sm:text-sm transition"
-      >
-        تنبيهات الخصومات الجديدة
-      </button>
     </div>
-    <p id="offersPushStatusMsg" class="text-xs mb-4 hidden"></p>
     <div id="dynamicDiscountCardsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5"></div>
   </section>
 
@@ -977,7 +999,7 @@
     })();
   </script>
 
-  <!-- تثبيت التطبيق PWA (الزر يبقى ظاهراً حتى بعد التثبيت) -->
+  <!-- تثبيت التطبيق PWA (مخفي داخل التطبيق المثبت) -->
   <script>
     (() => {
       let deferredInstallPrompt = null;
@@ -994,27 +1016,24 @@
       }
 
       if (installBtn) {
-        installBtn.classList.remove('hidden');
+        installBtn.classList.toggle('hidden', isStandalone);
       }
 
       window.addEventListener('beforeinstallprompt', (e) => {
         e.preventDefault();
         deferredInstallPrompt = e;
-        if (installBtn) {
+        if (installBtn && !isStandalone) {
           installBtn.classList.remove('hidden');
         }
       });
 
       installBtn?.addEventListener('click', async () => {
+        if (isStandalone) return;
+
         if (deferredInstallPrompt) {
           deferredInstallPrompt.prompt();
           await deferredInstallPrompt.userChoice;
           deferredInstallPrompt = null;
-          return;
-        }
-
-        if (isStandalone) {
-          alert('التطبيق مثبّت ومفتوح بالفعل على جهازك.');
           return;
         }
 
@@ -1029,7 +1048,7 @@
       window.addEventListener('appinstalled', () => {
         deferredInstallPrompt = null;
         if (installBtn) {
-          installBtn.classList.remove('hidden');
+          installBtn.classList.toggle('hidden', isStandalone);
         }
       });
     })();
@@ -1448,8 +1467,7 @@
           }
 
           subscribeOffersPushBtn.disabled = true;
-          const originalLabel = subscribeOffersPushBtn.textContent;
-          subscribeOffersPushBtn.textContent = 'جاري التفعيل...';
+          subscribeOffersPushBtn.style.opacity = '0.5';
 
           try {
             await navigator.serviceWorker.register('./sw.js', { scope: './' });
@@ -1474,7 +1492,7 @@
             setOffersPushMessage('تعذر تفعيل التنبيهات: ' + (err?.message || String(err)), 'error');
           } finally {
             subscribeOffersPushBtn.disabled = false;
-            subscribeOffersPushBtn.textContent = originalLabel;
+            subscribeOffersPushBtn.style.opacity = '1';
           }
         });
       }
