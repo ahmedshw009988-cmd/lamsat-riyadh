@@ -608,7 +608,7 @@
     <button type="button" data-pwa-tab="account" class="pwa-tab-btn text-xs font-bold px-3 py-2 rounded-xl text-zinc-300">حسابي</button>
   </div>
 
-  <!-- منطق التبويبات للتطبيق المثبت فقط -->
+  <!-- منطق التبويبات للتطبيق المثبت فقط (وضع الصفحات المستقلة) -->
   <script>
     (() => {
       const isStandaloneApp =
@@ -619,24 +619,30 @@
       if (!isStandaloneApp || !bottomNav) return;
 
       bottomNav.style.display = 'flex';
-      document.body.style.paddingBottom = '68px';
+      document.body.style.paddingBottom = '74px';
 
-      const sectionsMap = {
-        services: ['services', 'discount-cards', 'gallery'],
-        booking: ['booking-track-section', 'booking'],
-        track: ['booking-track-section', 'track', 'reviews', 'location-map']
-      };
+      const heroHeader = document.querySelector('header');
+      const footerEl = document.querySelector('footer');
 
-      const allManagedIds = [
+      const allPages = [
         'services',
         'discount-cards',
         'gallery',
         'booking-track-section',
-        'booking',
-        'track',
         'reviews',
         'location-map'
       ];
+
+      function formatAsPage(el, active) {
+        if (!el) return;
+        if (!active) {
+          el.style.display = 'none';
+          el.style.minHeight = '';
+          return;
+        }
+        el.style.display = '';
+        el.style.minHeight = 'calc(100vh - 130px)';
+      }
 
       function activateTab(tab) {
         document.querySelectorAll('#pwaBottomNav .pwa-tab-btn').forEach((btn) => {
@@ -651,35 +657,65 @@
           return;
         }
 
+        const bookingBox = document.getElementById('booking');
+        const trackBox = document.getElementById('track');
+        const bookingTrackSection = document.getElementById('booking-track-section');
+
+        allPages.forEach((id) => {
+          const el = document.getElementById(id);
+          if (el) {
+            el.style.display = 'none';
+            el.style.minHeight = '';
+          }
+        });
+        if (bookingBox) bookingBox.style.display = 'none';
+        if (trackBox) trackBox.style.display = 'none';
+
         if (tab === 'all') {
-          allManagedIds.forEach((id) => {
+          if (heroHeader) heroHeader.style.display = '';
+          if (footerEl) footerEl.style.display = '';
+          allPages.forEach((id) => {
             const el = document.getElementById(id);
             if (el) el.style.display = '';
           });
-          window.scrollTo({ top: 0, behavior: 'smooth' });
+          if (bookingBox) bookingBox.style.display = '';
+          if (trackBox) trackBox.style.display = '';
+          window.scrollTo({ top: 0, behavior: 'instant' });
           return;
         }
 
-        const visibleSet = new Set(sectionsMap[tab] || []);
-        allManagedIds.forEach((id) => {
-          const el = document.getElementById(id);
-          if (!el) return;
-          el.style.display = visibleSet.has(id) ? '' : 'none';
-        });
+        if (heroHeader) heroHeader.style.display = 'none';
+        if (footerEl) footerEl.style.display = 'none';
 
-        if (tab === 'booking') {
-          const bEl = document.getElementById('booking');
-          if (bEl) bEl.style.display = '';
-          const tEl = document.getElementById('track');
-          if (tEl) tEl.style.display = 'none';
+        if (tab === 'services') {
+          formatAsPage(document.getElementById('services'), true);
+          const offersEl = document.getElementById('discount-cards');
+          const galleryEl = document.getElementById('gallery');
+          if (offersEl && offersEl.style.display !== 'none') offersEl.style.display = '';
+          if (galleryEl) galleryEl.style.display = '';
+        } else if (tab === 'booking') {
+          if (bookingTrackSection) {
+            bookingTrackSection.style.display = 'grid';
+            bookingTrackSection.style.gridTemplateColumns = '1fr';
+            bookingTrackSection.style.minHeight = 'calc(100vh - 130px)';
+          }
+          if (bookingBox) {
+            bookingBox.style.display = '';
+            bookingBox.style.width = '100%';
+          }
         } else if (tab === 'track') {
-          const tEl = document.getElementById('track');
-          if (tEl) tEl.style.display = '';
-          const bEl = document.getElementById('booking');
-          if (bEl) bEl.style.display = 'none';
+          if (bookingTrackSection) {
+            bookingTrackSection.style.display = 'grid';
+            bookingTrackSection.style.gridTemplateColumns = '1fr';
+            bookingTrackSection.style.minHeight = 'calc(100vh - 130px)';
+          }
+          if (trackBox) {
+            trackBox.style.display = '';
+            trackBox.style.width = '100%';
+          }
         }
 
-        window.scrollTo({ top: 0, behavior: 'smooth' });
+        window.scrollTo({ top: 0, behavior: 'instant' });
       }
 
       bottomNav.addEventListener('click', (e) => {
@@ -867,8 +903,15 @@
           if (cName && !cName.value) cName.value = name;
           if (cPhone && !cPhone.value) cPhone.value = phone;
 
-          showAuthMessage('تم اشتراكك بنجاح! جاري فتح التطبيق...', false);
-          setTimeout(closeOverlay, 700);
+          const wId = String(workshopId || '').trim();
+          const adminTargetUrl = wId
+            ? `./admin.html?workshop=${encodeURIComponent(wId)}`
+            : './admin.html';
+
+          showAuthMessage('تم اشتراكك بنجاح! جاري تحويلك إلى صفحة الإدارة...', false);
+          setTimeout(() => {
+            window.location.href = adminTargetUrl;
+          }, 600);
         } catch (err) {
           showAuthMessage('تعذر إتمام الاشتراك: ' + (err?.message || String(err)), true);
         } finally {
