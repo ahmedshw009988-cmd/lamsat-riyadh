@@ -57,7 +57,7 @@
       display: block;
     }
 
-    /* بوابة تسجيل الدخول والاشتراك للتطبيق المثبت فقط */
+    /* بوابة تسجيل الدخول والاشتراك */
     #authGateOverlay {
       position: fixed;
       inset: 0;
@@ -212,7 +212,7 @@
     />
   </div>
 
-  <!-- واجهة تسجيل الدخول والاشتراك (تظهر في التطبيق المثبت فقط) -->
+  <!-- واجهة تسجيل الدخول والاشتراك -->
   <div id="authGateOverlay" class="hidden-gate" role="dialog" aria-modal="true" aria-labelledby="authGateTitle">
     <div class="w-full max-w-md bg-zinc-900 border border-zinc-800 rounded-2xl p-6 sm:p-7 shadow-2xl text-zinc-100">
       <div class="flex items-center justify-between gap-3 mb-5">
@@ -374,7 +374,7 @@
         <button
           type="button"
           id="openAuthGateBtn"
-          class="hidden bg-zinc-900 hover:bg-zinc-800 border border-zinc-700 text-zinc-200 font-bold px-2.5 sm:px-3 py-2 rounded-lg text-xs transition shrink-0 whitespace-nowrap cursor-pointer"
+          class="bg-zinc-900 hover:bg-zinc-800 border border-zinc-700 text-zinc-200 font-bold px-2.5 sm:px-3 py-2 rounded-lg text-xs transition shrink-0 whitespace-nowrap cursor-pointer"
         >
           حسابي / اشتراك
         </button>
@@ -786,13 +786,10 @@
     })();
   </script>
 
-  <!-- بوابة تسجيل الدخول والاشتراك (تظهر في التطبيق المثبت فقط) -->
+  <!-- بوابة تسجيل الدخول والاشتراك -->
   <script>
     (() => {
       const AUTH_SESSION_KEY = 'workshop_member_session_v1';
-      const isStandaloneApp =
-        window.matchMedia('(display-mode: standalone)').matches ||
-        window.navigator.standalone === true;
 
       const sbUrl = "https://hxcnvvdgwgeekmdkblxo.supabase.co";
       const sbKey = "sb_publishable_XNUxOuEz5CCDknGvQU1miQ_ASTL94Ei";
@@ -807,8 +804,23 @@
       const signupForm = document.getElementById('memberSignupForm');
       const msgBox = document.getElementById('authGateMessage');
 
-      if (isStandaloneApp && openBtn) {
-        openBtn.classList.remove('hidden');
+      function getWorkshopId() {
+        const p = new URLSearchParams(window.location.search);
+        const fromUrl = (p.get('w') || p.get('workshop') || p.get('workshop_id') || '').trim();
+        const fromBody = String(document.body.dataset.workshopId || '').trim();
+        let fromSession = '';
+        try {
+          const saved = JSON.parse(localStorage.getItem(AUTH_SESSION_KEY) || 'null');
+          fromSession = String(saved?.workshop_id || '').trim();
+        } catch (_) {}
+        return fromUrl || fromBody || fromSession || null;
+      }
+
+      function buildAdminUrl(workshopId) {
+        const wId = String(workshopId || '').trim();
+        return wId
+          ? `./admin.html?workshop=${encodeURIComponent(wId)}`
+          : './admin.html';
       }
 
       function showAuthMessage(text, isError = true) {
@@ -841,7 +853,6 @@
       }
 
       function openOverlay() {
-        if (!isStandaloneApp) return;
         overlay?.classList.remove('hidden-gate');
       }
 
@@ -849,6 +860,11 @@
         if (!sessionData || !openBtn) return;
         const label = sessionData.name || sessionData.identifier || 'حسابي';
         openBtn.textContent = label.length > 14 ? `${label.slice(0, 14)}…` : label;
+
+        const cName = document.getElementById('customerName');
+        const cPhone = document.getElementById('customerPhone');
+        if (cName && !cName.value && sessionData.name) cName.value = sessionData.name;
+        if (cPhone && !cPhone.value && sessionData.phone) cPhone.value = sessionData.phone;
       }
 
       tabLogin?.addEventListener('click', () => setMode('login'));
@@ -860,23 +876,12 @@
         const saved = JSON.parse(localStorage.getItem(AUTH_SESSION_KEY) || 'null');
         if (saved && saved.identifier) {
           applySessionUi(saved);
-          closeOverlay();
-        } else if (isStandaloneApp) {
-          openOverlay();
-        } else {
-          closeOverlay();
         }
-      } catch (_) {
-        if (isStandaloneApp) {
-          openOverlay();
-        } else {
-          closeOverlay();
-        }
-      }
+      } catch (_) {}
+      closeOverlay();
 
       signupForm?.addEventListener('submit', async (e) => {
         e.preventDefault();
-        if (!isStandaloneApp) return;
         if (navigator.onLine === false) {
           showAuthMessage('إتمام الاشتراك يتطلب اتصالاً بالإنترنت.', true);
           return;
@@ -887,7 +892,7 @@
         const email = document.getElementById('signupEmail')?.value.trim() || '';
         const plan = document.getElementById('signupPlan')?.value || 'customer';
         const password = document.getElementById('signupPassword')?.value || '';
-        const workshopId = document.body.dataset.workshopId || null;
+        const workshopId = getWorkshopId();
 
         if (!sbClient) {
           showAuthMessage('تعذر الاتصال بقاعدة البيانات.', true);
@@ -913,27 +918,25 @@
 
           const sessionObj = {
             name,
+            phone,
+            email: email || null,
             identifier: email || phone,
             plan,
+            workshop_id: workshopId,
             loggedAt: Date.now()
           };
           localStorage.setItem(AUTH_SESSION_KEY, JSON.stringify(sessionObj));
           applySessionUi(sessionObj);
 
-          const cName = document.getElementById('customerName');
-          const cPhone = document.getElementById('customerPhone');
-          if (cName && !cName.value) cName.value = name;
-          if (cPhone && !cPhone.value) cPhone.value = phone;
-
-          const wId = String(workshopId || '').trim();
-          const adminTargetUrl = wId
-            ? `./admin.html?workshop=${encodeURIComponent(wId)}`
-            : './admin.html';
-
-          showAuthMessage('تم اشتراكك بنجاح! جاري تحويلك إلى صفحة الإدارة...', false);
-          setTimeout(() => {
-            window.location.href = adminTargetUrl;
-          }, 600);
+          if (plan === 'workshop' || plan === 'partner') {
+            showAuthMessage('تم اشتراكك بنجاح! جاري تحويلك إلى لوحة الإدارة...', false);
+            setTimeout(() => {
+              window.location.href = buildAdminUrl(workshopId);
+            }, 600);
+          } else {
+            showAuthMessage('تم اشتراكك وحفظ بياناتك بنجاح!', false);
+            setTimeout(closeOverlay, 600);
+          }
         } catch (err) {
           showAuthMessage('تعذر إتمام الاشتراك: ' + (err?.message || String(err)), true);
         } finally {
@@ -943,7 +946,6 @@
 
       loginForm?.addEventListener('submit', async (e) => {
         e.preventDefault();
-        if (!isStandaloneApp) return;
         if (navigator.onLine === false) {
           showAuthMessage('تسجيل الدخول يتطلب اتصالاً بالإنترنت.', true);
           return;
@@ -963,7 +965,7 @@
         try {
           const { data, error } = await sbClient
             .from('subscribers')
-            .select('id, full_name, phone, email, account_type, password_hash')
+            .select('id, full_name, phone, email, account_type, password_hash, workshop_id')
             .or(`phone.eq.${identifier},email.eq.${identifier}`)
             .limit(1)
             .maybeSingle();
@@ -974,22 +976,28 @@
             return;
           }
 
+          const effectiveWorkshopId = data.workshop_id || getWorkshopId();
           const sessionObj = {
             name: data.full_name || identifier,
+            phone: data.phone || null,
+            email: data.email || null,
             identifier,
             plan: data.account_type || 'customer',
+            workshop_id: effectiveWorkshopId,
             loggedAt: Date.now()
           };
           localStorage.setItem(AUTH_SESSION_KEY, JSON.stringify(sessionObj));
           applySessionUi(sessionObj);
 
-          const cName = document.getElementById('customerName');
-          const cPhone = document.getElementById('customerPhone');
-          if (cName && !cName.value && data.full_name) cName.value = data.full_name;
-          if (cPhone && !cPhone.value && data.phone) cPhone.value = data.phone;
-
-          showAuthMessage('تم تسجيل الدخول بنجاح!', false);
-          setTimeout(closeOverlay, 600);
+          if (data.account_type === 'workshop' || data.account_type === 'partner') {
+            showAuthMessage('تم تسجيل الدخول بنجاح! جاري تحويلك إلى لوحة الإدارة...', false);
+            setTimeout(() => {
+              window.location.href = buildAdminUrl(effectiveWorkshopId);
+            }, 600);
+          } else {
+            showAuthMessage('تم تسجيل الدخول بنجاح!', false);
+            setTimeout(closeOverlay, 600);
+          }
         } catch (err) {
           showAuthMessage('تعذر تسجيل الدخول: ' + (err?.message || String(err)), true);
         } finally {
