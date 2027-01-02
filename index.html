@@ -4,6 +4,8 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>حجز مواعيد وتتبع صيانة السيارات</title>
+  <link rel="manifest" href="manifest.json" />
+  <meta name="theme-color" content="#09090b" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet" />
@@ -312,15 +314,15 @@
           اكتشف خدماتنا
         </a>
       </div>
-      <div id="pwaInstallArea" class="mt-5 flex justify-center">
+      <div id="pwaInstallArea" class="mt-5 flex flex-col items-center">
         <button
           type="button"
           id="installAppBtn"
-          class="hidden bg-orange-500/15 hover:bg-orange-500/25 border border-orange-500/50 text-orange-300 font-extrabold px-5 py-2.5 rounded-xl text-xs sm:text-sm transition cursor-pointer"
+          class="bg-orange-500/15 hover:bg-orange-500/25 border border-orange-500/50 text-orange-300 font-extrabold px-5 py-2.5 rounded-xl text-xs sm:text-sm transition cursor-pointer"
         >
           تحميل التطبيق
         </button>
-        <p id="installAppHint" class="hidden text-xs text-zinc-400 mt-2 max-w-md leading-relaxed"></p>
+        <p id="installAppHint" class="hidden text-xs text-zinc-400 mt-2 max-w-md text-center leading-relaxed"></p>
       </div>
     </div>
   </header>
@@ -931,6 +933,7 @@
     window.addEventListener("beforeinstallprompt", (e) => {
       e.preventDefault();
       deferredInstallPrompt = e;
+      if (installAppHint) installAppHint.classList.add("hidden");
       refreshInstallButtonState();
     });
 
@@ -946,17 +949,19 @@
       installAppBtn.addEventListener("click", async () => {
         if (deferredInstallPrompt) {
           deferredInstallPrompt.prompt();
-          await deferredInstallPrompt.userChoice;
+          const { outcome } = await deferredInstallPrompt.userChoice;
           deferredInstallPrompt = null;
-          refreshInstallButtonState();
+          if (outcome === "accepted") {
+            refreshInstallButtonState();
+          }
           return;
         }
 
         if (installAppHint) {
           const isIos = /iphone|ipad|ipod/i.test(navigator.userAgent);
           installAppHint.textContent = isIos
-            ? "لتثبيت التطبيق على الآيفون: افتح قائمة المشاركة في Safari ثم اختر «إضافة إلى الشاشة الرئيسية»."
-            : "لتثبيت التطبيق: افتح قائمة المتصفح (⋮) ثم اختر «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية».";
+            ? "لتثبيت التطبيق على الشاشة الرئيسية: اضغط زر المشاركة في Safari ثم اختر «إضافة إلى الشاشة الرئيسية»."
+            : "لإضافة التطبيق إلى الشاشة الرئيسية: افتح قائمة المتصفح (⋮) ثم اختر «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية».";
           installAppHint.classList.remove("hidden");
         }
       });
