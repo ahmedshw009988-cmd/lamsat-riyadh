@@ -1,78 +1,20 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>منصة حجز خدمات ورش السيارات | صيانة، كهرباء، تنجيد، وميكانيكا</title>
-  <meta name="description" content="احجز موعدك بسهولة مع أفضل ورش صيانة السيارات: ميكانيكا، كهرباء سيارات، تنجيد وتلميع، تغيير زيت، وفحص شامل بأسرع وقت وأفضل جودة.">
-  <meta name="keywords" content="ورشة سيارات, صيانة سيارات, حجز موعد ورشة, ميكانيكا سيارات, كهرباء سيارات, تنجيد سيارات, تلميع سيارات, تغيير زيت, فحص كمبيوتر للسيارات, سمكرة ودهان, بنشر, قطع غيار سيارات, كراج سيارات, خدمة سيارات">
-  <meta name="robots" content="index, follow">
-  <link rel="canonical" href="">
-  <link rel="manifest" href="./manifest.json">
-  <meta name="theme-color" content="#09090b">
-  <meta name="msapplication-navbutton-color" content="#09090b">
-  <meta name="mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="black">
-  <link rel="icon" type="image/png" href="https://hxcnvvdgwgeekmdkblxo.supabase.co/storage/v1/object/public/workshop-assets/icons/c4d244a0-fe96-11f1-97f8-0931fe97f525.jpg">
-  <link rel="apple-touch-icon" href="https://hxcnvvdgwgeekmdkblxo.supabase.co/storage/v1/object/public/workshop-assets/icons/c4d244a0-fe96-11f1-97f8-0931fe97f525.jpg">
-
-  <meta property="og:title" content="منصة حجز خدمات ورش السيارات | صيانة، كهرباء، وتنجيد">
-  <meta property="og:description" content="احجز خدمة سيارتك أونلاين بكل سهولة لدى ورش الصيانة المعتمدة: ميكانيكا، كهرباء، تنجيد، وتغيير زيت.">
-  <meta property="og:type" content="website">
-  <meta property="og:url" content="">
-  <meta property="og:image" content="">
-
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>حجز مواعيد وتتبع صيانة السيارات</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet" />
   <script src="https://cdn.tailwindcss.com"></script>
-  <!-- مكتبة Supabase -->
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="style.css" />
+  <link rel="icon" type="image/png" href="https://c4d244a0-fe96-11f1-97f8-0931fe97f525.jpg" />
+  <link rel="apple-touch-icon" href="https://c4d244a0-fe96-11f1-97f8-0931fe97f525.jpg" />
+
   <style>
-    html, body {
-      background-color: #09090b;
-    }
-
-    /* شاشة البداية بالصورة الكاملة (للتطبيق المثبت فقط) */
-    #appSplashScreen {
-      position: fixed;
-      inset: 0;
-      z-index: 99999;
-      background-color: #09090b;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      overflow: hidden;
-      transition: opacity 0.35s ease;
-    }
-
-    #appSplashScreen.hidden-splash {
+    #openAuthGateBtn {
       display: none !important;
-    }
-
-    #appSplashScreen img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      display: block;
-    }
-
-    /* بوابة تسجيل الدخول والاشتراك */
-    #authGateOverlay {
-      position: fixed;
-      inset: 0;
-      z-index: 9990;
-      background: rgba(9, 9, 11, 0.96);
-      backdrop-filter: blur(8px);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 16px;
-      overflow-y: auto;
-    }
-
-    #authGateOverlay.hidden-gate {
-      display: none;
     }
 
     input[type="date"].hide-empty-date:not(.has-date-value),
@@ -115,56 +57,48 @@
       visibility: hidden;
     }
 
-    /* تنسيق الوضع الفاتح عند تفعيل الزر */
     body.light-theme {
       background-color: #f4f4f5 !important;
       color: #18181b !important;
     }
-
     body.light-theme nav {
-      background-color: rgba(255, 255, 255, 0.92) !important;
+      background-color: rgba(255, 255, 255, 0.94) !important;
       border-color: #e4e4e7 !important;
     }
-
-    body.light-theme nav span[data-workshop-name],
-    body.light-theme h1,
-    body.light-theme h2,
-    body.light-theme h3,
-    body.light-theme #resCarInfo {
+    body.light-theme .text-white,
+    body.light-theme .text-zinc-100,
+    body.light-theme .text-zinc-200 {
       color: #18181b !important;
     }
-
-    body.light-theme nav a:not(.bg-orange-500),
-    body.light-theme span[data-workshop-tagline],
-    body.light-theme header p,
-    body.light-theme #booking p,
-    body.light-theme #track p,
-    body.light-theme #mapLocationLabel,
-    body.light-theme footer .text-zinc-400 {
+    body.light-theme .text-zinc-300,
+    body.light-theme .text-zinc-400 {
       color: #52525b !important;
     }
-
-    body.light-theme #booking,
-    body.light-theme #track,
-    body.light-theme #location-map > div,
-    body.light-theme #reviews > div:last-child {
-      background-color: #ffffff !important;
-      border-color: #e4e4e7 !important;
-    }
-
-    body.light-theme #booking input,
-    body.light-theme #booking select,
-    body.light-theme #booking textarea,
-    body.light-theme #track input,
-    body.light-theme #track .bg-zinc-950,
-    body.light-theme #reviews input,
-    body.light-theme #reviews select,
-    body.light-theme #reviews textarea {
+    body.light-theme .bg-zinc-950,
+    body.light-theme .bg-zinc-950\/70,
+    body.light-theme .bg-zinc-950\/90 {
       background-color: #f4f4f5 !important;
-      border-color: #d4d4d8 !important;
-      color: #18181b !important;
     }
-
+    body.light-theme .bg-zinc-900,
+    body.light-theme .bg-zinc-900\/50,
+    body.light-theme .bg-zinc-900\/70,
+    body.light-theme .bg-zinc-900\/80 {
+      background-color: #ffffff !important;
+    }
+    body.light-theme .bg-zinc-800 {
+      background-color: #e4e4e7 !important;
+    }
+    body.light-theme .border-zinc-800,
+    body.light-theme .border-zinc-700 {
+      border-color: #d4d4d8 !important;
+    }
+    body.light-theme input,
+    body.light-theme select,
+    body.light-theme textarea {
+      background-color: #f4f4f5 !important;
+      color: #18181b !important;
+      border-color: #d4d4d8 !important;
+    }
     body.light-theme input[type="date"].hide-empty-date.has-date-value,
     body.light-theme input[type="date"].hide-empty-date.has-date-value::-webkit-datetime-edit,
     body.light-theme input[type="date"].hide-empty-date.has-date-value::-webkit-datetime-edit-text,
@@ -173,190 +107,134 @@
     body.light-theme input[type="date"].hide-empty-date.has-date-value::-webkit-datetime-edit-year-field {
       color: #18181b !important;
     }
-
     body.light-theme .date-placeholder-label {
       color: #71717a !important;
     }
-
-    body.light-theme header a.bg-zinc-900 {
-      background-color: #ffffff !important;
-      border-color: #d4d4d8 !important;
-      color: #18181b !important;
-    }
-
-    body.light-theme header #installAppBtn {
-      background-color: #fff7ed !important;
-      border-color: #fb923c !important;
-      color: #c2410c !important;
-    }
-
-    body.light-theme footer {
-      background-color: #ffffff !important;
-      border-color: #e4e4e7 !important;
-    }
-
-    body.light-theme footer .text-zinc-200,
-    body.light-theme footer .text-zinc-500 {
-      color: #27272a !important;
-    }
   </style>
 </head>
-<body class="bg-zinc-950 text-zinc-100">
-
-  <!-- شاشة البداية بالصورة الكاملة (تظهر في التطبيق المثبت فقط) -->
-  <div id="appSplashScreen" class="hidden-splash" aria-hidden="true">
-    <img
-      id="splashFullImg"
-      src="https://hxcnvvdgwgeekmdkblxo.supabase.co/storage/v1/object/public/workshop-assets/icons/c4d244a0-fe96-11f1-97f8-0931fe97f525.jpg"
-      alt="شاشة البداية"
-    />
-  </div>
-
-  <!-- واجهة تسجيل الدخول والاشتراك -->
-  <div id="authGateOverlay" class="hidden-gate" role="dialog" aria-modal="true" aria-labelledby="authGateTitle">
-    <div class="w-full max-w-md bg-zinc-900 border border-zinc-800 rounded-2xl p-6 sm:p-7 shadow-2xl text-zinc-100">
-      <div class="flex items-center justify-between gap-3 mb-5">
-        <div class="flex items-center gap-3">
-          <img
-            src="https://hxcnvvdgwgeekmdkblxo.supabase.co/storage/v1/object/public/workshop-assets/icons/c4d244a0-fe96-11f1-97f8-0931fe97f525.jpg"
-            alt="شعار المنصة"
-            class="w-11 h-11 rounded-xl object-cover border border-orange-500/40 shrink-0"
-          />
-          <div>
-            <h2 id="authGateTitle" class="text-lg font-black text-white leading-tight">مرحباً بك في التطبيق</h2>
-            <p class="text-xs text-zinc-400 mt-0.5">سجّل دخولك أو اشترك لتفعيل حسابك وخدماتك</p>
-          </div>
+<body>
+  <!-- نافذة تسجيل الدخول / تسجيل حساب ورشة جديدة -->
+  <div id="authGateOverlay" class="fixed inset-0 z-[100] bg-zinc-950/90 backdrop-blur-md flex items-center justify-center p-4 hidden">
+    <div class="w-full max-w-md bg-zinc-900 border border-zinc-800 rounded-2xl p-5 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between gap-2 border-b border-zinc-800 pb-3">
+        <div>
+          <h2 id="authGateTitle" class="text-lg font-black text-white">دخول الورش</h2>
+          <p id="authGateSubtitle" class="text-xs text-zinc-400 mt-0.5">سجّل دخولك بالبريد وكلمة المرور أو أنشئ حساب ورشة جديدة</p>
         </div>
         <button
           type="button"
-          id="skipAuthGateBtn"
-          class="text-xs font-bold text-zinc-400 hover:text-orange-400 px-2.5 py-1.5 rounded-lg border border-zinc-800 transition shrink-0 cursor-pointer"
+          id="closeAuthGateBtn"
+          class="bg-zinc-800 hover:bg-zinc-700 text-zinc-200 px-3 py-1.5 rounded-lg text-xs font-bold cursor-pointer"
         >
           تصفح الآن
         </button>
       </div>
 
-      <div class="grid grid-cols-2 gap-2 bg-zinc-950 p-1.5 rounded-xl border border-zinc-800 mb-5">
+      <!-- تبويبات دخول الورشة / تسجيل ورشة جديدة -->
+      <div class="grid grid-cols-2 gap-2 bg-zinc-950 p-1 rounded-xl border border-zinc-800">
         <button
           type="button"
-          id="tabLoginBtn"
-          class="py-2 rounded-lg text-xs sm:text-sm font-black bg-orange-500 text-zinc-950 transition cursor-pointer"
+          id="authTabLogin"
+          class="py-2 rounded-lg text-xs font-black bg-orange-500 text-zinc-950 transition cursor-pointer"
         >
-          تسجيل الدخول
+          تسجيل دخول ورشة
         </button>
         <button
           type="button"
-          id="tabSignupBtn"
-          class="py-2 rounded-lg text-xs sm:text-sm font-bold text-zinc-400 hover:text-white transition cursor-pointer"
+          id="authTabSignup"
+          class="py-2 rounded-lg text-xs font-black text-zinc-400 hover:text-zinc-200 transition cursor-pointer"
         >
-          اشتراك جديد
+          تسجيل حساب ورشة
         </button>
       </div>
 
-      <form id="memberLoginForm" class="space-y-3.5">
-        <input
-          type="text"
-          id="loginIdentifier"
-          placeholder="البريد الإلكتروني أو رقم الهاتف"
-          required
-          class="w-full bg-zinc-950 border border-zinc-800 focus:border-orange-500 rounded-xl p-3 text-sm outline-none"
-        />
-        <input
-          type="password"
-          id="loginPassword"
-          placeholder="كلمة المرور أو رمز الدخول"
-          required
-          class="w-full bg-zinc-950 border border-zinc-800 focus:border-orange-500 rounded-xl p-3 text-sm outline-none"
-        />
-        <button
-          type="submit"
-          id="loginSubmitBtn"
-          class="w-full bg-orange-500 hover:bg-orange-600 text-zinc-950 font-black py-3 rounded-xl text-sm transition cursor-pointer"
-        >
-          دخول إلى الحساب
+      <!-- نموذج تسجيل دخول الورشة من قاعدة البيانات -->
+      <form id="memberLoginForm" class="space-y-3">
+        <div>
+          <label class="block text-xs font-bold text-zinc-300 mb-1">البريد الإلكتروني</label>
+          <input
+            type="email"
+            id="loginIdentifierInput"
+            placeholder="workshop@example.com"
+            required
+            dir="ltr"
+            class="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-3.5 py-2.5 text-sm text-zinc-100"
+          />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-zinc-300 mb-1">كلمة المرور</label>
+          <input
+            type="password"
+            id="loginPasswordInput"
+            placeholder="••••••••"
+            required
+            class="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-3.5 py-2.5 text-sm text-zinc-100"
+          />
+        </div>
+        <button type="submit" id="memberLoginSubmitBtn" class="w-full btn-orange py-2.5 text-sm">
+          دخول إلى لوحة الورشة
         </button>
       </form>
 
-      <form id="memberSignupForm" class="space-y-3.5 hidden">
-        <input
-          type="text"
-          id="signupName"
-          placeholder="الاسم الكامل أو اسم النشاط / الورشة"
-          required
-          class="w-full bg-zinc-950 border border-zinc-800 focus:border-orange-500 rounded-xl p-3 text-sm outline-none"
-        />
-        <input
-          type="tel"
-          id="signupPhone"
-          placeholder="رقم الهاتف / واتساب"
-          required
-          class="w-full bg-zinc-950 border border-zinc-800 focus:border-orange-500 rounded-xl p-3 text-sm outline-none"
-        />
-        <input
-          type="email"
-          id="signupEmail"
-          placeholder="البريد الإلكتروني (اختياري)"
-          class="w-full bg-zinc-950 border border-zinc-800 focus:border-orange-500 rounded-xl p-3 text-sm outline-none"
-        />
-        <select
-          id="signupPlan"
-          required
-          class="w-full bg-zinc-950 border border-zinc-800 focus:border-orange-500 rounded-xl p-3 text-sm outline-none"
-        >
-          <option value="" disabled selected>اختر نوع الاشتراك / الفئة</option>
-          <option value="customer">عميل وحجز خدمات</option>
-          <option value="workshop">صاحب ورشة / نشاط تجاري</option>
-          <option value="partner">شريك / مسوّق</option>
-        </select>
-        <input
-          type="password"
-          id="signupPassword"
-          placeholder="أنشئ كلمة مرور"
-          required
-          class="w-full bg-zinc-950 border border-zinc-800 focus:border-orange-500 rounded-xl p-3 text-sm outline-none"
-        />
-        <button
-          type="submit"
-          id="signupSubmitBtn"
-          class="w-full bg-emerald-500 hover:bg-emerald-600 text-zinc-950 font-black py-3 rounded-xl text-sm transition cursor-pointer"
-        >
-          إتمام الاشتراك والدخول
+      <!-- نموذج التسجيل الذاتي لحساب ورشة جديدة -->
+      <form id="memberSignupForm" class="space-y-3 hidden">
+        <div>
+          <label class="block text-xs font-bold text-zinc-300 mb-1">اسم الورشة</label>
+          <input
+            type="text"
+            id="signupNameInput"
+            placeholder="مثال: ورشة الأمل لصيانة السيارات"
+            required
+            class="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-3.5 py-2.5 text-sm text-zinc-100"
+          />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-zinc-300 mb-1">البريد الإلكتروني</label>
+          <input
+            type="email"
+            id="signupEmailInput"
+            placeholder="workshop@example.com"
+            required
+            dir="ltr"
+            class="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-3.5 py-2.5 text-sm text-zinc-100"
+          />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-zinc-300 mb-1">كلمة المرور</label>
+          <input
+            type="password"
+            id="signupPasswordInput"
+            placeholder="6 أحرف أو أكثر"
+            required
+            minlength="6"
+            class="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-3.5 py-2.5 text-sm text-zinc-100"
+          />
+        </div>
+        <button type="submit" id="memberSignupSubmitBtn" class="w-full btn-orange py-2.5 text-sm">
+          إنشاء حساب الورشة والدخول
         </button>
       </form>
 
-      <div id="authGateMessage" class="hidden mt-3.5 p-3 rounded-xl text-xs font-bold border"></div>
+      <p id="authGateErrorMsg" class="text-xs text-red-400 font-bold hidden"></p>
+      <p id="authGateSuccessMsg" class="text-xs text-emerald-400 font-bold hidden"></p>
     </div>
   </div>
 
-  <!-- الشريط العلوي -->
-  <nav class="sticky top-0 z-50 bg-zinc-950/90 backdrop-blur border-b border-zinc-800 px-3 sm:px-4 py-3.5">
-    <div class="max-w-6xl mx-auto flex justify-between items-center gap-2 sm:gap-3">
-      <div style="display: flex; flex-direction: row; align-items: center; gap: 10px; flex: 1; min-width: 0;">
-        <div style="width: 40px; height: 40px; min-width: 40px; min-height: 40px; border-radius: 12px; overflow: hidden; border: 1px solid rgba(249, 115, 22, 0.35); background: #09090b; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
+  <!-- شريط التنقل العلوي -->
+  <nav class="sticky top-0 z-50 bg-zinc-950/90 backdrop-blur border-b border-zinc-800 px-2.5 sm:px-4 py-3">
+    <div class="max-w-6xl mx-auto flex justify-between items-center gap-1.5 sm:gap-3">
+      <div class="flex items-center gap-2 min-w-0 flex-1">
+        <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl overflow-hidden border border-orange-500/35 bg-zinc-950 flex items-center justify-center shrink-0">
           <img
             src="https://hxcnvvdgwgeekmdkblxo.supabase.co/storage/v1/object/public/workshop-assets/icons/c4d244a0-fe96-11f1-97f8-0931fe97f525.jpg"
             alt="صورة الواجهة"
             data-workshop-image
-            style="width: 100%; height: 100%; object-fit: cover; display: block;"
-            onload="this.style.display='block'; if(this.nextElementSibling) this.nextElementSibling.style.display='none';"
-            onerror="this.style.display='none'; if(this.nextElementSibling) this.nextElementSibling.style.display='block';"
+            class="w-full h-full object-cover block"
           />
-          <svg
-            style="display:none; width:22px; height:22px;"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="#f97316"
-            stroke-width="2.3"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-          >
-            <path d="M12 14l4-4" />
-            <path d="M3.34 19a10 10 0 1 1 17.32 0" />
-          </svg>
         </div>
-        <div style="display: flex; flex-direction: column; justify-content: center; min-width: 0; flex: 1;">
-          <span class="text-sm sm:text-lg font-black text-zinc-100 leading-snug truncate" data-workshop-name></span>
-          <span class="text-[10px] sm:text-[11px] font-bold text-zinc-400 leading-tight mt-0.5 truncate" data-workshop-tagline></span>
+        <div class="flex flex-col justify-center min-w-0 flex-1">
+          <span class="text-xs sm:text-lg font-black text-zinc-100 leading-tight truncate" data-workshop-name></span>
+          <span class="text-[10px] sm:text-xs font-bold text-zinc-400 leading-tight mt-0.5 truncate" data-workshop-tagline></span>
         </div>
       </div>
 
@@ -370,24 +248,16 @@
         <a href="#reviews" class="hover:text-orange-500">التقييمات</a>
       </div>
 
-      <div class="flex items-center gap-2 shrink-0">
-        <button
-          type="button"
-          id="openAuthGateBtn"
-          class="bg-zinc-900 hover:bg-zinc-800 border border-zinc-700 text-zinc-200 font-bold px-2.5 sm:px-3 py-2 rounded-lg text-xs transition shrink-0 whitespace-nowrap cursor-pointer"
-        >
-          حسابي / اشتراك
-        </button>
-
+      <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
         <button
           type="button"
           id="subscribeOffersPushBtn"
           aria-label="تنبيهات الخصومات الجديدة"
           title="تنبيهات الخصومات الجديدة"
-          class="bg-zinc-900 hover:bg-zinc-800 border border-orange-500/40 text-orange-400 w-9 h-9 rounded-lg flex items-center justify-center transition shrink-0 cursor-pointer"
+          class="bg-zinc-900 hover:bg-zinc-800 border border-orange-500/40 text-orange-400 w-8 h-8 sm:w-9 sm:h-9 rounded-lg flex items-center justify-center transition shrink-0 cursor-pointer"
         >
           <svg
-            class="w-4 h-4 sm:w-5 sm:h-5"
+            class="w-4 h-4"
             viewBox="0 0 24 24"
             fill="none"
             stroke="currentColor"
@@ -406,15 +276,15 @@
           onclick="toggleThemeMode()"
           aria-label="تبديل بين الوضع الفاتح والغامق"
           title="تبديل بين الوضع الفاتح والغامق"
-          style="width: 48px; height: 28px; min-width: 48px; border-radius: 999px; background: #18181b; border: 1.5px solid #52525b; padding: 3px; display: inline-flex; align-items: center; cursor: pointer; flex-shrink: 0; transition: background 0.25s ease, border-color 0.25s ease;"
+          style="width: 44px; height: 26px; min-width: 44px; border-radius: 999px; background: #18181b; border: 1.5px solid #52525b; padding: 3px; display: inline-flex; align-items: center; cursor: pointer; flex-shrink: 0; transition: background 0.25s ease, border-color 0.25s ease;"
         >
           <span
             id="themeToggleBall"
-            style="width: 20px; height: 20px; border-radius: 999px; background: #f97316; display: block; transform: translateX(0); transition: transform 0.25s ease, background 0.25s ease;"
+            style="width: 18px; height: 18px; border-radius: 999px; background: #f97316; display: block; transform: translateX(0); transition: transform 0.25s ease, background 0.25s ease;"
           ></span>
         </button>
 
-        <a href="#booking" class="bg-orange-500 hover:bg-orange-600 text-zinc-950 font-bold px-3 sm:px-4 py-2 rounded-lg text-xs sm:text-sm transition shrink-0 whitespace-nowrap">
+        <a href="#booking" class="bg-orange-500 hover:bg-orange-600 text-zinc-950 font-bold px-2.5 sm:px-4 py-1.5 sm:py-2 rounded-lg text-xs sm:text-sm transition shrink-0 whitespace-nowrap">
           احجز الآن
         </a>
       </div>
@@ -424,811 +294,271 @@
     </div>
   </nav>
 
-  <!-- القسم الرئيسي -->
-  <header class="max-w-6xl mx-auto px-4 py-14 text-center">
-    <span class="inline-block bg-orange-500/10 text-orange-400 border border-orange-500/30 px-4 py-1.5 rounded-full text-xs font-bold mb-5 min-h-[28px] min-w-[60px]" data-workshop-badge></span>
-    <h1 class="text-3xl sm:text-4xl md:text-6xl font-black leading-tight mb-4" data-workshop-hero-title></h1>
-    <p class="text-zinc-400 max-w-2xl mx-auto mb-8 text-base md:text-lg leading-relaxed" data-workshop-hero-desc></p>
-    <div class="flex flex-wrap justify-center gap-4">
-      <a href="#booking" class="bg-orange-500 hover:bg-orange-600 text-zinc-950 font-black px-8 py-3.5 rounded-xl transition">احجز موعد صيانة</a>
-      <a href="#services" class="bg-zinc-900 hover:bg-zinc-800 border border-zinc-700 font-bold px-8 py-3.5 rounded-xl transition">اكتشف خدماتنا</a>
-      <button
-        type="button"
-        id="installAppBtn"
-        class="bg-orange-500/15 hover:bg-orange-500/25 text-orange-400 border border-orange-500/40 font-black px-8 py-3.5 rounded-xl transition cursor-pointer"
-      >
-        تحميل التطبيق
-      </button>
+  <!-- القسم التعريفي -->
+  <header class="py-14 sm:py-16 px-4 text-center bg-gradient-to-b from-zinc-900/50 to-transparent">
+    <div class="max-w-3xl mx-auto">
+      <span class="inline-block bg-orange-500/10 text-orange-400 border border-orange-500/20 px-4 py-1 rounded-full text-xs sm:text-sm font-bold mb-4" data-hero-badge>
+        ورشة صيانة وتجديد عامة
+      </span>
+      <h1 class="text-3xl sm:text-5xl font-black text-white leading-tight mb-4" data-hero-title>
+        صيانة وتجديد متكامل <span class="text-orange-500">بأعلى معايير الجودة</span>
+      </h1>
+      <p class="text-zinc-400 text-sm sm:text-lg mb-8 leading-relaxed" data-hero-desc>
+        احجز موعد صيانة سيارتك إلكترونياً، واحصل على كود تتبع فوري لمتابعة حالة سيارتك خطوة بخطوة حتى الاستلام.
+      </p>
+      <div class="flex flex-wrap justify-center gap-3">
+        <a href="#booking" class="btn-orange text-sm sm:text-base">احجز موعد صيانة</a>
+        <a href="#services" class="bg-zinc-800 hover:bg-zinc-700 text-white font-bold px-6 py-3 rounded-xl transition text-sm sm:text-base">
+          اكتشف خدماتنا
+        </a>
+      </div>
+      <div id="pwaInstallArea" class="mt-5 flex justify-center">
+        <button
+          type="button"
+          id="installAppBtn"
+          class="hidden bg-orange-500/15 hover:bg-orange-500/25 border border-orange-500/50 text-orange-300 font-extrabold px-5 py-2.5 rounded-xl text-xs sm:text-sm transition cursor-pointer"
+        >
+          تحميل التطبيق
+        </button>
+        <p id="installAppHint" class="hidden text-xs text-zinc-400 mt-2 max-w-md leading-relaxed"></p>
+      </div>
     </div>
   </header>
 
-  <!-- الخدمات -->
-  <section id="services" class="max-w-6xl mx-auto px-4 py-12">
-    <h2 class="text-2xl md:text-3xl font-black mb-8 border-r-4 border-orange-500 pr-3">خدماتنا الاحترافية</h2>
-    <div id="dynamicServicesGrid" class="grid grid-cols-1 md:grid-cols-3 gap-6"></div>
-  </section>
-
-  <!-- بطاقات الخصم (مرتبطة بجدول discount_cards وshow_offers في Supabase) -->
-  <section id="discount-cards" class="max-w-6xl mx-auto px-4 py-8">
-    <div class="flex flex-wrap justify-between items-center gap-3 mb-6">
-      <h2 class="text-2xl md:text-3xl font-black border-r-4 border-orange-500 pr-3 mb-0">بطاقات الخصم والعروض</h2>
+  <!-- قسم خدمات الورشة -->
+  <section id="services" class="py-12 px-4 max-w-6xl mx-auto">
+    <h2 class="text-xl sm:text-2xl font-black mb-6 border-r-4 border-orange-500 pr-3">خدماتنا الاحترافية</h2>
+    <div id="servicesGrid" class="grid grid-cols-1 md:grid-cols-3 gap-5">
+      <p class="text-zinc-400 text-sm">جاري تحميل الخدمات...</p>
     </div>
-    <div id="dynamicDiscountCardsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5"></div>
   </section>
 
-  <!-- معرض الصور والفيديوهات (مرتبط بجدول media_gallery في Supabase) -->
-  <section id="gallery" class="max-w-6xl mx-auto px-4 py-12">
-    <div class="flex flex-wrap justify-between items-center gap-3 mb-8">
-      <h2 class="text-2xl md:text-3xl font-black border-r-4 border-orange-500 pr-3 mb-0">معرض الأعمال</h2>
+  <!-- قسم بطاقات الخصم والعروض -->
+  <section id="discount-cards" class="py-12 px-4 max-w-6xl mx-auto">
+    <h2 class="text-xl sm:text-2xl font-black mb-2 border-r-4 border-orange-500 pr-3">بطاقات الخصم والعروض</h2>
+    <p class="text-zinc-400 text-sm mb-6">بطاقات خصم متاحة من الورشة؛ انسخ الكود أو استخدمه عند الحجز والمراجعة.</p>
+    <div id="discountCardsGrid" class="grid grid-cols-1 md:grid-cols-3 gap-5">
+      <p class="text-zinc-400 text-sm">جاري تحميل بطاقات الخصم...</p>
     </div>
-
-    <div id="dynamicGalleryGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6"></div>
   </section>
 
-  <!-- الحجز والتتبع (متصل بـ Supabase) -->
-  <section id="booking-track-section" class="max-w-6xl mx-auto px-4 py-12 grid grid-cols-1 lg:grid-cols-2 gap-8">
+  <!-- قسم معرض الأعمال -->
+  <section id="gallery" class="py-12 px-4 max-w-6xl mx-auto">
+    <div class="flex flex-wrap items-center justify-between gap-4 mb-6">
+      <h2 class="text-xl sm:text-2xl font-black border-r-4 border-orange-500 pr-3">معرض الأعمال</h2>
+      <div id="galleryFilters" class="flex flex-wrap gap-2"></div>
+    </div>
+    <div id="galleryGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+      <p class="text-zinc-400 text-sm">جاري تحميل معرض الأعمال...</p>
+    </div>
+  </section>
 
-    <!-- نموذج الحجز -->
-    <div id="booking" class="bg-zinc-900 border border-zinc-800 p-6 md:p-8 rounded-2xl">
-      <h2 class="text-2xl font-black mb-2">احجز موعدك الآن</h2>
-      <p class="text-zinc-400 text-sm mb-6">يتم حفظ بيانات حجزك مباشرة في الورشة وإعطاؤك كود تتبع.</p>
+  <!-- قسم حجز موعد جديد -->
+  <section id="booking" class="py-12 px-4 max-w-3xl mx-auto">
+    <div class="bg-zinc-900 border border-zinc-800 rounded-2xl p-5 sm:p-8 shadow-xl">
+      <h2 class="text-xl sm:text-2xl font-black mb-2">حجز موعد صيانة</h2>
+      <p class="text-zinc-400 text-sm mb-6">أدخل بيانات سيارتك والخدمة المطلوبة وسيتم إصدار كود تتبع فوري لحجزك.</p>
 
       <form id="bookingForm" class="space-y-4">
-        <input type="text" id="customerName" placeholder="الاسم الكامل" required class="w-full bg-zinc-950 border border-zinc-800 rounded-xl p-3">
-        <input type="tel" id="customerPhone" placeholder="رقم الهاتف" required class="w-full bg-zinc-950 border border-zinc-800 rounded-xl p-3">
-        <input type="text" id="carModel" placeholder="نوع وموديل السيارة" required class="w-full bg-zinc-950 border border-zinc-800 rounded-xl p-3">
-        <select id="serviceType" required class="w-full bg-zinc-950 border border-zinc-800 rounded-xl p-3">
-          <option value="" disabled selected>اختر الخدمة المطلوبة</option>
-        </select>
-        <div class="date-field-wrapper">
-          <input type="date" id="bookingDate" required class="hide-empty-date w-full bg-zinc-950 border border-zinc-800 rounded-xl p-3">
-          <span class="date-placeholder-label">اختر تاريخ الحجز</span>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-sm font-bold mb-1">اسم العميل</label>
+            <input type="text" id="customerName" required placeholder="الاسم الثلاثي" class="w-full" />
+          </div>
+          <div>
+            <label class="block text-sm font-bold mb-1">رقم الجوال</label>
+            <input type="tel" id="customerPhone" required placeholder="05xxxxxxxx" class="w-full" />
+          </div>
         </div>
-        <textarea id="notes" rows="2" placeholder="وصف المشكلة أو ملاحظات إضافية..." class="w-full bg-zinc-950 border border-zinc-800 rounded-xl p-3"></textarea>
 
-        <button type="submit" id="submitBtn" class="w-full bg-orange-500 hover:bg-orange-600 text-zinc-950 font-black py-3.5 rounded-xl transition">
-          تأكيد الحجز
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-sm font-bold mb-1">نوع السيارة والموديل</label>
+            <input type="text" id="carModel" required placeholder="مثال: كامري 2022" class="w-full" />
+          </div>
+          <div>
+            <label class="block text-sm font-bold mb-1">الخدمة المطلوبة</label>
+            <select id="serviceType" required class="w-full">
+              <option value="">اختر الخدمة</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-sm font-bold mb-1">التاريخ المفضّل</label>
+            <div class="date-field-wrapper">
+              <input type="date" id="bookingDate" required class="w-full hide-empty-date" />
+              <span class="date-placeholder-label">اختر التاريخ المفضّل</span>
+            </div>
+          </div>
+          <div>
+            <label class="block text-sm font-bold mb-1">كود بطاقة الخصم (اختياري)</label>
+            <input type="text" id="bookingDiscountCode" placeholder="مثال: SAVE20" dir="ltr" class="w-full uppercase" />
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-sm font-bold mb-1">ملاحظات إضافية (اختياري)</label>
+          <textarea id="bookingNotes" rows="3" placeholder="اذكر أي ملاحظات أو أعطال تود فحصها..." class="w-full"></textarea>
+        </div>
+
+        <button type="submit" id="submitBookingBtn" class="w-full btn-orange py-3 text-base">
+          تأكيد الحجز وإصدار كود التتبع
         </button>
       </form>
 
-      <!-- رسالة نجاح الحجز -->
-      <div id="bookingResult" class="hidden mt-4 p-4 bg-emerald-500/10 border border-emerald-500/30 rounded-xl text-emerald-400 text-sm"></div>
-    </div>
-
-    <!-- تتبع حالة السيارة -->
-    <div id="track" class="bg-zinc-900 border border-zinc-800 p-6 md:p-8 rounded-2xl">
-      <h2 class="text-2xl font-black mb-2">تتبع حالة سيارتك</h2>
-      <p class="text-zinc-400 text-sm mb-6">أدخل رقم الحجز المرجعي لمتابعة حالة سيارتك</p>
-
-      <div class="flex gap-2 mb-6">
-        <input type="text" id="trackCodeInput" placeholder="رقم الحجز" class="flex-1 bg-zinc-950 border border-zinc-800 rounded-xl p-3 uppercase">
-        <button type="button" id="trackBtn" class="bg-orange-500 hover:bg-orange-600 text-zinc-950 font-bold px-6 rounded-xl transition">بحث</button>
-      </div>
-
-      <div id="trackResult" class="hidden space-y-4">
-        <div class="bg-zinc-950 p-4 rounded-xl border border-zinc-800">
-          <div class="text-xs text-zinc-400">السيارة / العميل</div>
-          <div id="resCarInfo" class="font-bold text-lg text-white"></div>
-          <div id="resService" class="text-sm text-orange-400 mt-1"></div>
+      <div id="bookingResult" class="hidden mt-6 p-4 rounded-xl bg-emerald-950/50 border border-emerald-700/60">
+        <p class="text-emerald-300 font-bold mb-1">تم تأكيد حجزك بنجاح!</p>
+        <p class="text-sm text-zinc-200">
+          كود التتبع الخاص بسيارتك: <strong id="createdTrackingCode" class="text-amber-400 text-lg select-all"></strong>
+        </p>
+        <div class="mt-3 flex flex-wrap gap-2">
+          <button type="button" id="trackCreatedCodeBtn" class="bg-emerald-700 hover:bg-emerald-600 text-white text-xs font-bold px-4 py-2 rounded-lg cursor-pointer">
+            تتبع حالة السيارة الآن
+          </button>
         </div>
-
-        <!-- مراحل الصيانة -->
-        <div id="stepsContainer" class="space-y-2 text-sm"></div>
       </div>
 
-      <div id="trackError" class="hidden p-4 bg-red-500/10 border border-red-500/30 rounded-xl text-red-400 text-sm"></div>
+      <p id="bookingError" class="hidden mt-4 text-sm text-red-400 font-bold"></p>
     </div>
-
   </section>
 
-  <!-- تقييمات العملاء -->
-  <section id="reviews" class="max-w-6xl mx-auto px-4 py-12">
-    <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 24px;">
-      <h2 style="margin-bottom: 0;">آراء وتقييمات العملاء</h2>
-      <button
-        type="button"
-        id="toggleReviewsBtn"
-        onclick="toggleReviewsSection()"
-        aria-label="إظهار أو إخفاء التعليقات"
-        title="إظهار أو إخفاء التعليقات"
-        style="width: 48px; height: 28px; min-width: 48px; border-radius: 999px; background: #18181b; border: 1.5px solid #52525b; padding: 3px; display: inline-flex; align-items: center; cursor: pointer; flex-shrink: 0; transition: background 0.25s ease, border-color 0.25s ease;"
-      >
-        <span
-          id="reviewsToggleBall"
-          style="width: 20px; height: 20px; border-radius: 999px; background: #f97316; display: block; transform: translateX(0); transition: transform 0.25s ease, background 0.25s ease;"
-        ></span>
-      </button>
-    </div>
+  <!-- قسم تتبع حالة السيارة -->
+  <section id="track" class="py-12 px-4 max-w-3xl mx-auto">
+    <div class="bg-zinc-900 border border-zinc-800 rounded-2xl p-5 sm:p-8 shadow-xl">
+      <h2 class="text-xl sm:text-2xl font-black mb-2">تتبع حالة سيارتك</h2>
+      <p class="text-zinc-400 text-sm mb-5">أدخل كود التتبع الذي استلمته عند الحجز لمعرفة مرحلة الصيانة الحالية.</p>
 
-    <!-- قائمة التقييمات -->
-    <div id="reviewsSection">
-      <div id="reviewsList" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 20px; margin-bottom: 32px;"></div>
-    </div>
-
-    <!-- نموذج إضافة تقييم جديد -->
-    <div style="background: #18181b; border: 1px solid #27272a; border-radius: 16px; padding: 24px; max-width: 600px; margin: 0 auto;">
-      <h3 style="font-size: 18px; font-weight: 900; margin: 0 0 6px 0; color: #ffffff;">شاركنا تجربتك</h3>
-      <p style="color: #a1a1aa; font-size: 13px; margin: 0 0 16px 0;">رأيك يساعدنا على تطوير خدماتنا باستمرار.</p>
-
-      <form id="reviewForm" style="display: flex; flex-direction: column; gap: 12px;">
-        <input type="text" id="revName" placeholder="اسمك الكريم" required>
-        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
-          <select id="revService" required>
-            <option value="" disabled selected>اختر الخدمة</option>
-          </select>
-          <select id="revRating" required>
-            <option value="5">★★★★★ (5/5)</option>
-            <option value="4">★★★★☆ (4/5)</option>
-            <option value="3">★★★☆☆ (3/5)</option>
-            <option value="2">★★☆☆☆ (2/5)</option>
-            <option value="1">★☆☆☆☆ (1/5)</option>
-          </select>
-        </div>
-        <textarea id="revComment" rows="3" placeholder="اكتب تعليقك عن الخدمة..." required></textarea>
-        <button type="submit" id="revSubmitBtn">نشر التقييم</button>
+      <form id="trackForm" class="flex flex-col sm:flex-row gap-3">
+        <input
+          type="text"
+          id="trackCodeInput"
+          required
+          placeholder="أدخل كود التتبع (مثال: WS-1234)"
+          class="flex-1 uppercase"
+        />
+        <button type="submit" id="trackSubmitBtn" class="btn-orange px-6 py-3">بحث</button>
       </form>
-      <div id="revMessage" class="hidden" style="margin-top: 12px; padding: 12px; border-radius: 12px; font-size: 13px;"></div>
+
+      <div id="trackResult" class="mt-6"></div>
     </div>
   </section>
 
-  <!-- موقع الورشة على خريطة جوجل -->
-  <section id="location-map" class="max-w-6xl mx-auto px-4 py-12">
-    <div class="bg-zinc-900 border border-zinc-800 rounded-2xl p-6 md:p-8 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-6">
-      <div class="flex items-start gap-4">
-        <div class="w-12 h-12 rounded-xl bg-orange-500/10 border border-orange-500/30 text-orange-400 flex items-center justify-center shrink-0">
-          <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z" />
-            <circle cx="12" cy="10" r="3" />
-          </svg>
-        </div>
+  <!-- قسم موقع الورشة على خريطة جوجل -->
+  <section id="location-map" class="py-12 px-4 max-w-4xl mx-auto">
+    <div class="bg-zinc-900 border border-zinc-800 rounded-2xl p-5 sm:p-6 shadow-xl">
+      <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
         <div>
-          <span class="text-xs font-bold text-orange-400">موقع الورشة</span>
-          <h2 class="text-2xl md:text-3xl font-black mt-1">موقعنا على خريطة جوجل</h2>
-          <p id="mapLocationLabel" class="text-zinc-300 text-sm md:text-base mt-2" data-workshop-location></p>
+          <h2 class="text-xl sm:text-2xl font-black border-r-4 border-orange-500 pr-3">موقع الورشة على الخريطة</h2>
+          <p id="mapLocationText" class="text-sm text-zinc-400 mt-1 pr-4">جاري تحميل موقع الورشة...</p>
         </div>
+        <a
+          id="openGoogleMapsBtn"
+          href="#"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="hidden bg-orange-500 hover:bg-orange-600 text-zinc-950 font-bold px-4 py-2 rounded-xl text-sm transition"
+        >
+          فتح في خرائط جوجل
+        </a>
       </div>
 
-      <a
-        id="openGoogleMapsBtn"
-        href=""
-        target="_blank"
-        rel="noopener noreferrer"
-        class="bg-orange-500 hover:bg-orange-600 text-zinc-950 font-black px-6 py-3.5 rounded-xl text-sm transition shrink-0 w-full sm:w-auto text-center"
-      >
-        فتح في خرائط جوجل
-      </a>
+      <div id="mapEmbedContainer" class="w-full h-72 rounded-xl overflow-hidden border border-zinc-800 bg-zinc-950 flex items-center justify-center text-zinc-500 text-sm">
+        جاري تجهيز الخريطة...
+      </div>
     </div>
   </section>
 
-  <footer class="border-t border-zinc-900 bg-zinc-950 py-10 px-4 text-sm">
-    <div class="max-w-6xl mx-auto flex flex-col md:flex-row justify-between items-center gap-4 text-center md:text-right">
-      <div class="space-y-1 text-zinc-400">
+  <!-- قسم آراء العملاء وتقييم الورشة -->
+  <section id="reviews" class="py-12 px-4 max-w-4xl mx-auto">
+    <div class="bg-zinc-900 border border-zinc-800 rounded-2xl p-5 sm:p-8 shadow-xl">
+      <div class="flex flex-wrap items-center justify-between gap-3 mb-6">
         <div>
-          <span class="text-zinc-200 font-bold">الموقع:</span>
-          <span data-workshop-location></span>
+          <h2 class="text-xl sm:text-2xl font-black border-r-4 border-orange-500 pr-3">آراء العملاء وتقييم الورشة</h2>
+          <p class="text-zinc-400 text-sm mt-1 pr-4">شارك تجربتك مع خدمات الورشة واطّلع على تقييمات العملاء السابقين.</p>
         </div>
-        <div>
-          <span class="text-zinc-200 font-bold">رقم التواصل:</span>
-          <a id="footerPhoneLink" href="" dir="ltr" class="text-orange-400 hover:text-orange-300 font-bold inline-block" data-workshop-phone></a>
-          <span class="mx-2 text-zinc-700">|</span>
-          <a id="footerWhatsappLink" href="" target="_blank" rel="noopener noreferrer" class="text-emerald-400 hover:text-emerald-300 font-semibold" data-workshop-whatsapp>واتساب</a>
+        <div id="reviewsSummaryBadge" class="bg-zinc-950 border border-zinc-800 rounded-xl px-4 py-2.5 text-center">
+          <div id="averageRatingValue" class="text-xl font-black text-amber-400">0.0 / 5</div>
+          <div id="reviewsCountLabel" class="text-xs text-zinc-400">0 تقييم</div>
         </div>
       </div>
 
-      <div class="text-zinc-500">
-        <span data-workshop-name></span>
+      <form id="reviewForm" class="space-y-4 bg-zinc-950/70 border border-zinc-800 rounded-xl p-4 sm:p-5 mb-6">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-sm font-bold mb-1">اسمك</label>
+            <input type="text" id="reviewerName" required placeholder="اكتب اسمك" class="w-full" />
+          </div>
+          <div>
+            <label class="block text-sm font-bold mb-1">التقييم</label>
+            <select id="reviewRating" required class="w-full">
+              <option value="5">5 نجوم — ممتاز جداً</option>
+              <option value="4">4 نجوم — جيد جداً</option>
+              <option value="3">3 نجوم — جيد</option>
+              <option value="2">2 نجوم — مقبول</option>
+              <option value="1">1 نجمة — ضعيف</option>
+            </select>
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-sm font-bold mb-1">تعليقك أو تجربتك</label>
+          <textarea id="reviewComment" rows="3" required placeholder="شاركنا رأيك في جودة العمل وسرعة الإنجاز والتعامل..." class="w-full"></textarea>
+        </div>
+
+        <button type="submit" id="submitReviewBtn" class="btn-orange px-6 py-2.5 text-sm">إرسال التقييم</button>
+        <p id="reviewFormMsg" class="text-sm hidden"></p>
+      </form>
+
+      <div id="reviewsList" class="space-y-3">
+        <p class="text-zinc-400 text-sm">جاري تحميل التقييمات...</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- تذييل الصفحة -->
+  <footer class="border-t border-zinc-800 py-8 px-4 text-center text-zinc-500 text-sm">
+    <div class="max-w-4xl mx-auto flex flex-col items-center gap-3">
+      <p>جميع الحقوق محفوظة © <span data-workshop-name></span></p>
+      <div class="flex flex-wrap items-center justify-center gap-4 text-xs">
+        <a href="admin.html" data-admin-link class="text-zinc-400 hover:text-orange-400 underline">لوحة تحكم المدير</a>
       </div>
     </div>
   </footer>
 
-  <!-- شريط تبويبات للتطبيق المثبت فقط -->
-  <div id="pwaBottomNav" style="display:none;position:fixed;bottom:0;left:0;right:0;z-index:9800;background:#09090b;border-top:1px solid #27272a;padding:8px 10px;justify-content:space-around;align-items:center;gap:6px;">
-    <button type="button" data-pwa-tab="all" class="pwa-tab-btn text-xs font-black px-3 py-2 rounded-xl bg-orange-500 text-zinc-950">الكل</button>
-    <button type="button" data-pwa-tab="services" class="pwa-tab-btn text-xs font-bold px-3 py-2 rounded-xl text-zinc-300">الخدمات</button>
-    <button type="button" data-pwa-tab="booking" class="pwa-tab-btn text-xs font-bold px-3 py-2 rounded-xl text-zinc-300">الحجز</button>
-    <button type="button" data-pwa-tab="track" class="pwa-tab-btn text-xs font-bold px-3 py-2 rounded-xl text-zinc-300">التتبع</button>
-    <button type="button" data-pwa-tab="account" class="pwa-tab-btn text-xs font-bold px-3 py-2 rounded-xl text-zinc-300">حسابي</button>
-  </div>
-
-  <!-- منطق التبويبات للتطبيق المثبت فقط (وضع الصفحات المستقلة) -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script>
-    (() => {
-      const isStandaloneApp =
-        window.matchMedia('(display-mode: standalone)').matches ||
-        window.navigator.standalone === true;
-
-      const bottomNav = document.getElementById('pwaBottomNav');
-      if (!isStandaloneApp || !bottomNav) return;
-
-      bottomNav.style.display = 'flex';
-      document.body.style.paddingBottom = '74px';
-
-      const heroHeader = document.querySelector('header');
-      const footerEl = document.querySelector('footer');
-
-      const allPages = [
-        'services',
-        'discount-cards',
-        'gallery',
-        'booking-track-section',
-        'reviews',
-        'location-map'
-      ];
-
-      function formatAsPage(el, active) {
-        if (!el) return;
-        if (!active) {
-          el.style.display = 'none';
-          el.style.minHeight = '';
-          return;
-        }
-        el.style.display = '';
-        el.style.minHeight = 'calc(100vh - 130px)';
-      }
-
-      function activateTab(tab) {
-        document.querySelectorAll('#pwaBottomNav .pwa-tab-btn').forEach((btn) => {
-          const active = btn.dataset.pwaTab === tab;
-          btn.className = active
-            ? 'pwa-tab-btn text-xs font-black px-3 py-2 rounded-xl bg-orange-500 text-zinc-950'
-            : 'pwa-tab-btn text-xs font-bold px-3 py-2 rounded-xl text-zinc-300';
-        });
-
-        if (tab === 'account') {
-          document.getElementById('openAuthGateBtn')?.click();
-          return;
-        }
-
-        const bookingBox = document.getElementById('booking');
-        const trackBox = document.getElementById('track');
-        const bookingTrackSection = document.getElementById('booking-track-section');
-
-        allPages.forEach((id) => {
-          const el = document.getElementById(id);
-          if (el) {
-            el.style.display = 'none';
-            el.style.minHeight = '';
-          }
-        });
-        if (bookingBox) bookingBox.style.display = 'none';
-        if (trackBox) trackBox.style.display = 'none';
-
-        if (tab === 'all') {
-          if (heroHeader) heroHeader.style.display = '';
-          if (footerEl) footerEl.style.display = '';
-          allPages.forEach((id) => {
-            const el = document.getElementById(id);
-            if (el) el.style.display = '';
-          });
-          if (bookingBox) bookingBox.style.display = '';
-          if (trackBox) trackBox.style.display = '';
-          window.scrollTo({ top: 0, behavior: 'instant' });
-          return;
-        }
-
-        if (heroHeader) heroHeader.style.display = 'none';
-        if (footerEl) footerEl.style.display = 'none';
-
-        if (tab === 'services') {
-          formatAsPage(document.getElementById('services'), true);
-          const offersEl = document.getElementById('discount-cards');
-          const galleryEl = document.getElementById('gallery');
-          if (offersEl && offersEl.style.display !== 'none') offersEl.style.display = '';
-          if (galleryEl) galleryEl.style.display = '';
-        } else if (tab === 'booking') {
-          if (bookingTrackSection) {
-            bookingTrackSection.style.display = 'grid';
-            bookingTrackSection.style.gridTemplateColumns = '1fr';
-            bookingTrackSection.style.minHeight = 'calc(100vh - 130px)';
-          }
-          if (bookingBox) {
-            bookingBox.style.display = '';
-            bookingBox.style.width = '100%';
-          }
-        } else if (tab === 'track') {
-          if (bookingTrackSection) {
-            bookingTrackSection.style.display = 'grid';
-            bookingTrackSection.style.gridTemplateColumns = '1fr';
-            bookingTrackSection.style.minHeight = 'calc(100vh - 130px)';
-          }
-          if (trackBox) {
-            trackBox.style.display = '';
-            trackBox.style.width = '100%';
-          }
-        }
-
-        window.scrollTo({ top: 0, behavior: 'instant' });
-      }
-
-      bottomNav.addEventListener('click', (e) => {
-        const btn = e.target.closest('.pwa-tab-btn');
-        if (!btn) return;
-        activateTab(btn.dataset.pwaTab);
-      });
-    })();
-  </script>
-
-  <!-- شاشة البداية: تظهر في التطبيق المثبت فقط ولا تظهر في المتصفح -->
-  <script>
-    (() => {
-      const splash = document.getElementById('appSplashScreen');
-      const isStandaloneApp =
-        window.matchMedia('(display-mode: standalone)').matches ||
-        window.navigator.standalone === true;
-
-      if (!isStandaloneApp) {
-        splash?.remove();
-        return;
-      }
-
-      splash?.classList.remove('hidden-splash');
-
-      const p = new URLSearchParams(window.location.search);
-      const splashParam = (p.get('splash') || p.get('img') || '').trim();
-      const splashImg = document.getElementById('splashFullImg');
-      if (splashParam && splashImg) {
-        splashImg.src = splashParam;
-      }
-
-      const hideSplash = () => {
-        if (!splash) return;
-        splash.classList.add('hidden-splash');
-        splash.style.opacity = '0';
-        setTimeout(() => splash.remove(), 350);
-      };
-
-      if (document.readyState === 'complete') {
-        setTimeout(hideSplash, 500);
-      } else {
-        window.addEventListener('load', () => setTimeout(hideSplash, 500));
-        setTimeout(hideSplash, 2500);
-      }
-    })();
-  </script>
-
-  <!-- بوابة تسجيل الدخول والاشتراك -->
-  <script>
-    (() => {
-      const AUTH_SESSION_KEY = 'workshop_member_session_v1';
-
-      const sbUrl = "https://hxcnvvdgwgeekmdkblxo.supabase.co";
-      const sbKey = "sb_publishable_XNUxOuEz5CCDknGvQU1miQ_ASTL94Ei";
-      const sbClient = window.supabase ? window.supabase.createClient(sbUrl, sbKey) : null;
-
-      const overlay = document.getElementById('authGateOverlay');
-      const openBtn = document.getElementById('openAuthGateBtn');
-      const skipBtn = document.getElementById('skipAuthGateBtn');
-      const tabLogin = document.getElementById('tabLoginBtn');
-      const tabSignup = document.getElementById('tabSignupBtn');
-      const loginForm = document.getElementById('memberLoginForm');
-      const signupForm = document.getElementById('memberSignupForm');
-      const msgBox = document.getElementById('authGateMessage');
-
-      function getWorkshopId() {
-        const p = new URLSearchParams(window.location.search);
-        const fromUrl = (p.get('w') || p.get('workshop') || p.get('workshop_id') || '').trim();
-        const fromBody = String(document.body.dataset.workshopId || '').trim();
-        let fromSession = '';
-        try {
-          const saved = JSON.parse(localStorage.getItem(AUTH_SESSION_KEY) || 'null');
-          fromSession = String(saved?.workshop_id || '').trim();
-        } catch (_) {}
-        return fromUrl || fromBody || fromSession || null;
-      }
-
-      function buildAdminUrl(workshopId) {
-        const wId = String(workshopId || '').trim();
-        return wId
-          ? `./admin.html?workshop=${encodeURIComponent(wId)}`
-          : './admin.html';
-      }
-
-      function showAuthMessage(text, isError = true) {
-        if (!msgBox) return;
-        msgBox.classList.remove('hidden');
-        msgBox.style.background = isError ? 'rgba(239,68,68,0.12)' : 'rgba(16,185,129,0.12)';
-        msgBox.style.borderColor = isError ? 'rgba(239,68,68,0.35)' : 'rgba(16,185,129,0.35)';
-        msgBox.style.color = isError ? '#f87171' : '#34d399';
-        msgBox.textContent = text;
-      }
-
-      function setMode(mode) {
-        const isLogin = mode === 'login';
-        loginForm?.classList.toggle('hidden', !isLogin);
-        signupForm?.classList.toggle('hidden', isLogin);
-        msgBox?.classList.add('hidden');
-
-        if (tabLogin && tabSignup) {
-          tabLogin.className = isLogin
-            ? 'py-2 rounded-lg text-xs sm:text-sm font-black bg-orange-500 text-zinc-950 transition cursor-pointer'
-            : 'py-2 rounded-lg text-xs sm:text-sm font-bold text-zinc-400 hover:text-white transition cursor-pointer';
-          tabSignup.className = !isLogin
-            ? 'py-2 rounded-lg text-xs sm:text-sm font-black bg-orange-500 text-zinc-950 transition cursor-pointer'
-            : 'py-2 rounded-lg text-xs sm:text-sm font-bold text-zinc-400 hover:text-white transition cursor-pointer';
-        }
-      }
-
-      function closeOverlay() {
-        overlay?.classList.add('hidden-gate');
-      }
-
-      function openOverlay() {
-        overlay?.classList.remove('hidden-gate');
-      }
-
-      function applySessionUi(sessionData) {
-        if (!sessionData || !openBtn) return;
-        const label = sessionData.name || sessionData.identifier || 'حسابي';
-        openBtn.textContent = label.length > 14 ? `${label.slice(0, 14)}…` : label;
-
-        const cName = document.getElementById('customerName');
-        const cPhone = document.getElementById('customerPhone');
-        if (cName && !cName.value && sessionData.name) cName.value = sessionData.name;
-        if (cPhone && !cPhone.value && sessionData.phone) cPhone.value = sessionData.phone;
-      }
-
-      tabLogin?.addEventListener('click', () => setMode('login'));
-      tabSignup?.addEventListener('click', () => setMode('signup'));
-      skipBtn?.addEventListener('click', closeOverlay);
-      openBtn?.addEventListener('click', openOverlay);
-
-      try {
-        const saved = JSON.parse(localStorage.getItem(AUTH_SESSION_KEY) || 'null');
-        if (saved && saved.identifier) {
-          applySessionUi(saved);
-        }
-      } catch (_) {}
-      closeOverlay();
-
-      signupForm?.addEventListener('submit', async (e) => {
-        e.preventDefault();
-        if (navigator.onLine === false) {
-          showAuthMessage('إتمام الاشتراك يتطلب اتصالاً بالإنترنت.', true);
-          return;
-        }
-
-        const name = document.getElementById('signupName')?.value.trim() || '';
-        const phone = document.getElementById('signupPhone')?.value.trim() || '';
-        const email = document.getElementById('signupEmail')?.value.trim() || '';
-        const plan = document.getElementById('signupPlan')?.value || 'customer';
-        const password = document.getElementById('signupPassword')?.value || '';
-        const workshopId = getWorkshopId();
-
-        if (!sbClient) {
-          showAuthMessage('تعذر الاتصال بقاعدة البيانات.', true);
-          return;
-        }
-
-        const btn = document.getElementById('signupSubmitBtn');
-        if (btn) btn.disabled = true;
-
-        try {
-          const { error } = await sbClient.from('subscribers').insert([
-            {
-              full_name: name,
-              phone,
-              email: email || null,
-              account_type: plan,
-              password_hash: password,
-              workshop_id: workshopId
-            }
-          ]);
-
-          if (error) throw error;
-
-          const sessionObj = {
-            name,
-            phone,
-            email: email || null,
-            identifier: email || phone,
-            plan,
-            workshop_id: workshopId,
-            loggedAt: Date.now()
-          };
-          localStorage.setItem(AUTH_SESSION_KEY, JSON.stringify(sessionObj));
-          applySessionUi(sessionObj);
-
-          if (plan === 'workshop' || plan === 'partner') {
-            showAuthMessage('تم اشتراكك بنجاح! جاري تحويلك إلى لوحة الإدارة...', false);
-            setTimeout(() => {
-              window.location.href = buildAdminUrl(workshopId);
-            }, 600);
-          } else {
-            showAuthMessage('تم اشتراكك وحفظ بياناتك بنجاح!', false);
-            setTimeout(closeOverlay, 600);
-          }
-        } catch (err) {
-          showAuthMessage('تعذر إتمام الاشتراك: ' + (err?.message || String(err)), true);
-        } finally {
-          if (btn) btn.disabled = false;
-        }
-      });
-
-      loginForm?.addEventListener('submit', async (e) => {
-        e.preventDefault();
-        if (navigator.onLine === false) {
-          showAuthMessage('تسجيل الدخول يتطلب اتصالاً بالإنترنت.', true);
-          return;
-        }
-
-        const identifier = document.getElementById('loginIdentifier')?.value.trim() || '';
-        const password = document.getElementById('loginPassword')?.value || '';
-
-        if (!sbClient) {
-          showAuthMessage('تعذر الاتصال بقاعدة البيانات.', true);
-          return;
-        }
-
-        const btn = document.getElementById('loginSubmitBtn');
-        if (btn) btn.disabled = true;
-
-        try {
-          const { data, error } = await sbClient
-            .from('subscribers')
-            .select('id, full_name, phone, email, account_type, password_hash, workshop_id')
-            .or(`phone.eq.${identifier},email.eq.${identifier}`)
-            .limit(1)
-            .maybeSingle();
-
-          if (error) throw error;
-          if (!data || data.password_hash !== password) {
-            showAuthMessage('بيانات الدخول غير صحيحة، أو يمكنك إنشاء اشتراك جديد.', true);
-            return;
-          }
-
-          const effectiveWorkshopId = data.workshop_id || getWorkshopId();
-          const sessionObj = {
-            name: data.full_name || identifier,
-            phone: data.phone || null,
-            email: data.email || null,
-            identifier,
-            plan: data.account_type || 'customer',
-            workshop_id: effectiveWorkshopId,
-            loggedAt: Date.now()
-          };
-          localStorage.setItem(AUTH_SESSION_KEY, JSON.stringify(sessionObj));
-          applySessionUi(sessionObj);
-
-          if (data.account_type === 'workshop' || data.account_type === 'partner') {
-            showAuthMessage('تم تسجيل الدخول بنجاح! جاري تحويلك إلى لوحة الإدارة...', false);
-            setTimeout(() => {
-              window.location.href = buildAdminUrl(effectiveWorkshopId);
-            }, 600);
-          } else {
-            showAuthMessage('تم تسجيل الدخول بنجاح!', false);
-            setTimeout(closeOverlay, 600);
-          }
-        } catch (err) {
-          showAuthMessage('تعذر تسجيل الدخول: ' + (err?.message || String(err)), true);
-        } finally {
-          if (btn) btn.disabled = false;
-        }
-      });
-    })();
-  </script>
-
-  <!-- تثبيت التطبيق PWA (مخفي داخل التطبيق المثبت) -->
-  <script>
-    (() => {
-      let deferredInstallPrompt = null;
-      const installBtn = document.getElementById('installAppBtn');
-      const isIos = /iphone|ipad|ipod/i.test(window.navigator.userAgent);
-      const isStandalone =
-        window.matchMedia('(display-mode: standalone)').matches ||
-        window.navigator.standalone === true;
-
-      if ('serviceWorker' in navigator) {
-        window.addEventListener('load', () => {
-          navigator.serviceWorker.register('./sw.js', { scope: './' }).catch(() => {});
-        });
-      }
-
-      if (installBtn) {
-        installBtn.classList.toggle('hidden', isStandalone);
-      }
-
-      window.addEventListener('beforeinstallprompt', (e) => {
-        e.preventDefault();
-        deferredInstallPrompt = e;
-        if (installBtn && !isStandalone) {
-          installBtn.classList.remove('hidden');
-        }
-      });
-
-      installBtn?.addEventListener('click', async () => {
-        if (isStandalone) return;
-
-        if (deferredInstallPrompt) {
-          deferredInstallPrompt.prompt();
-          await deferredInstallPrompt.userChoice;
-          deferredInstallPrompt = null;
-          return;
-        }
-
-        if (isIos) {
-          alert('لتثبيت التطبيق على الآيفون: اضغطي على زر المشاركة (Share) في سفاري ثم اختاري «إضافة إلى الشاشة الرئيسية».');
-          return;
-        }
-
-        alert('يمكنك تثبيت التطبيق من قائمة المتصفح عبر خيار «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية».');
-      });
-
-      window.addEventListener('appinstalled', () => {
-        deferredInstallPrompt = null;
-        if (installBtn) {
-          installBtn.classList.toggle('hidden', isStandalone);
-        }
-      });
-    })();
-  </script>
-
-  <!-- وضع التصفح بدون إنترنت + اشتراط الإنترنت للحجز والتقييم -->
-  <script>
-    (() => {
-      const OFFLINE_DATA_KEY = 'workshop_offline_snapshot_v1';
-      const bookingForm = document.getElementById('bookingForm');
-      const bookingResult = document.getElementById('bookingResult');
-      const submitBtn = document.getElementById('submitBtn');
-      const reviewForm = document.getElementById('reviewForm');
-      const revMessage = document.getElementById('revMessage');
-
-      const offlineBanner = document.createElement('div');
-      offlineBanner.id = 'offlineModeBanner';
-      offlineBanner.style.cssText =
-        'display:none;position:fixed;bottom:14px;left:14px;right:14px;z-index:9999;max-width:640px;margin:0 auto;background:#09090b;color:#fbbf24;border:1px solid rgba(249,115,22,0.5);border-radius:12px;padding:10px 14px;font-size:13px;font-weight:700;text-align:center;box-shadow:0 8px 24px rgba(0,0,0,0.55);';
-      offlineBanner.textContent =
-        'أنت تتصفح بدون إنترنت حالياً — التصفح متاح، والحجز يتطلب اتصالاً بالإنترنت.';
-      document.body.appendChild(offlineBanner);
-
-      function showFormAlert(targetEl, message, isError = true) {
-        if (!targetEl) {
-          alert(message);
-          return;
-        }
-        targetEl.classList.remove('hidden');
-        targetEl.style.background = isError ? 'rgba(239,68,68,0.12)' : 'rgba(16,185,129,0.12)';
-        targetEl.style.borderColor = isError ? 'rgba(239,68,68,0.4)' : 'rgba(16,185,129,0.4)';
-        targetEl.style.color = isError ? '#f87171' : '#34d399';
-        targetEl.textContent = message;
-      }
-
-      function syncOnlineStatus() {
-        const online = navigator.onLine !== false;
-        offlineBanner.style.display = online ? 'none' : 'block';
-        if (submitBtn) {
-          submitBtn.title = online
-            ? 'تأكيد الحجز'
-            : 'يتطلب الحجز اتصالاً بالإنترنت';
-        }
-      }
-
-      function savePageSnapshot() {
-        if (navigator.onLine === false) return;
-        try {
-          const snapshot = {
-            servicesHtml: document.getElementById('dynamicServicesGrid')?.innerHTML || '',
-            offersHtml: document.getElementById('dynamicDiscountCardsGrid')?.innerHTML || '',
-            galleryHtml: document.getElementById('dynamicGalleryGrid')?.innerHTML || '',
-            reviewsHtml: document.getElementById('reviewsList')?.innerHTML || '',
-            savedAt: Date.now()
-          };
-          localStorage.setItem(OFFLINE_DATA_KEY, JSON.stringify(snapshot));
-        } catch (_) {}
-      }
-
-      function restorePageSnapshotIfOffline() {
-        if (navigator.onLine !== false) return;
-        try {
-          const raw = localStorage.getItem(OFFLINE_DATA_KEY);
-          if (!raw) return;
-          const snap = JSON.parse(raw);
-
-          const servicesEl = document.getElementById('dynamicServicesGrid');
-          const offersEl = document.getElementById('dynamicDiscountCardsGrid');
-          const galleryEl = document.getElementById('dynamicGalleryGrid');
-          const reviewsEl = document.getElementById('reviewsList');
-
-          if (servicesEl && !servicesEl.children.length && snap.servicesHtml) {
-            servicesEl.innerHTML = snap.servicesHtml;
-          }
-          if (offersEl && !offersEl.children.length && snap.offersHtml) {
-            offersEl.innerHTML = snap.offersHtml;
-          }
-          if (galleryEl && !galleryEl.children.length && snap.galleryHtml) {
-            galleryEl.innerHTML = snap.galleryHtml;
-          }
-          if (reviewsEl && !reviewsEl.children.length && snap.reviewsHtml) {
-            reviewsEl.innerHTML = snap.reviewsHtml;
-          }
-        } catch (_) {}
-      }
-
-      bookingForm?.addEventListener(
-        'submit',
-        (e) => {
-          if (navigator.onLine === false) {
-            e.preventDefault();
-            e.stopImmediatePropagation();
-            showFormAlert(
-              bookingResult,
-              'لا يوجد اتصال بالإنترنت حالياً. يمكنك تصفح الموقع، لكن تأكيد الحجز يتطلب اتصالاً بالإنترنت.',
-              true
-            );
-            bookingResult?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-          }
-        },
-        true
-      );
-
-      reviewForm?.addEventListener(
-        'submit',
-        (e) => {
-          if (navigator.onLine === false) {
-            e.preventDefault();
-            e.stopImmediatePropagation();
-            showFormAlert(
-              revMessage,
-              'إرسال التقييم يتطلب اتصالاً بالإنترنت. يرجى المحاولة عند عودة الشبكة.',
-              true
-            );
-          }
-        },
-        true
-      );
-
-      window.addEventListener('online', () => {
-        syncOnlineStatus();
-        savePageSnapshot();
-      });
-
-      window.addEventListener('offline', () => {
-        syncOnlineStatus();
-        restorePageSnapshotIfOffline();
-      });
-
-      window.addEventListener('load', () => {
-        syncOnlineStatus();
-        restorePageSnapshotIfOffline();
-        setTimeout(savePageSnapshot, 2500);
-      });
-
-      syncOnlineStatus();
-      restorePageSnapshotIfOffline();
-    })();
-  </script>
-
-  <!-- سكريبت إعدادات الورشة والتتبع والسمات -->
-  <script>
-    const THEME_STORAGE_KEY = 'workshop_ui_theme';
-    const VAPID_PUBLIC_KEY = 'BPw4kzPd9caTGTyP68muzHNbQtqL_wBYtFvZM3OXFDAr36R_2VrxDQPjj0XwdGfeBCAZ5iRhgaGS2-JDvKXY2vg';
-    let reviewsVisible = true;
+    const THEME_STORAGE_KEY = "workshop_ui_theme";
+    const WORKSHOP_SESSION_KEY = "workshop_db_session_v1";
+    const MEMBER_SESSION_KEY = "workshop_member_session_v1";
     let isLightTheme = false;
 
     function setThemeMode(light, persist = true) {
       isLightTheme = Boolean(light);
-      document.body.classList.toggle('light-theme', isLightTheme);
+      document.body.classList.toggle("light-theme", isLightTheme);
 
-      const ball = document.getElementById('themeToggleBall');
-      const btn = document.getElementById('toggleThemeBtn');
+      const ball = document.getElementById("themeToggleBall");
+      const btn = document.getElementById("toggleThemeBtn");
 
       if (ball) {
         if (isLightTheme) {
-          ball.style.background = '#09090b';
-          ball.style.transform = 'translateX(-20px)';
+          ball.style.background = "#09090b";
+          ball.style.transform = "translateX(-18px)";
         } else {
-          ball.style.background = '#f97316';
-          ball.style.transform = 'translateX(0)';
+          ball.style.background = "#f97316";
+          ball.style.transform = "translateX(0)";
         }
       }
 
       if (btn) {
-        btn.style.background = isLightTheme ? '#e4e4e7' : '#18181b';
-        btn.style.borderColor = isLightTheme ? 'rgba(249, 115, 22, 0.7)' : '#52525b';
+        btn.style.background = isLightTheme ? "#e4e4e7" : "#18181b";
+        btn.style.borderColor = isLightTheme ? "rgba(249, 115, 22, 0.7)" : "#52525b";
       }
 
       if (persist) {
         try {
-          localStorage.setItem(THEME_STORAGE_KEY, isLightTheme ? 'light' : 'dark');
+          localStorage.setItem(THEME_STORAGE_KEY, isLightTheme ? "light" : "dark");
         } catch (_) {}
       }
     }
@@ -1238,49 +568,1061 @@
     }
 
     try {
-      const savedTheme = localStorage.getItem(THEME_STORAGE_KEY);
-      if (savedTheme === 'light') {
+      if (localStorage.getItem(THEME_STORAGE_KEY) === "light") {
         setThemeMode(true, false);
       }
     } catch (_) {}
 
-    window.addEventListener('storage', (event) => {
+    window.addEventListener("storage", (event) => {
       if (event.key === THEME_STORAGE_KEY) {
-        setThemeMode(event.newValue === 'light', false);
+        setThemeMode(event.newValue === "light", false);
       }
     });
 
-    function setReviewsVisibility(visible) {
-      const section = document.getElementById('reviewsSection');
-      const ball = document.getElementById('reviewsToggleBall');
-      const btn = document.getElementById('toggleReviewsBtn');
-      if (!section) return;
-
-      reviewsVisible = Boolean(visible);
-      section.style.display = reviewsVisible ? 'block' : 'none';
-
-      if (ball) {
-        if (reviewsVisible) {
-          ball.style.background = '#f97316';
-          ball.style.transform = 'translateX(0)';
-        } else {
-          ball.style.background = '#09090b';
-          ball.style.transform = 'translateX(-20px)';
+    function readWorkshopSession() {
+      try {
+        const raw = localStorage.getItem(WORKSHOP_SESSION_KEY);
+        if (!raw) return null;
+        const parsed = JSON.parse(raw);
+        if (parsed && typeof parsed === "object" && parsed.email) {
+          return parsed;
         }
-      }
+      } catch (_) {}
+      return null;
+    }
 
-      if (btn) {
-        btn.style.borderColor = reviewsVisible ? 'rgba(249, 115, 22, 0.7)' : '#52525b';
+    function saveWorkshopSession(sessionObj) {
+      const payload = {
+        workshop_id: String(sessionObj?.workshop_id || "").trim(),
+        workshop_name: String(sessionObj?.workshop_name || "").trim(),
+        email: String(sessionObj?.email || "").trim().toLowerCase(),
+        logged_at: new Date().toISOString()
+      };
+      try {
+        localStorage.setItem(WORKSHOP_SESSION_KEY, JSON.stringify(payload));
+        localStorage.setItem(MEMBER_SESSION_KEY, JSON.stringify({
+          plan: "workshop",
+          account_type: "workshop",
+          workshop_id: payload.workshop_id,
+          name: payload.workshop_name,
+          email: payload.email,
+          identifier: payload.email
+        }));
+      } catch (_) {}
+    }
+
+    const SB_URL = "https://hxcnvvdgwgeekmdkblxo.supabase.co";
+    const SB_KEY = "sb_publishable_XNUxOuEz5CCDknGvQU1miQ_ASTL94Ei";
+    const sbClient = window.supabase ? window.supabase.createClient(SB_URL, SB_KEY) : null;
+
+    const DEFAULT_TRACKING_STEPS = [
+      "تم تأكيد الحجز",
+      "تم استلام السيارة في الورشة",
+      "الفحص الفني والكمبيوتر",
+      "جاري تنفيذ أعمال الصيانة",
+      "الفحص النهائي وتجربة القيادة",
+      "السيارة جاهزة للتسليم"
+    ];
+
+    const urlParams = new URLSearchParams(window.location.search);
+    const DEFAULT_WORKSHOP_NAME = "ورشة الأمل";
+    const DEFAULT_WORKSHOP_TAGLINE = "صيانة سيارات وتجديد";
+    const DEFAULT_WORKSHOP_IMAGE = "https://hxcnvvdgwgeekmdkblxo.supabase.co/storage/v1/object/public/workshop-assets/icons/c4d244a0-fe96-11f1-97f8-0931fe97f525.jpg";
+
+    let WORKSHOP_ID = (urlParams.get("workshop") || urlParams.get("workshop_id") || readWorkshopSession()?.workshop_id || "").trim();
+    let WORKSHOP_NAME = (urlParams.get("name") || "").trim() || DEFAULT_WORKSHOP_NAME;
+    let WORKSHOP_TAGLINE = (urlParams.get("tagline") || "").trim() || DEFAULT_WORKSHOP_TAGLINE;
+    let WORKSHOP_IMAGE = (urlParams.get("img") || urlParams.get("icon") || "").trim() || DEFAULT_WORKSHOP_IMAGE;
+    let activeTrackingSteps = [...DEFAULT_TRACKING_STEPS];
+
+    const authGateOverlay = document.getElementById("authGateOverlay");
+    const closeAuthGateBtn = document.getElementById("closeAuthGateBtn");
+    const authTabLogin = document.getElementById("authTabLogin");
+    const authTabSignup = document.getElementById("authTabSignup");
+    const authGateTitle = document.getElementById("authGateTitle");
+    const authGateSubtitle = document.getElementById("authGateSubtitle");
+    const memberLoginForm = document.getElementById("memberLoginForm");
+    const memberSignupForm = document.getElementById("memberSignupForm");
+    const authGateErrorMsg = document.getElementById("authGateErrorMsg");
+    const authGateSuccessMsg = document.getElementById("authGateSuccessMsg");
+
+    function clearAuthMessages() {
+      if (authGateErrorMsg) {
+        authGateErrorMsg.textContent = "";
+        authGateErrorMsg.classList.add("hidden");
+      }
+      if (authGateSuccessMsg) {
+        authGateSuccessMsg.textContent = "";
+        authGateSuccessMsg.classList.add("hidden");
       }
     }
 
-    function toggleReviewsSection() {
-      setReviewsVisibility(!reviewsVisible);
+    function showAuthError(msg) {
+      clearAuthMessages();
+      if (authGateErrorMsg) {
+        authGateErrorMsg.textContent = msg;
+        authGateErrorMsg.classList.remove("hidden");
+      }
     }
+
+    function showAuthSuccess(msg) {
+      clearAuthMessages();
+      if (authGateSuccessMsg) {
+        authGateSuccessMsg.textContent = msg;
+        authGateSuccessMsg.classList.remove("hidden");
+      }
+    }
+
+    function switchAuthTab(mode) {
+      clearAuthMessages();
+      const isSignup = mode === "signup";
+      memberLoginForm?.classList.toggle("hidden", isSignup);
+      memberSignupForm?.classList.toggle("hidden", !isSignup);
+
+      if (authTabLogin) {
+        authTabLogin.className = isSignup
+          ? "py-2 rounded-lg text-xs font-black text-zinc-400 hover:text-zinc-200 transition cursor-pointer"
+          : "py-2 rounded-lg text-xs font-black bg-orange-500 text-zinc-950 transition cursor-pointer";
+      }
+      if (authTabSignup) {
+        authTabSignup.className = isSignup
+          ? "py-2 rounded-lg text-xs font-black bg-orange-500 text-zinc-950 transition cursor-pointer"
+          : "py-2 rounded-lg text-xs font-black text-zinc-400 hover:text-zinc-200 transition cursor-pointer";
+      }
+
+      if (authGateTitle) {
+        authGateTitle.textContent = isSignup ? "تسجيل حساب ورشة جديدة" : "تسجيل دخول الورشة";
+      }
+      if (authGateSubtitle) {
+        authGateSubtitle.textContent = isSignup
+          ? "أنشئ حساب ورشتك وسيتم توليد معرّف خاص بك تلقائياً"
+          : "أدخل البريد الإلكتروني وكلمة المرور المسجّلة للورشة";
+      }
+    }
+
+    function closeAuthGate() {
+      clearAuthMessages();
+      authGateOverlay?.classList.add("hidden");
+    }
+
+    closeAuthGateBtn?.addEventListener("click", closeAuthGate);
+    authTabLogin?.addEventListener("click", () => switchAuthTab("login"));
+    authTabSignup?.addEventListener("click", () => switchAuthTab("signup"));
+
+    function makeWorkshopIdFromName(workshopName) {
+      const slug = String(workshopName || "")
+        .trim()
+        .toLowerCase()
+        .replace(/[^a-z0-9\u0600-\u06ff]+/g, "-")
+        .replace(/^-+|-+$/g, "")
+        .slice(0, 22);
+      const rand = Math.floor(1000 + Math.random() * 9000);
+      return `${slug || "workshop"}-${rand}`;
+    }
+
+    memberLoginForm?.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      clearAuthMessages();
+
+      if (!sbClient) {
+        showAuthError("تعذر الاتصال بقاعدة البيانات.");
+        return;
+      }
+
+      const email = (document.getElementById("loginIdentifierInput")?.value || "").trim().toLowerCase();
+      const password = document.getElementById("loginPasswordInput")?.value || "";
+      const submitBtn = document.getElementById("memberLoginSubmitBtn");
+
+      if (!email || !password) {
+        showAuthError("أدخل البريد الإلكتروني وكلمة المرور.");
+        return;
+      }
+
+      if (submitBtn) {
+        submitBtn.disabled = true;
+        submitBtn.textContent = "جاري التحقق...";
+      }
+
+      const { data: row, error } = await sbClient
+        .from("workshop_settings")
+        .select("workshop_id, workshop_name, email, password, is_active")
+        .ilike("email", email)
+        .limit(1)
+        .maybeSingle();
+
+      if (submitBtn) {
+        submitBtn.disabled = false;
+        submitBtn.textContent = "دخول إلى لوحة الورشة";
+      }
+
+      if (error) {
+        showAuthError("حدث خطأ أثناء التحقق: " + error.message);
+        return;
+      }
+
+      if (!row || row.is_active === false || String(row.password || "") !== password) {
+        showAuthError("البريد الإلكتروني أو كلمة المرور غير صحيحة.");
+        return;
+      }
+
+      const wId = String(row.workshop_id || "").trim();
+      const wName = String(row.workshop_name || email).trim();
+
+      saveWorkshopSession({
+        workshop_id: wId,
+        workshop_name: wName,
+        email
+      });
+
+      showAuthSuccess("تم تسجيل الدخول بنجاح، جاري تحويلك إلى لوحة الإدارة...");
+      setTimeout(() => {
+        window.location.href = wId
+          ? `./admin.html?workshop=${encodeURIComponent(wId)}`
+          : "./admin.html";
+      }, 450);
+    });
+
+    memberSignupForm?.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      clearAuthMessages();
+
+      if (!sbClient) {
+        showAuthError("تعذر الاتصال بقاعدة البيانات.");
+        return;
+      }
+
+      const workshopName = (document.getElementById("signupNameInput")?.value || "").trim();
+      const email = (document.getElementById("signupEmailInput")?.value || "").trim().toLowerCase();
+      const password = document.getElementById("signupPasswordInput")?.value || "";
+      const submitBtn = document.getElementById("memberSignupSubmitBtn");
+
+      if (!workshopName || !email || password.length < 6) {
+        showAuthError("أدخل اسم الورشة، البريد الإلكتروني، وكلمة مرور (6 أحرف فأكثر).");
+        return;
+      }
+
+      if (submitBtn) {
+        submitBtn.disabled = true;
+        submitBtn.textContent = "جاري إنشاء الحساب...";
+      }
+
+      const { data: existing, error: checkErr } = await sbClient
+        .from("workshop_settings")
+        .select("workshop_id")
+        .ilike("email", email)
+        .limit(1)
+        .maybeSingle();
+
+      if (checkErr) {
+        if (submitBtn) {
+          submitBtn.disabled = false;
+          submitBtn.textContent = "إنشاء حساب الورشة والدخول";
+        }
+        showAuthError("تعذر التحقق من البريد الإلكتروني: " + checkErr.message);
+        return;
+      }
+
+      if (existing) {
+        if (submitBtn) {
+          submitBtn.disabled = false;
+          submitBtn.textContent = "إنشاء حساب الورشة والدخول";
+        }
+        showAuthError("هذا البريد الإلكتروني مسجل مسبقاً، انتقل إلى تبويب تسجيل دخول الورشة.");
+        return;
+      }
+
+      const newWorkshopId = makeWorkshopIdFromName(workshopName);
+
+      const { error: insertErr } = await sbClient
+        .from("workshop_settings")
+        .insert([{
+          workshop_id: newWorkshopId,
+          workshop_name: workshopName,
+          email,
+          password,
+          is_active: true,
+          show_offers: true,
+          tracking_steps: DEFAULT_TRACKING_STEPS,
+          updated_at: new Date().toISOString()
+        }]);
+
+      if (submitBtn) {
+        submitBtn.disabled = false;
+        submitBtn.textContent = "إنشاء حساب الورشة والدخول";
+      }
+
+      if (insertErr) {
+        showAuthError("تعذر إنشاء حساب الورشة: " + insertErr.message);
+        return;
+      }
+
+      saveWorkshopSession({
+        workshop_id: newWorkshopId,
+        workshop_name: workshopName,
+        email
+      });
+
+      showAuthSuccess(`تم إنشاء حساب «${workshopName}» بنجاح، جاري فتح لوحة الإدارة...`);
+      setTimeout(() => {
+        window.location.href = `./admin.html?workshop=${encodeURIComponent(newWorkshopId)}`;
+      }, 500);
+    });
+
+    function syncWorkshopLinks() {
+      const adminHref = WORKSHOP_ID
+        ? `./admin.html?workshop=${encodeURIComponent(WORKSHOP_ID)}`
+        : "./admin.html";
+      document.querySelectorAll("[data-admin-link]").forEach((el) => {
+        el.setAttribute("href", adminHref);
+      });
+    }
+
+    function applyWorkshopBranding() {
+      document.title = `${WORKSHOP_NAME} | حجز مواعيد وتتبع صيانة السيارات`;
+      document.querySelectorAll("[data-workshop-name]").forEach((el) => {
+        el.textContent = WORKSHOP_NAME;
+      });
+      document.querySelectorAll("[data-workshop-tagline]").forEach((el) => {
+        el.textContent = WORKSHOP_TAGLINE;
+        el.classList.toggle("hidden", !WORKSHOP_TAGLINE);
+      });
+      document.querySelectorAll("[data-workshop-image]").forEach((img) => {
+        if (WORKSHOP_IMAGE) img.src = WORKSHOP_IMAGE;
+      });
+      syncWorkshopLinks();
+    }
+    applyWorkshopBranding();
+
+    function normalizeStepsArray(raw) {
+      if (!Array.isArray(raw)) return [...DEFAULT_TRACKING_STEPS];
+      const cleaned = raw
+        .map((item) => {
+          if (typeof item === "string") return item.trim();
+          if (item && typeof item === "object") {
+            return String(item.label || item.title || item.name || "").trim();
+          }
+          return "";
+        })
+        .filter(Boolean);
+      return cleaned.length > 0 ? cleaned : [...DEFAULT_TRACKING_STEPS];
+    }
+
+    let deferredInstallPrompt = null;
+    const installAppBtn = document.getElementById("installAppBtn");
+    const installAppHint = document.getElementById("installAppHint");
+
+    function isStandaloneMode() {
+      return (
+        window.matchMedia("(display-mode: standalone)").matches ||
+        window.navigator.standalone === true
+      );
+    }
+
+    function refreshInstallButtonState() {
+      if (!installAppBtn) return;
+      if (isStandaloneMode()) {
+        installAppBtn.classList.add("hidden");
+        if (installAppHint) installAppHint.classList.add("hidden");
+        return;
+      }
+      installAppBtn.classList.remove("hidden");
+    }
+
+    window.addEventListener("beforeinstallprompt", (e) => {
+      e.preventDefault();
+      deferredInstallPrompt = e;
+      refreshInstallButtonState();
+    });
+
+    window.addEventListener("appinstalled", () => {
+      deferredInstallPrompt = null;
+      if (installAppBtn) installAppBtn.classList.add("hidden");
+      if (installAppHint) installAppHint.classList.add("hidden");
+    });
+
+    if (installAppBtn) {
+      refreshInstallButtonState();
+
+      installAppBtn.addEventListener("click", async () => {
+        if (deferredInstallPrompt) {
+          deferredInstallPrompt.prompt();
+          await deferredInstallPrompt.userChoice;
+          deferredInstallPrompt = null;
+          refreshInstallButtonState();
+          return;
+        }
+
+        if (installAppHint) {
+          const isIos = /iphone|ipad|ipod/i.test(navigator.userAgent);
+          installAppHint.textContent = isIos
+            ? "لتثبيت التطبيق على الآيفون: افتح قائمة المشاركة في Safari ثم اختر «إضافة إلى الشاشة الرئيسية»."
+            : "لتثبيت التطبيق: افتح قائمة المتصفح (⋮) ثم اختر «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية».";
+          installAppHint.classList.remove("hidden");
+        }
+      });
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function bindEmptyDateField(dateInputEl) {
+      if (!dateInputEl) return;
+      const syncDateHasValue = () => {
+        dateInputEl.classList.toggle("has-date-value", Boolean(dateInputEl.value));
+      };
+      dateInputEl.addEventListener("input", syncDateHasValue);
+      dateInputEl.addEventListener("change", syncDateHasValue);
+      syncDateHasValue();
+      return syncDateHasValue;
+    }
+
+    const bookingDateInput = document.getElementById("bookingDate");
+    const syncBookingDateValue = bindEmptyDateField(bookingDateInput);
+
+    function extractCoordinates(input) {
+      if (!input) return null;
+      const str = String(input).trim();
+      const atMatch = str.match(/@(-?\d+\.\d+),(-?\d+\.\d+)/);
+      if (atMatch) return { lat: atMatch[1], lng: atMatch[2] };
+      const qMatch = str.match(/[?&](?:q|query|ll|center)=(-?\d+\.\d+),(-?\d+\.\d+)/);
+      if (qMatch) return { lat: qMatch[1], lng: qMatch[2] };
+      const pairMatch = str.match(/^\s*(-?\d+\.\d+)\s*,\s*(-?\d+\.\d+)\s*$/);
+      if (pairMatch) return { lat: pairMatch[1], lng: pairMatch[2] };
+      return null;
+    }
+
+    function buildMapEmbedUrl(label, mapUrl) {
+      const coords = extractCoordinates(mapUrl);
+      if (coords) {
+        return `https://maps.google.com/maps?q=${coords.lat},${coords.lng}&hl=ar&z=15&output=embed`;
+      }
+      const query = (mapUrl && /^https?:\/\//i.test(mapUrl))
+        ? mapUrl
+        : (mapUrl || label || WORKSHOP_NAME);
+      return `https://maps.google.com/maps?q=${encodeURIComponent(query)}&hl=ar&z=14&output=embed`;
+    }
+
+    function buildGoogleMapsOpenUrl(label, mapUrl) {
+      const coords = extractCoordinates(mapUrl);
+      if (coords) {
+        return `https://www.google.com/maps/search/?api=1&query=${coords.lat},${coords.lng}`;
+      }
+      if (mapUrl && /^https?:\/\//i.test(mapUrl)) {
+        return mapUrl;
+      }
+      const query = mapUrl || label || WORKSHOP_NAME;
+      return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(query)}`;
+    }
+
+    function renderLocationMap(label, mapUrl) {
+      const labelEl = document.getElementById("mapLocationText");
+      const openBtn = document.getElementById("openGoogleMapsBtn");
+      const container = document.getElementById("mapEmbedContainer");
+      if (!container) return;
+
+      const cleanLabel = (label || "").trim() || `موقع ${WORKSHOP_NAME}`;
+      const cleanUrl = (mapUrl || "").trim();
+
+      if (labelEl) labelEl.textContent = cleanLabel;
+
+      if (!cleanUrl && !label) {
+        if (openBtn) openBtn.classList.add("hidden");
+        container.innerHTML = "لم يتم تحديد موقع الورشة بعد.";
+        return;
+      }
+
+      if (openBtn) {
+        openBtn.href = buildGoogleMapsOpenUrl(cleanLabel, cleanUrl);
+        openBtn.classList.remove("hidden");
+      }
+
+      const embedSrc = buildMapEmbedUrl(cleanLabel, cleanUrl);
+      container.innerHTML = `
+        <iframe
+          src="${escapeHtml(embedSrc)}"
+          class="w-full h-full border-0"
+          loading="lazy"
+          referrerpolicy="no-referrer-when-downgrade"
+          allowfullscreen
+        ></iframe>
+      `;
+    }
+
+    const discountCardsSection = document.getElementById("discount-cards");
+    const discountCardsGrid = document.getElementById("discountCardsGrid");
+    const discountNavLinks = document.querySelectorAll("[data-discount-nav-link]");
+
+    function setOffersSectionVisible(visible) {
+      const show = Boolean(visible);
+      if (discountCardsSection) {
+        discountCardsSection.classList.toggle("hidden", !show);
+      }
+      discountNavLinks.forEach((link) => {
+        link.classList.toggle("hidden", !show);
+      });
+    }
+
+    async function loadWorkshopSettings() {
+      if (!sbClient) {
+        renderLocationMap("", "");
+        return;
+      }
+
+      try {
+        let query = sbClient.from("workshop_settings").select("*");
+        if (WORKSHOP_ID) {
+          query = query.eq("workshop_id", WORKSHOP_ID);
+        } else {
+          query = query.order("updated_at", { ascending: false });
+        }
+
+        const { data, error } = await query.limit(1).maybeSingle();
+        if (error || !data) {
+          renderLocationMap("", "");
+          return;
+        }
+
+        if (!WORKSHOP_ID && data.workshop_id) {
+          WORKSHOP_ID = String(data.workshop_id).trim();
+        }
+        if (!(urlParams.get("name") || "").trim() && data.workshop_name) {
+          WORKSHOP_NAME = String(data.workshop_name).trim();
+        }
+        if (!(urlParams.get("tagline") || "").trim() && (data.tagline || data.subtitle)) {
+          WORKSHOP_TAGLINE = String(data.tagline || data.subtitle).trim();
+        }
+        if (!(urlParams.get("img") || urlParams.get("icon") || "").trim() && (data.logo_url || data.icon_url)) {
+          WORKSHOP_IMAGE = String(data.logo_url || data.icon_url).trim();
+        }
+        applyWorkshopBranding();
+
+        const heroBadgeEl = document.querySelector("[data-hero-badge]");
+        const heroTitleEl = document.querySelector("[data-hero-title]");
+        const heroDescEl = document.querySelector("[data-hero-desc]");
+
+        if (heroBadgeEl && data.hero_badge) {
+          heroBadgeEl.textContent = String(data.hero_badge).trim();
+        }
+        if (heroTitleEl && data.hero_title) {
+          heroTitleEl.textContent = String(data.hero_title).trim();
+        }
+        if (heroDescEl && data.hero_desc) {
+          heroDescEl.textContent = String(data.hero_desc).trim();
+        }
+
+        activeTrackingSteps = normalizeStepsArray(data.tracking_steps);
+
+        const isOffersAllowed = data.show_offers !== false;
+        setOffersSectionVisible(isOffersAllowed);
+
+        renderLocationMap(data.location_label || "", data.map_url || "");
+      } catch (_) {
+        renderLocationMap("", "");
+      }
+    }
+
+    const servicesGrid = document.getElementById("servicesGrid");
+    const serviceTypeSelect = document.getElementById("serviceType");
+
+    function populateBookingServiceOptions(services) {
+      if (!serviceTypeSelect) return;
+      const currentVal = serviceTypeSelect.value;
+      serviceTypeSelect.innerHTML = '<option value="">اختر الخدمة</option>';
+
+      services.forEach((srv) => {
+        const opt = document.createElement("option");
+        opt.value = srv.title;
+        opt.textContent = srv.price ? `${srv.title} (${srv.price})` : srv.title;
+        serviceTypeSelect.appendChild(opt);
+      });
+
+      const generalOpt = document.createElement("option");
+      generalOpt.value = "صيانة عامة وفحص شامل";
+      generalOpt.textContent = "صيانة عامة وفحص شامل";
+      serviceTypeSelect.appendChild(generalOpt);
+
+      if (currentVal) {
+        serviceTypeSelect.value = currentVal;
+      }
+    }
+
+    async function loadServices() {
+      if (!servicesGrid) return;
+      populateBookingServiceOptions([]);
+
+      if (!sbClient || !WORKSHOP_ID) {
+        servicesGrid.innerHTML = '<p class="text-zinc-400 text-sm">لا توجد خدمات مضافة لهذه الورشة حالياً.</p>';
+        return;
+      }
+
+      const { data, error } = await sbClient
+        .from("services")
+        .select("*")
+        .eq("workshop_id", WORKSHOP_ID)
+        .order("id", { ascending: true });
+
+      if (error) {
+        servicesGrid.innerHTML = '<p class="text-red-400 text-sm">تعذر تحميل الخدمات.</p>';
+        return;
+      }
+
+      const items = Array.isArray(data) ? data : [];
+      populateBookingServiceOptions(items);
+
+      if (items.length === 0) {
+        servicesGrid.innerHTML = '<p class="text-zinc-400 text-sm">لا توجد خدمات مضافة لهذه الورشة حالياً.</p>';
+        return;
+      }
+
+      servicesGrid.innerHTML = items.map((srv) => `
+        <div class="bg-zinc-900 border border-zinc-800 rounded-2xl p-5 flex flex-col justify-between gap-3">
+          <div>
+            <div class="flex items-start justify-between gap-2">
+              <h3 class="font-bold text-lg text-white">${escapeHtml(srv.title)}</h3>
+              ${srv.price ? `<span class="text-xs font-extrabold bg-orange-500/15 text-orange-400 border border-orange-500/30 px-2.5 py-1 rounded-lg shrink-0">${escapeHtml(srv.price)}</span>` : ""}
+            </div>
+            ${srv.description ? `<p class="text-zinc-400 text-sm mt-2 leading-relaxed">${escapeHtml(srv.description)}</p>` : ""}
+          </div>
+          <a href="#booking" data-select-service="${escapeHtml(srv.title)}" class="text-xs font-bold text-orange-400 hover:text-orange-300">
+            احجز هذه الخدمة ←
+          </a>
+        </div>
+      `).join("");
+
+      servicesGrid.querySelectorAll("[data-select-service]").forEach((link) => {
+        link.addEventListener("click", () => {
+          const srvTitle = link.getAttribute("data-select-service");
+          if (serviceTypeSelect && srvTitle) {
+            serviceTypeSelect.value = srvTitle;
+          }
+        });
+      });
+    }
+
+    async function loadDiscountCards() {
+      if (!discountCardsGrid) return;
+      if (discountCardsSection && discountCardsSection.classList.contains("hidden")) {
+        return;
+      }
+
+      if (!sbClient || !WORKSHOP_ID) {
+        setOffersSectionVisible(false);
+        return;
+      }
+
+      const { data, error } = await sbClient
+        .from("discount_cards")
+        .select("*")
+        .eq("workshop_id", WORKSHOP_ID)
+        .eq("is_active", true)
+        .order("id", { ascending: false });
+
+      if (error) {
+        discountCardsGrid.innerHTML = '<p class="text-zinc-400 text-sm">تعذر تحميل بطاقات الخصم.</p>';
+        return;
+      }
+
+      const cards = Array.isArray(data) ? data : [];
+      if (cards.length === 0) {
+        setOffersSectionVisible(false);
+        return;
+      }
+
+      setOffersSectionVisible(true);
+      discountCardsGrid.innerHTML = cards.map((card) => `
+        <div class="bg-zinc-900 border border-orange-500/30 rounded-2xl p-5 flex flex-col justify-between gap-4">
+          <div>
+            <span class="inline-block text-xs font-black bg-orange-500 text-zinc-950 px-3 py-1 rounded-full mb-2">
+              ${escapeHtml(card.discount_text)}
+            </span>
+            <h3 class="font-bold text-lg text-white">${escapeHtml(card.title)}</h3>
+            ${card.expires_at ? `<p class="text-xs text-zinc-400 mt-1">سارية حتى: ${escapeHtml(card.expires_at)}</p>` : ""}
+          </div>
+          ${card.code ? `
+            <div class="flex items-center justify-between gap-2 bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-2">
+              <span class="text-xs font-extrabold text-amber-400 select-all" dir="ltr">${escapeHtml(card.code)}</span>
+              <button type="button" data-copy-code="${escapeHtml(card.code)}" class="text-xs font-bold text-zinc-300 hover:text-orange-400 cursor-pointer">
+                نسخ الكود
+              </button>
+            </div>
+          ` : ""}
+        </div>
+      `).join("");
+
+      discountCardsGrid.querySelectorAll("[data-copy-code]").forEach((btn) => {
+        btn.addEventListener("click", async () => {
+          const code = btn.getAttribute("data-copy-code") || "";
+          const codeInput = document.getElementById("bookingDiscountCode");
+          if (codeInput) codeInput.value = code;
+          try {
+            if (navigator.clipboard?.writeText) {
+              await navigator.clipboard.writeText(code);
+            }
+            btn.textContent = "تم النسخ";
+            setTimeout(() => { btn.textContent = "نسخ الكود"; }, 1500);
+          } catch (_) {}
+        });
+      });
+    }
+
+    const galleryGrid = document.getElementById("galleryGrid");
+    const galleryFilters = document.getElementById("galleryFilters");
+    let allMediaItems = [];
+    let activeCategory = "الكل";
+
+    function renderGallery() {
+      if (!galleryGrid) return;
+      const filtered = activeCategory === "الكل"
+        ? allMediaItems
+        : allMediaItems.filter((m) => (m.category || "عام") === activeCategory);
+
+      if (filtered.length === 0) {
+        galleryGrid.innerHTML = '<p class="text-zinc-400 text-sm">لا توجد أعمال منشورة في هذا التصنيف حالياً.</p>';
+        return;
+      }
+
+      galleryGrid.innerHTML = filtered.map((item) => `
+        <div class="bg-zinc-900 border border-zinc-800 rounded-2xl overflow-hidden flex flex-col">
+          <div class="aspect-video bg-zinc-950 overflow-hidden">
+            ${item.media_type === "video"
+              ? `<video src="${escapeHtml(item.media_url)}" controls preload="metadata" class="w-full h-full object-cover"></video>`
+              : `<img src="${escapeHtml(item.media_url)}" alt="${escapeHtml(item.title)}" loading="lazy" class="w-full h-full object-cover" />`
+            }
+          </div>
+          <div class="p-4 flex-1 flex flex-col justify-between gap-2">
+            <div>
+              ${item.category ? `<span class="text-[11px] font-bold text-orange-400">${escapeHtml(item.category)}</span>` : ""}
+              <h3 class="font-bold text-white text-base mt-0.5">${escapeHtml(item.title)}</h3>
+              ${item.description ? `<p class="text-xs text-zinc-400 mt-1">${escapeHtml(item.description)}</p>` : ""}
+            </div>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function renderGalleryFilters() {
+      if (!galleryFilters) return;
+      const cats = ["الكل", ...new Set(allMediaItems.map((m) => (m.category || "").trim()).filter(Boolean))];
+      if (cats.length <= 1) {
+        galleryFilters.innerHTML = "";
+        return;
+      }
+
+      galleryFilters.innerHTML = cats.map((cat) => `
+        <button
+          type="button"
+          data-cat="${escapeHtml(cat)}"
+          class="px-3 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer ${
+            activeCategory === cat
+              ? "bg-orange-500 text-zinc-950"
+              : "bg-zinc-900 text-zinc-300 border border-zinc-800 hover:border-orange-500"
+          }"
+        >
+          ${escapeHtml(cat)}
+        </button>
+      `).join("");
+
+      galleryFilters.querySelectorAll("[data-cat]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          activeCategory = btn.getAttribute("data-cat") || "الكل";
+          renderGalleryFilters();
+          renderGallery();
+        });
+      });
+    }
+
+    async function loadGallery() {
+      if (!galleryGrid) return;
+      if (!sbClient || !WORKSHOP_ID) {
+        galleryGrid.innerHTML = '<p class="text-zinc-400 text-sm">لا توجد أعمال معروضة لهذه الورشة حالياً.</p>';
+        return;
+      }
+
+      const { data, error } = await sbClient
+        .from("media_gallery")
+        .select("*")
+        .eq("workshop_id", WORKSHOP_ID)
+        .order("id", { ascending: false });
+
+      if (error) {
+        galleryGrid.innerHTML = '<p class="text-red-400 text-sm">تعذر تحميل معرض الأعمال.</p>';
+        return;
+      }
+
+      allMediaItems = Array.isArray(data) ? data : [];
+      renderGalleryFilters();
+      renderGallery();
+    }
+
+    const bookingForm = document.getElementById("bookingForm");
+    const submitBookingBtn = document.getElementById("submitBookingBtn");
+    const bookingResult = document.getElementById("bookingResult");
+    const bookingError = document.getElementById("bookingError");
+    const createdTrackingCodeEl = document.getElementById("createdTrackingCode");
+    const trackCreatedCodeBtn = document.getElementById("trackCreatedCodeBtn");
+
+    function generateTrackingCode() {
+      const num = Math.floor(1000 + Math.random() * 9000);
+      return `WS-${num}`;
+    }
+
+    if (bookingForm) {
+      bookingForm.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        if (bookingError) {
+          bookingError.textContent = "";
+          bookingError.classList.add("hidden");
+        }
+        bookingResult?.classList.add("hidden");
+
+        if (!sbClient) {
+          if (bookingError) {
+            bookingError.textContent = "تعذر الاتصال بقاعدة البيانات.";
+            bookingError.classList.remove("hidden");
+          }
+          return;
+        }
+
+        if (!WORKSHOP_ID) {
+          if (bookingError) {
+            bookingError.textContent = "معرّف الورشة غير محدد في الرابط أو الحساب.";
+            bookingError.classList.remove("hidden");
+          }
+          return;
+        }
+
+        const code = generateTrackingCode();
+        const payload = {
+          workshop_id: WORKSHOP_ID,
+          booking_code: code,
+          customer_name: (document.getElementById("customerName")?.value || "").trim(),
+          phone: (document.getElementById("customerPhone")?.value || "").trim(),
+          car_model: (document.getElementById("carModel")?.value || "").trim(),
+          service_type: document.getElementById("serviceType")?.value || "",
+          booking_date: document.getElementById("bookingDate")?.value || "",
+          discount_code: (document.getElementById("bookingDiscountCode")?.value || "").trim().toUpperCase() || null,
+          notes: (document.getElementById("bookingNotes")?.value || "").trim() || null,
+          status_step: 1
+        };
+
+        if (submitBookingBtn) {
+          submitBookingBtn.disabled = true;
+          submitBookingBtn.textContent = "جاري تأكيد الحجز...";
+        }
+
+        const { error } = await sbClient.from("bookings").insert([payload]);
+
+        if (submitBookingBtn) {
+          submitBookingBtn.disabled = false;
+          submitBookingBtn.textContent = "تأكيد الحجز وإصدار كود التتبع";
+        }
+
+        if (error) {
+          if (bookingError) {
+            bookingError.textContent = "تعذر إتمام الحجز: " + error.message;
+            bookingError.classList.remove("hidden");
+          }
+          return;
+        }
+
+        bookingForm.reset();
+        if (typeof syncBookingDateValue === "function") syncBookingDateValue();
+        if (createdTrackingCodeEl) createdTrackingCodeEl.textContent = code;
+        bookingResult?.classList.remove("hidden");
+      });
+    }
+
+    if (trackCreatedCodeBtn) {
+      trackCreatedCodeBtn.addEventListener("click", () => {
+        const code = (createdTrackingCodeEl?.textContent || "").trim();
+        const trackInput = document.getElementById("trackCodeInput");
+        if (trackInput && code) {
+          trackInput.value = code;
+          document.getElementById("track")?.scrollIntoView({ behavior: "smooth" });
+          document.getElementById("trackForm")?.requestSubmit();
+        }
+      });
+    }
+
+    const trackForm = document.getElementById("trackForm");
+    const trackResult = document.getElementById("trackResult");
+
+    if (trackForm && trackResult) {
+      trackForm.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const code = (document.getElementById("trackCodeInput")?.value || "").trim().toUpperCase();
+        if (!code) return;
+
+        if (!sbClient) {
+          trackResult.innerHTML = '<p class="text-red-400 text-sm">تعذر الاتصال بقاعدة البيانات.</p>';
+          return;
+        }
+
+        trackResult.innerHTML = '<p class="text-zinc-400 text-sm">جاري البحث عن الحجز...</p>';
+
+        let query = sbClient
+          .from("bookings")
+          .select("*")
+          .ilike("booking_code", code);
+
+        if (WORKSHOP_ID) {
+          query = query.eq("workshop_id", WORKSHOP_ID);
+        }
+
+        const { data, error } = await query.limit(1).maybeSingle();
+
+        if (error || !data) {
+          trackResult.innerHTML = '<p class="text-red-400 text-sm">لم يتم العثور على حجز بهذا الكود.</p>';
+          return;
+        }
+
+        const steps = activeTrackingSteps.length > 0 ? activeTrackingSteps : DEFAULT_TRACKING_STEPS;
+        const currentStep = Math.min(Math.max(Number(data.status_step) || 1, 1), steps.length);
+
+        const stepsHtml = steps.map((label, idx) => {
+          const stepNum = idx + 1;
+          const done = stepNum <= currentStep;
+          const current = stepNum === currentStep;
+          return `
+            <div class="flex items-center gap-3 p-3 rounded-xl border ${
+              current
+                ? "bg-orange-500/15 border-orange-500 text-white"
+                : done
+                ? "bg-emerald-950/30 border-emerald-700/50 text-zinc-200"
+                : "bg-zinc-950 border-zinc-800 text-zinc-500"
+            }">
+              <span class="w-7 h-7 rounded-full flex items-center justify-center text-xs font-black ${
+                current ? "bg-orange-500 text-zinc-950" : done ? "bg-emerald-600 text-white" : "bg-zinc-800 text-zinc-400"
+              }">${stepNum}</span>
+              <span class="text-sm font-bold">${escapeHtml(label)}</span>
+            </div>
+          `;
+        }).join("");
+
+        trackResult.innerHTML = `
+          <div class="bg-zinc-950 border border-zinc-800 rounded-2xl p-4 sm:p-5 space-y-4">
+            <div class="flex flex-wrap justify-between items-center gap-2 border-b border-zinc-800 pb-3">
+              <div>
+                <div class="text-xs text-zinc-400">كود التتبع</div>
+                <div class="text-lg font-black text-amber-400">${escapeHtml(data.booking_code)}</div>
+              </div>
+              <div class="text-left">
+                <div class="text-xs text-zinc-400">السيارة والخدمة</div>
+                <div class="text-sm font-bold text-white">${escapeHtml(data.car_model)} — ${escapeHtml(data.service_type)}</div>
+              </div>
+            </div>
+            <div class="space-y-2">${stepsHtml}</div>
+          </div>
+        `;
+      });
+    }
+
+    const reviewForm = document.getElementById("reviewForm");
+    const reviewsList = document.getElementById("reviewsList");
+    const averageRatingValue = document.getElementById("averageRatingValue");
+    const reviewsCountLabel = document.getElementById("reviewsCountLabel");
+    const reviewFormMsg = document.getElementById("reviewFormMsg");
+
+    async function loadReviews() {
+      if (!reviewsList) return;
+      if (!sbClient || !WORKSHOP_ID) {
+        reviewsList.innerHTML = '<p class="text-zinc-400 text-sm">لا توجد تقييمات معروضة حالياً.</p>';
+        return;
+      }
+
+      const { data, error } = await sbClient
+        .from("reviews")
+        .select("*")
+        .eq("workshop_id", WORKSHOP_ID)
+        .order("id", { ascending: false });
+
+      if (error) {
+        reviewsList.innerHTML = '<p class="text-zinc-400 text-sm">تعذر تحميل التقييمات.</p>';
+        return;
+      }
+
+      const items = Array.isArray(data) ? data : [];
+      if (reviewsCountLabel) reviewsCountLabel.textContent = `${items.length} تقييم`;
+
+      if (items.length === 0) {
+        if (averageRatingValue) averageRatingValue.textContent = "0.0 / 5";
+        reviewsList.innerHTML = '<p class="text-zinc-400 text-sm">كن أول من يشارك تقييمه لهذه الورشة.</p>';
+        return;
+      }
+
+      const avg = items.reduce((acc, r) => acc + (Number(r.rating) || 0), 0) / items.length;
+      if (averageRatingValue) averageRatingValue.textContent = `${avg.toFixed(1)} / 5`;
+
+      reviewsList.innerHTML = items.map((rev) => {
+        const stars = Math.min(Math.max(Number(rev.rating) || 5, 1), 5);
+        return `
+          <div class="bg-zinc-950 border border-zinc-800 rounded-xl p-4 space-y-1.5">
+            <div class="flex items-center justify-between gap-2">
+              <strong class="text-sm font-bold text-white">${escapeHtml(rev.customer_name || "عميل")}</strong>
+              <span class="text-xs font-extrabold text-amber-400">${"★".repeat(stars)}${"☆".repeat(5 - stars)}</span>
+            </div>
+            <p class="text-sm text-zinc-300 leading-relaxed">${escapeHtml(rev.comment || "")}</p>
+          </div>
+        `;
+      }).join("");
+    }
+
+    if (reviewForm) {
+      reviewForm.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        if (!sbClient || !WORKSHOP_ID) return;
+
+        const name = (document.getElementById("reviewerName")?.value || "").trim();
+        const rating = Number(document.getElementById("reviewRating")?.value) || 5;
+        const comment = (document.getElementById("reviewComment")?.value || "").trim();
+        const btn = document.getElementById("submitReviewBtn");
+
+        if (!name || !comment) return;
+        if (btn) {
+          btn.disabled = true;
+          btn.textContent = "جاري الإرسال...";
+        }
+
+        const { error } = await sbClient.from("reviews").insert([{
+          workshop_id: WORKSHOP_ID,
+          customer_name: name,
+          rating,
+          comment
+        }]);
+
+        if (btn) {
+          btn.disabled = false;
+          btn.textContent = "إرسال التقييم";
+        }
+
+        if (reviewFormMsg) {
+          reviewFormMsg.classList.remove("hidden");
+          if (error) {
+            reviewFormMsg.className = "text-sm text-red-400 font-bold";
+            reviewFormMsg.textContent = "تعذر إرسال التقييم: " + error.message;
+          } else {
+            reviewFormMsg.className = "text-sm text-emerald-400 font-bold";
+            reviewFormMsg.textContent = "شكراً لك! تم نشر تقييمك بنجاح.";
+            reviewForm.reset();
+            loadReviews();
+          }
+        }
+      });
+    }
+
+    const VAPID_PUBLIC_KEY = "BPw4kzPd9caTGTyP68muzHNbQtqL_wBYtFvZM3OXFDAr36R_2VrxDQPjj0XwdGfeBCAZ5iRhgaGS2-JDvKXY2vg";
+    const subscribeOffersPushBtn = document.getElementById("subscribeOffersPushBtn");
+    const offersPushStatusMsg = document.getElementById("offersPushStatusMsg");
 
     function urlBase64ToUint8Array(base64String) {
-      const padding = '='.repeat((4 - (base64String.length % 4)) % 4);
-      const base64 = (base64String + padding).replace(/-/g, '+').replace(/_/g, '/');
+      const padding = "=".repeat((4 - (base64String.length % 4)) % 4);
+      const base64 = (base64String + padding).replace(/-/g, "+").replace(/_/g, "/");
       const rawData = window.atob(base64);
       const outputArray = new Uint8Array(rawData.length);
       for (let i = 0; i < rawData.length; ++i) {
@@ -1289,351 +1631,56 @@
       return outputArray;
     }
 
-    (() => {
-      const bookingDateEl = document.getElementById('bookingDate');
-      if (bookingDateEl) {
-        const syncDateHasValue = () => {
-          bookingDateEl.classList.toggle('has-date-value', Boolean(bookingDateEl.value));
-        };
-        bookingDateEl.addEventListener('input', syncDateHasValue);
-        bookingDateEl.addEventListener('change', syncDateHasValue);
-        syncDateHasValue();
-      }
+    if (subscribeOffersPushBtn) {
+      subscribeOffersPushBtn.addEventListener("click", async () => {
+        if (!sbClient || !WORKSHOP_ID) return;
+        if (!("serviceWorker" in navigator) || !("PushManager" in window)) return;
 
-      const p = new URLSearchParams(window.location.search);
-      const workshopParam = (p.get('w') || p.get('workshop') || p.get('workshop_id') || '').trim();
-      const name = (p.get('name') || '').trim();
-      const tagline = (p.get('tagline') || '').trim();
-      const loc = (p.get('loc') || '').trim();
-      const mapUrl = (p.get('map') || p.get('map_url') || '').trim();
-      const phone = (p.get('phone') || '').trim();
-      const icon = (p.get('icon') || '').trim();
-      const img = (p.get('img') || '').trim();
-
-      const DEFAULT_TRACKING_STEPS = [
-        'تم تأكيد الحجز',
-        'تم استلام السيارة في الورشة',
-        'الفحص الفني والكمبيوتر',
-        'جاري تنفيذ أعمال الصيانة',
-        'الفحص النهائي وتجربة القيادة',
-        'السيارة جاهزة للتسليم'
-      ];
-
-      let currentTrackingSteps = [...DEFAULT_TRACKING_STEPS];
-      window.workshopTrackingSteps = currentTrackingSteps;
-
-      function normalizeTrackingSteps(raw) {
-        if (!Array.isArray(raw)) return [...DEFAULT_TRACKING_STEPS];
-        const cleaned = raw
-          .map((item) => {
-            if (typeof item === 'string') return item.trim();
-            if (item && typeof item === 'object') {
-              return String(item.label || item.title || item.name || '').trim();
-            }
-            return '';
-          })
-          .filter(Boolean);
-        return cleaned.length > 0 ? cleaned : [...DEFAULT_TRACKING_STEPS];
-      }
-
-      function escapeHtml(str) {
-        return String(str ?? '')
-          .replace(/&/g, '&amp;')
-          .replace(/</g, '&lt;')
-          .replace(/>/g, '&gt;')
-          .replace(/"/g, '&quot;')
-          .replace(/'/g, '&#39;');
-      }
-
-      if (workshopParam) {
-        document.body.dataset.workshopId = workshopParam;
-      }
-
-      if (name) {
-        document.title = `${name} | حجز خدمات صيانة السيارات`;
-        document.querySelectorAll('[data-workshop-name], .workshop-name-text').forEach((el) => {
-          el.textContent = name;
-        });
-      }
-
-      if (tagline) {
-        document.querySelectorAll('[data-workshop-tagline]').forEach((el) => {
-          el.textContent = tagline;
-        });
-      }
-
-      if (icon) {
-        document.querySelectorAll('link[rel="icon"], link[rel="apple-touch-icon"]').forEach((linkEl) => {
-          linkEl.href = icon;
-        });
-        if (!document.querySelector('link[rel="icon"]')) {
-          const linkEl = document.createElement('link');
-          linkEl.rel = 'icon';
-          linkEl.href = icon;
-          document.head.appendChild(linkEl);
-        }
-      }
-
-      if (img) {
-        document.querySelectorAll('img[data-workshop-image], .workshop-hero-img').forEach((el) => {
-          el.style.display = 'block';
-          el.src = img;
-        });
-      }
-
-      if (loc) {
-        document.querySelectorAll('[data-workshop-location], .workshop-location-text').forEach((el) => {
-          el.textContent = loc;
-        });
-      }
-
-      const mapBtn = document.getElementById('openGoogleMapsBtn');
-      if (mapBtn) {
-        if (mapUrl) {
-          mapBtn.href = mapUrl;
-        } else if (loc) {
-          mapBtn.href = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(loc)}`;
-        }
-      }
-
-      if (phone) {
-        const digits = phone.replace(/\D/g, '');
-        const phoneEl = document.getElementById('footerPhoneLink');
-        const waEl = document.getElementById('footerWhatsappLink');
-        if (phoneEl) {
-          phoneEl.textContent = phone;
-          if (digits) phoneEl.href = `tel:+${digits}`;
-        }
-        if (waEl && digits) {
-          waEl.href = `https://wa.me/${digits}`;
-        }
-      }
-
-      const offersSection = document.getElementById('discount-cards');
-      const offersGrid = document.getElementById('dynamicDiscountCardsGrid');
-      const navOffersLinks = document.querySelectorAll('[data-discount-nav-link]');
-      let managerShowOffers = true;
-
-      function syncDiscountCardsSection() {
-        const hasCards = Boolean(offersGrid && offersGrid.children.length > 0);
-        const shouldShow = managerShowOffers && hasCards;
-
-        if (offersSection) {
-          offersSection.style.display = shouldShow ? '' : 'none';
-        }
-        navOffersLinks.forEach((link) => {
-          link.style.display = shouldShow ? '' : 'none';
-        });
-      }
-
-      syncDiscountCardsSection();
-
-      if (offersGrid && typeof MutationObserver !== 'undefined') {
-        const observer = new MutationObserver(() => syncDiscountCardsSection());
-        observer.observe(offersGrid, { childList: true });
-      }
-
-      const sbUrl = "https://hxcnvvdgwgeekmdkblxo.supabase.co";
-      const sbKey = "sb_publishable_XNUxOuEz5CCDknGvQU1miQ_ASTL94Ei";
-      const sbClient = window.supabase ? window.supabase.createClient(sbUrl, sbKey) : null;
-
-      function setOffersPushMessage(text, type = 'info') {
-        const statusEl = document.getElementById('offersPushStatusMsg');
-        if (!statusEl) return;
-        statusEl.classList.remove('hidden');
-        statusEl.style.color =
-          type === 'error' ? '#f87171' : type === 'success' ? '#4ade80' : '#fbbf24';
-        statusEl.textContent = text;
-      }
-
-      const subscribeOffersPushBtn = document.getElementById('subscribeOffersPushBtn');
-      if (subscribeOffersPushBtn) {
-        subscribeOffersPushBtn.addEventListener('click', async () => {
-          const cleanWorkshopId = String(
-            document.body.dataset.workshopId || workshopParam || ''
-          ).trim();
-
-          if (!cleanWorkshopId) {
-            setOffersPushMessage('معرّف الورشة غير متوفر لتفعيل التنبيهات.', 'error');
-            return;
+        const permission = await Notification.requestPermission();
+        if (permission !== "granted") {
+          if (offersPushStatusMsg) {
+            offersPushStatusMsg.className = "text-xs mt-1.5 text-amber-400";
+            offersPushStatusMsg.textContent = "لم يتم السماح بالإشعارات.";
           }
-
-          if (!sbClient) {
-            setOffersPushMessage('تعذر تهيئة الاتصال بقاعدة البيانات.', 'error');
-            return;
-          }
-
-          if (!('serviceWorker' in navigator) || !('PushManager' in window) || !('Notification' in window)) {
-            setOffersPushMessage('المتصفح الحالي لا يدعم إشعارات الجوال المباشرة.', 'error');
-            return;
-          }
-
-          const permission = await Notification.requestPermission();
-          if (permission !== 'granted') {
-            setOffersPushMessage('يرجى السماح بالإشعارات من المتصفح ليصلك جديد الخصومات.', 'warn');
-            return;
-          }
-
-          subscribeOffersPushBtn.disabled = true;
-          subscribeOffersPushBtn.style.opacity = '0.5';
-
-          try {
-            await navigator.serviceWorker.register('./sw.js', { scope: './' });
-            const readyReg = await navigator.serviceWorker.ready;
-            const subscription = await readyReg.pushManager.subscribe({
-              userVisibleOnly: true,
-              applicationServerKey: urlBase64ToUint8Array(VAPID_PUBLIC_KEY)
-            });
-
-            const phoneVal = (document.getElementById('customerPhone')?.value || '').trim();
-            const { error } = await sbClient
-              .from('client_push_subscriptions')
-              .insert([{
-                workshop_id: cleanWorkshopId,
-                customer_phone: phoneVal || null,
-                subscription
-              }]);
-
-            if (error) throw error;
-            setOffersPushMessage('تم تفعيل إشعارات الخصومات الجديدة لهذه الورشة بنجاح.', 'success');
-          } catch (err) {
-            setOffersPushMessage('تعذر تفعيل التنبيهات: ' + (err?.message || String(err)), 'error');
-          } finally {
-            subscribeOffersPushBtn.disabled = false;
-            subscribeOffersPushBtn.style.opacity = '1';
-          }
-        });
-      }
-
-      async function loadWorkshopSettings() {
-        if (!workshopParam || !sbClient) return;
+          return;
+        }
 
         try {
-          const { data, error } = await sbClient
-            .from('workshop_settings')
-            .select('show_offers, workshop_name, tracking_steps')
-            .eq('workshop_id', workshopParam)
-            .maybeSingle();
+          const reg = await navigator.serviceWorker.register("./sw.js", { scope: "./" });
+          const readyReg = await navigator.serviceWorker.ready;
+          const subscription = await readyReg.pushManager.subscribe({
+            userVisibleOnly: true,
+            applicationServerKey: urlBase64ToUint8Array(VAPID_PUBLIC_KEY)
+          });
 
-          if (!error && data) {
-            managerShowOffers = data.show_offers !== false;
-            if (!name && data.workshop_name) {
-              document.title = `${data.workshop_name} | حجز خدمات صيانة السيارات`;
-            }
-            currentTrackingSteps = normalizeTrackingSteps(data.tracking_steps);
-            window.workshopTrackingSteps = currentTrackingSteps;
-            syncDiscountCardsSection();
+          await sbClient.from("push_subscriptions").insert([{
+            workshop_id: WORKSHOP_ID,
+            subscription
+          }]);
+
+          if (offersPushStatusMsg) {
+            offersPushStatusMsg.className = "text-xs mt-1.5 text-emerald-400";
+            offersPushStatusMsg.textContent = "تم تفعيل تنبيهات الخصومات والعروض لهذا الجهاز.";
           }
         } catch (_) {}
-      }
+      });
+    }
 
-      function renderTrackingSteps(activeStepNumber, stepsList) {
-        const stepsContainer = document.getElementById('stepsContainer');
-        if (!stepsContainer) return;
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("./sw.js", { scope: "./" }).catch(() => {});
+      });
+    }
 
-        const steps = Array.isArray(stepsList) && stepsList.length > 0
-          ? stepsList
-          : currentTrackingSteps;
-        const activeStep = Math.min(Math.max(Number(activeStepNumber) || 1, 1), steps.length);
-
-        stepsContainer.innerHTML = steps.map((label, index) => {
-          const stepNum = index + 1;
-          const isDone = stepNum < activeStep;
-          const isCurrent = stepNum === activeStep;
-
-          const rowClass = isCurrent
-            ? 'bg-orange-500/15 border-orange-500 text-orange-300 font-bold'
-            : isDone
-              ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-300'
-              : 'bg-zinc-950 border-zinc-800 text-zinc-500';
-
-          const badgeText = isCurrent
-            ? 'المرحلة الحالية'
-            : isDone
-              ? 'مكتملة'
-              : `${stepNum}`;
-
-          return `
-            <div class="flex items-center justify-between gap-3 p-3 rounded-xl border ${rowClass}">
-              <span>${escapeHtml(`${stepNum}. ${label}`)}</span>
-              <span class="text-xs px-2.5 py-1 rounded-lg bg-zinc-900/80">${escapeHtml(badgeText)}</span>
-            </div>
-          `;
-        }).join('');
-      }
-
-      const trackBtn = document.getElementById('trackBtn');
-      const trackCodeInput = document.getElementById('trackCodeInput');
-      const trackResult = document.getElementById('trackResult');
-      const trackError = document.getElementById('trackError');
-      const resCarInfo = document.getElementById('resCarInfo');
-      const resService = document.getElementById('resService');
-
-      if (trackBtn && trackCodeInput && sbClient) {
-        trackBtn.addEventListener('click', async () => {
-          const code = trackCodeInput.value.trim().toUpperCase();
-          trackError?.classList.add('hidden');
-          trackResult?.classList.add('hidden');
-
-          if (!code) {
-            if (trackError) {
-              trackError.textContent = 'يرجى إدخال رقم الحجز.';
-              trackError.classList.remove('hidden');
-            }
-            return;
-          }
-
-          await loadWorkshopSettings();
-
-          let query = sbClient
-            .from('bookings')
-            .select('*')
-            .eq('booking_code', code);
-
-          if (workshopParam) {
-            query = query.eq('workshop_id', workshopParam);
-          }
-
-          const { data, error } = await query.maybeSingle();
-
-          if (error || !data) {
-            if (trackError) {
-              trackError.textContent = 'لم يتم العثور على حجز بهذا الكود.';
-              trackError.classList.remove('hidden');
-            }
-            return;
-          }
-
-          const targetWorkshopId = String(data.workshop_id || workshopParam || '').trim();
-          let bookingSteps = currentTrackingSteps;
-
-          if (targetWorkshopId) {
-            const { data: wSettings } = await sbClient
-              .from('workshop_settings')
-              .select('tracking_steps')
-              .eq('workshop_id', targetWorkshopId)
-              .maybeSingle();
-
-            if (wSettings) {
-              bookingSteps = normalizeTrackingSteps(wSettings.tracking_steps);
-            }
-          }
-
-          if (resCarInfo) {
-            resCarInfo.textContent = `${data.car_model || ''} — ${data.customer_name || ''}`;
-          }
-          if (resService) {
-            resService.textContent = `الخدمة: ${data.service_type || ''}`;
-          }
-
-          renderTrackingSteps(data.status_step, bookingSteps);
-          trackResult?.classList.remove('hidden');
-        });
-      }
-
-      loadWorkshopSettings();
+    (async function initPage() {
+      await loadWorkshopSettings();
+      await Promise.all([
+        loadServices(),
+        loadDiscountCards(),
+        loadGallery(),
+        loadReviews()
+      ]);
     })();
   </script>
-  <script src="app.js"></script>
 </body>
 </html>
