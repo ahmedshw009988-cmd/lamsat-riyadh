@@ -294,6 +294,47 @@
       display: none !important;
     }
 
+    /* تنسيق حقول التاريخ الفارغة بأسلوب صفحة index */
+    input[type="date"].hide-empty-date:not(.has-date-value),
+    input[type="date"].hide-empty-date:not(.has-date-value)::-webkit-datetime-edit,
+    input[type="date"].hide-empty-date:not(.has-date-value)::-webkit-datetime-edit-text,
+    input[type="date"].hide-empty-date:not(.has-date-value)::-webkit-datetime-edit-month-field,
+    input[type="date"].hide-empty-date:not(.has-date-value)::-webkit-datetime-edit-day-field,
+    input[type="date"].hide-empty-date:not(.has-date-value)::-webkit-datetime-edit-year-field {
+      color: transparent !important;
+    }
+
+    input[type="date"].hide-empty-date.has-date-value,
+    input[type="date"].hide-empty-date.has-date-value::-webkit-datetime-edit,
+    input[type="date"].hide-empty-date.has-date-value::-webkit-datetime-edit-text,
+    input[type="date"].hide-empty-date.has-date-value::-webkit-datetime-edit-month-field,
+    input[type="date"].hide-empty-date.has-date-value::-webkit-datetime-edit-day-field,
+    input[type="date"].hide-empty-date.has-date-value::-webkit-datetime-edit-year-field {
+      color: #f4f4f5 !important;
+    }
+
+    .date-field-wrapper {
+      position: relative;
+      width: 100%;
+    }
+
+    .date-placeholder-label {
+      position: absolute;
+      right: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: #9ca3af;
+      font-size: 14px;
+      pointer-events: none;
+      line-height: 1;
+      transition: opacity 0.15s ease;
+    }
+
+    input[type="date"].hide-empty-date.has-date-value + .date-placeholder-label {
+      opacity: 0;
+      visibility: hidden;
+    }
+
     /* تنسيق الوضع الفاتح عند تفعيل الزر */
     body.light-theme {
       background-color: #f4f4f5 !important;
@@ -330,6 +371,17 @@
       background: #f4f4f5 !important;
       border-color: #d4d4d8 !important;
       color: #18181b !important;
+    }
+    body.light-theme input[type="date"].hide-empty-date.has-date-value,
+    body.light-theme input[type="date"].hide-empty-date.has-date-value::-webkit-datetime-edit,
+    body.light-theme input[type="date"].hide-empty-date.has-date-value::-webkit-datetime-edit-text,
+    body.light-theme input[type="date"].hide-empty-date.has-date-value::-webkit-datetime-edit-month-field,
+    body.light-theme input[type="date"].hide-empty-date.has-date-value::-webkit-datetime-edit-day-field,
+    body.light-theme input[type="date"].hide-empty-date.has-date-value::-webkit-datetime-edit-year-field {
+      color: #18181b !important;
+    }
+    body.light-theme .date-placeholder-label {
+      color: #71717a !important;
     }
     body.light-theme .kpi-box,
     body.light-theme .filter-chip-btn,
@@ -598,7 +650,10 @@
           </div>
           <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px;">
             <input type="text" id="discountCodeInput" placeholder="كود البطاقة (اختياري)" dir="ltr" style="width: 100%;" />
-            <input type="date" id="discountExpiresInput" style="width: 100%;" />
+            <div class="date-field-wrapper">
+              <input type="date" id="discountExpiresInput" class="hide-empty-date" style="width: 100%;" />
+              <span class="date-placeholder-label">تاريخ انتهاء البطاقة (اختياري)</span>
+            </div>
           </div>
           <button type="submit" id="saveDiscountCardBtn" class="btn-orange">إضافة بطاقة الخصم</button>
         </form>
@@ -633,6 +688,7 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script>
     const THEME_STORAGE_KEY = 'workshop_ui_theme';
+    const MEMBER_SESSION_KEY = 'workshop_member_session_v1';
     let isLightTheme = false;
 
     function setThemeMode(light, persist = true) {
@@ -680,6 +736,26 @@
       }
     });
 
+    function readMemberSession() {
+      try {
+        const raw = localStorage.getItem(MEMBER_SESSION_KEY);
+        if (!raw) return null;
+        const parsed = JSON.parse(raw);
+        if (!parsed || typeof parsed !== "object") return null;
+        const plan = String(parsed.plan || parsed.account_type || "").trim();
+        if (plan !== "workshop" && plan !== "partner") return null;
+        return parsed;
+      } catch (_) {
+        return null;
+      }
+    }
+
+    function clearMemberSession() {
+      try {
+        localStorage.removeItem(MEMBER_SESSION_KEY);
+      } catch (_) {}
+    }
+
     const SB_URL = "https://hxcnvvdgwgeekmdkblxo.supabase.co";
     const SB_KEY = "sb_publishable_XNUxOuEz5CCDknGvQU1miQ_ASTL94Ei";
     const BUCKET_NAME = "workshop-assets";
@@ -698,6 +774,9 @@
     function resolveWorkshopId() {
       const fromUrl = (urlParams.get("workshop") || urlParams.get("workshop_id") || "").trim();
       if (fromUrl) return fromUrl;
+      const memberSess = readMemberSession();
+      const fromSession = String(memberSess?.workshop_id || "").trim();
+      if (fromSession) return fromSession;
       return "";
     }
 
@@ -721,6 +800,17 @@
       media: "معرض الأعمال",
       all: "عرض الكل"
     };
+
+    function bindEmptyDateField(dateInputEl) {
+      if (!dateInputEl) return;
+      const syncDateHasValue = () => {
+        dateInputEl.classList.toggle("has-date-value", Boolean(dateInputEl.value));
+      };
+      dateInputEl.addEventListener("input", syncDateHasValue);
+      dateInputEl.addEventListener("change", syncDateHasValue);
+      syncDateHasValue();
+      return syncDateHasValue;
+    }
 
     function normalizeStepsArray(raw) {
       if (!Array.isArray(raw)) return [...DEFAULT_TRACKING_STEPS];
@@ -901,7 +991,15 @@
     }
 
     async function autoResolveWorkshopForUser(user) {
-      if (activeWorkshopId || !sbClient || !user) return activeWorkshopId;
+      if (activeWorkshopId) return activeWorkshopId;
+
+      const memberSess = readMemberSession();
+      if (memberSess?.workshop_id) {
+        setActiveWorkshopId(String(memberSess.workshop_id).trim(), true);
+        return activeWorkshopId;
+      }
+
+      if (!sbClient || !user) return activeWorkshopId;
 
       const email = String(user.email || "").trim();
       const uid = String(user.id || "").trim();
@@ -1205,6 +1303,7 @@
     const discountValueInput = document.getElementById("discountValueInput");
     const discountCodeInput = document.getElementById("discountCodeInput");
     const discountExpiresInput = document.getElementById("discountExpiresInput");
+    const syncDiscountExpiresValue = bindEmptyDateField(discountExpiresInput);
     const saveDiscountCardBtn = document.getElementById("saveDiscountCardBtn");
     const discountCardMsg = document.getElementById("discountCardMsg");
     const adminDiscountCardsList = document.getElementById("adminDiscountCardsList");
@@ -1303,7 +1402,10 @@
 
     async function showPanel(userOrEmail) {
       const userObj = typeof userOrEmail === "object" && userOrEmail !== null ? userOrEmail : null;
-      const emailText = userObj ? (userObj.email || "") : String(userOrEmail || "");
+      const memberSess = readMemberSession();
+      const emailText = userObj
+        ? (userObj.email || "")
+        : (String(userOrEmail || "").trim() || memberSess?.name || memberSess?.identifier || "");
 
       if (userEmailEl && emailText) {
         userEmailEl.textContent = `الحساب: ${emailText}`;
@@ -1313,7 +1415,7 @@
       panelContent?.classList.remove("hidden");
       setMainMenuOpen(false);
 
-      if (!activeWorkshopId && userObj) {
+      if (!activeWorkshopId) {
         await autoResolveWorkshopForUser(userObj);
       }
       updateWorkshopAlertVisibility();
@@ -1570,6 +1672,9 @@
             discountCardMsg.style.color = "#4ade80";
             discountCardMsg.textContent = "تمت إضافة بطاقة الخصم بنجاح.";
             discountCardForm.reset();
+            if (typeof syncDiscountExpiresValue === "function") {
+              syncDiscountExpiresValue();
+            }
             loadAdminDiscountCards();
           }
         }
@@ -1709,7 +1814,7 @@
             currentWorkshopLogo = logoVal;
             applyHeaderBranding();
             mapSaveMsg.style.color = "#4ade80";
-            mapSaveMsg.textContent = "تم حفظ بيانات الورشة والشعار بنجاح.";
+            mapSaveMsg.textContent = `تم حفظ بيانات الورشة والشعار بنجاح (معرّف الورشة: ${activeWorkshopId}).`;
             await Promise.all([
               loadAdminServices(),
               loadAdminDiscountCards(),
@@ -1986,7 +2091,16 @@
 
           <div class="row-actions" style="margin-top:4px; padding-top:10px; border-top:1px solid #27272a;">
             <label style="font-size:13px; color:#d4d4d8;">موعد الصيانة القادمة:</label>
-            <input type="date" class="next-date-input" data-id="${escapeHtml(row.id)}" value="${escapeHtml(nextDateVal)}" style="min-width:160px;" />
+            <div class="date-field-wrapper" style="width: auto; min-width: 170px; flex: 1;">
+              <input
+                type="date"
+                class="next-date-input hide-empty-date ${nextDateVal ? "has-date-value" : ""}"
+                data-id="${escapeHtml(row.id)}"
+                value="${escapeHtml(nextDateVal)}"
+                style="width: 100%;"
+              />
+              <span class="date-placeholder-label">اختر موعد الصيانة</span>
+            </div>
             <button type="button" class="btn-preset preset-date-btn" data-id="${escapeHtml(row.id)}" data-months="3">+3 أشهر</button>
             <button type="button" class="btn-preset preset-date-btn" data-id="${escapeHtml(row.id)}" data-months="6">+6 أشهر</button>
             <button type="button" class="btn-preset preset-date-btn" data-id="${escapeHtml(row.id)}" data-months="12">+سنة</button>
@@ -2061,6 +2175,10 @@
       if (!listEl || !sbClient) return;
       const rowsMap = new Map(rowsData.map((r) => [String(r.id), r]));
 
+      listEl.querySelectorAll(".next-date-input").forEach((inp) => {
+        bindEmptyDateField(inp);
+      });
+
       listEl.querySelectorAll(".preset-date-btn").forEach((btn) => {
         btn.addEventListener("click", () => {
           const id = btn.getAttribute("data-id");
@@ -2071,6 +2189,7 @@
 
           const calculated = addMonthsToToday(months);
           dateInput.value = calculated;
+          dateInput.classList.toggle("has-date-value", Boolean(dateInput.value));
           if (msgEl) {
             msgEl.style.color = "#fbbf24";
             msgEl.textContent = `تم اختيار موعد بعد ${months} أشهر (${calculated}) — اضغط "حفظ الموعد" للتأكيد.`;
@@ -2338,11 +2457,18 @@
     }
 
     async function checkExistingSession() {
-      if (!sbClient) return;
-      const { data } = await sbClient.auth.getSession();
-      const session = data?.session;
-      if (session?.user) {
-        await showPanel(session.user);
+      if (sbClient) {
+        const { data } = await sbClient.auth.getSession();
+        const session = data?.session;
+        if (session?.user) {
+          await showPanel(session.user);
+          return;
+        }
+      }
+
+      const memberSess = readMemberSession();
+      if (memberSess) {
+        await showPanel(memberSess.name || memberSess.identifier || "حساب ورشة");
       }
     }
 
@@ -2355,6 +2481,7 @@
         if (sbClient) {
           await sbClient.auth.signOut();
         }
+        clearMemberSession();
         if (passInput) passInput.value = "";
         showLogin();
       });
