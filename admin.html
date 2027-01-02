@@ -294,7 +294,6 @@
       display: none !important;
     }
 
-    /* تنسيق حقول التاريخ الفارغة بأسلوب صفحة index */
     input[type="date"].hide-empty-date:not(.has-date-value),
     input[type="date"].hide-empty-date:not(.has-date-value)::-webkit-datetime-edit,
     input[type="date"].hide-empty-date:not(.has-date-value)::-webkit-datetime-edit-text,
@@ -335,7 +334,6 @@
       visibility: hidden;
     }
 
-    /* تنسيق الوضع الفاتح عند تفعيل الزر */
     body.light-theme {
       background-color: #f4f4f5 !important;
       color: #18181b !important;
@@ -461,7 +459,7 @@
 
     <!-- شاشة الدخول -->
     <div id="adminLoginBox" class="admin-card">
-      <p style="color: #a1a1aa; font-size: 14px; margin-top: 0;">سجّل الدخول بحساب مالك الورشة (البريد الإلكتروني وكلمة المرور):</p>
+      <p style="color: #a1a1aa; font-size: 14px; margin-top: 0;">سجّل الدخول بحساب الورشة (البريد الإلكتروني وكلمة المرور المسجّلة في قاعدة البيانات):</p>
       <form id="adminLoginForm" style="display: flex; flex-direction: column; gap: 10px;">
         <input type="email" id="adminEmailInput" placeholder="البريد الإلكتروني" required style="width: 100%;" />
         <input type="password" id="adminPassInput" placeholder="كلمة المرور" required style="width: 100%;" />
@@ -688,6 +686,7 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script>
     const THEME_STORAGE_KEY = 'workshop_ui_theme';
+    const WORKSHOP_SESSION_KEY = 'workshop_db_session_v1';
     const MEMBER_SESSION_KEY = 'workshop_member_session_v1';
     let isLightTheme = false;
 
@@ -736,22 +735,45 @@
       }
     });
 
-    function readMemberSession() {
+    function readWorkshopSession() {
       try {
-        const raw = localStorage.getItem(MEMBER_SESSION_KEY);
-        if (!raw) return null;
-        const parsed = JSON.parse(raw);
-        if (!parsed || typeof parsed !== "object") return null;
-        const plan = String(parsed.plan || parsed.account_type || "").trim();
-        if (plan !== "workshop" && plan !== "partner") return null;
-        return parsed;
-      } catch (_) {
-        return null;
-      }
+        const rawPrimary = localStorage.getItem(WORKSHOP_SESSION_KEY);
+        if (rawPrimary) {
+          const parsed = JSON.parse(rawPrimary);
+          if (parsed && typeof parsed === "object" && parsed.email) {
+            return parsed;
+          }
+        }
+        const rawMember = localStorage.getItem(MEMBER_SESSION_KEY);
+        if (rawMember) {
+          const parsedMember = JSON.parse(rawMember);
+          const plan = String(parsedMember?.plan || parsedMember?.account_type || "").trim();
+          if (parsedMember && (plan === "workshop" || plan === "partner")) {
+            return {
+              workshop_id: String(parsedMember.workshop_id || "").trim(),
+              workshop_name: String(parsedMember.name || "").trim(),
+              email: String(parsedMember.email || parsedMember.identifier || "").trim()
+            };
+          }
+        }
+      } catch (_) {}
+      return null;
     }
 
-    function clearMemberSession() {
+    function saveWorkshopSession(sessionObj) {
       try {
+        localStorage.setItem(WORKSHOP_SESSION_KEY, JSON.stringify({
+          workshop_id: String(sessionObj?.workshop_id || "").trim(),
+          workshop_name: String(sessionObj?.workshop_name || "").trim(),
+          email: String(sessionObj?.email || "").trim().toLowerCase(),
+          logged_at: new Date().toISOString()
+        }));
+      } catch (_) {}
+    }
+
+    function clearWorkshopSession() {
+      try {
+        localStorage.removeItem(WORKSHOP_SESSION_KEY);
         localStorage.removeItem(MEMBER_SESSION_KEY);
       } catch (_) {}
     }
@@ -774,14 +796,14 @@
     function resolveWorkshopId() {
       const fromUrl = (urlParams.get("workshop") || urlParams.get("workshop_id") || "").trim();
       if (fromUrl) return fromUrl;
-      const memberSess = readMemberSession();
-      const fromSession = String(memberSess?.workshop_id || "").trim();
+      const sess = readWorkshopSession();
+      const fromSession = String(sess?.workshop_id || "").trim();
       if (fromSession) return fromSession;
       return "";
     }
 
     let activeWorkshopId = resolveWorkshopId();
-    let currentWorkshopName = (urlParams.get("name") || "").trim();
+    let currentWorkshopName = (urlParams.get("name") || readWorkshopSession()?.workshop_name || "").trim();
     let currentWorkshopLogo = (urlParams.get("img") || urlParams.get("icon") || "").trim();
     let currentShowOffers = true;
     let currentTrackingSteps = [...DEFAULT_TRACKING_STEPS];
@@ -972,81 +994,45 @@
       updateWorkshopAlertVisibility();
     }
 
-    async function tryLookupWorkshopByColumn(tableName, idColumnName, filterColumn, filterValue) {
-      if (!sbClient || !filterValue) return "";
+    async function resolveWorkshopByEmail(email) {
+      const cleanEmail = String(email || "").trim().toLowerCase();
+      if (!sbClient || !cleanEmail) return null;
       try {
         const { data, error } = await sbClient
-          .from(tableName)
-          .select("*")
-          .eq(filterColumn, filterValue)
+          .from("workshop_settings")
+          .select("workshop_id, workshop_name, email, is_active")
+          .ilike("email", cleanEmail)
           .limit(1)
           .maybeSingle();
 
-        if (!error && data) {
-          const resolved = String(data[idColumnName] || data.workshop_id || data.id || "").trim();
-          if (resolved) return resolved;
+        if (!error && data && data.is_active !== false) {
+          return data;
         }
       } catch (_) {}
-      return "";
+      return null;
     }
 
     async function autoResolveWorkshopForUser(user) {
       if (activeWorkshopId) return activeWorkshopId;
 
-      const memberSess = readMemberSession();
-      if (memberSess?.workshop_id) {
-        setActiveWorkshopId(String(memberSess.workshop_id).trim(), true);
+      const sess = readWorkshopSession();
+      if (sess?.workshop_id) {
+        setActiveWorkshopId(String(sess.workshop_id).trim(), true);
         return activeWorkshopId;
       }
 
-      if (!sbClient || !user) return activeWorkshopId;
-
-      const email = String(user.email || "").trim();
-      const uid = String(user.id || "").trim();
-
-      const metaWorkshopId = String(
-        user.user_metadata?.workshop_id ||
-        user.app_metadata?.workshop_id ||
-        ""
-      ).trim();
-      if (metaWorkshopId) {
-        setActiveWorkshopId(metaWorkshopId, true);
-        return activeWorkshopId;
-      }
-
-      const candidateLookups = [
-        ["workshop_settings", "workshop_id", "owner_email", email],
-        ["workshop_settings", "workshop_id", "manager_email", email],
-        ["workshop_settings", "workshop_id", "email", email],
-        ["workshop_settings", "workshop_id", "owner_id", uid],
-        ["workshop_settings", "workshop_id", "user_id", uid],
-        ["workshops", "id", "owner_email", email],
-        ["workshops", "id", "manager_email", email],
-        ["workshops", "id", "email", email],
-        ["workshops", "id", "owner_id", uid],
-        ["workshops", "id", "user_id", uid]
-      ];
-
-      for (const [tbl, idCol, col, val] of candidateLookups) {
-        if (!val) continue;
-        const foundId = await tryLookupWorkshopByColumn(tbl, idCol, col, val);
-        if (foundId) {
-          setActiveWorkshopId(foundId, true);
+      const email = String(user?.email || sess?.email || "").trim().toLowerCase();
+      if (email) {
+        const row = await resolveWorkshopByEmail(email);
+        if (row?.workshop_id) {
+          if (row.workshop_name && !currentWorkshopName) {
+            currentWorkshopName = String(row.workshop_name).trim();
+            applyHeaderBranding();
+          }
+          setActiveWorkshopId(String(row.workshop_id).trim(), true);
           return activeWorkshopId;
         }
       }
-
-      try {
-        const { data: allSettings, error } = await sbClient
-          .from("workshop_settings")
-          .select("*")
-          .limit(20);
-
-        if (!error && Array.isArray(allSettings) && allSettings.length === 1 && allSettings[0]?.workshop_id) {
-          setActiveWorkshopId(String(allSettings[0].workshop_id).trim(), true);
-          return activeWorkshopId;
-        }
-      } catch (_) {}
 
       return activeWorkshopId;
     }
@@ -1402,10 +1388,10 @@
 
     async function showPanel(userOrEmail) {
       const userObj = typeof userOrEmail === "object" && userOrEmail !== null ? userOrEmail : null;
-      const memberSess = readMemberSession();
+      const sess = readWorkshopSession();
       const emailText = userObj
         ? (userObj.email || "")
-        : (String(userOrEmail || "").trim() || memberSess?.name || memberSess?.identifier || "");
+        : (String(userOrEmail || "").trim() || sess?.email || sess?.workshop_name || "");
 
       if (userEmailEl && emailText) {
         userEmailEl.textContent = `الحساب: ${emailText}`;
@@ -1770,9 +1756,6 @@
         }
         if (mapSaveMsg) mapSaveMsg.textContent = "";
 
-        const { data: sessionData } = await sbClient.auth.getSession();
-        const currentUser = sessionData?.session?.user || null;
-
         const record = {
           workshop_id: activeWorkshopId,
           workshop_name: nameVal || null,
@@ -1789,16 +1772,9 @@
           updated_at: new Date().toISOString()
         };
 
-        let { error } = await sbClient
+        const { error } = await sbClient
           .from("workshop_settings")
           .upsert([record], { onConflict: "workshop_id" });
-
-        if (error && currentUser?.email && /owner_email|column/i.test(error.message || "")) {
-          const { error: retryErr } = await sbClient
-            .from("workshop_settings")
-            .upsert([{ ...record, owner_email: currentUser.email }], { onConflict: "workshop_id" });
-          if (!retryErr) error = null;
-        }
 
         if (saveMapBtn) {
           saveMapBtn.disabled = false;
@@ -2424,7 +2400,7 @@
         return;
       }
 
-      const email = (emailInput?.value || "").trim();
+      const email = (emailInput?.value || "").trim().toLowerCase();
       const password = passInput?.value || "";
 
       if (!email || !password) {
@@ -2437,38 +2413,69 @@
         loginBtn.textContent = "جاري الدخول...";
       }
 
-      const { data, error } = await sbClient.auth.signInWithPassword({
-        email,
-        password
-      });
+      const { data: accountRow, error: dbErr } = await sbClient
+        .from("workshop_settings")
+        .select("workshop_id, workshop_name, email, password, is_active")
+        .ilike("email", email)
+        .limit(1)
+        .maybeSingle();
 
       if (loginBtn) {
         loginBtn.disabled = false;
         loginBtn.textContent = "دخول";
       }
 
-      if (error) {
-        showErr(`فشل تسجيل الدخول: ${error.message}`);
+      if (dbErr) {
+        showErr("تعذر التحقق من قاعدة البيانات: " + dbErr.message);
         return;
       }
 
+      if (
+        !accountRow ||
+        accountRow.is_active === false ||
+        String(accountRow.password || "") !== password
+      ) {
+        showErr("البريد الإلكتروني أو كلمة المرور غير صحيحة.");
+        return;
+      }
+
+      const resolvedId = String(accountRow.workshop_id || "").trim();
+      const resolvedName = String(accountRow.workshop_name || email).trim();
+
+      if (resolvedName) {
+        currentWorkshopName = resolvedName;
+        applyHeaderBranding();
+      }
+
+      saveWorkshopSession({
+        workshop_id: resolvedId,
+        workshop_name: resolvedName,
+        email
+      });
+
+      if (resolvedId) {
+        setActiveWorkshopId(resolvedId, true);
+      }
+
       if (passInput) passInput.value = "";
-      await showPanel(data?.user || email);
+      await showPanel({ email, workshop_name: resolvedName, workshop_id: resolvedId });
     }
 
     async function checkExistingSession() {
-      if (sbClient) {
-        const { data } = await sbClient.auth.getSession();
-        const session = data?.session;
-        if (session?.user) {
-          await showPanel(session.user);
-          return;
+      const sess = readWorkshopSession();
+      if (sess?.email) {
+        if (sess.workshop_name && !currentWorkshopName) {
+          currentWorkshopName = String(sess.workshop_name).trim();
+          applyHeaderBranding();
         }
-      }
-
-      const memberSess = readMemberSession();
-      if (memberSess) {
-        await showPanel(memberSess.name || memberSess.identifier || "حساب ورشة");
+        if (sess.workshop_id && !activeWorkshopId) {
+          setActiveWorkshopId(String(sess.workshop_id).trim(), true);
+        }
+        await showPanel({
+          email: sess.email,
+          workshop_name: sess.workshop_name || "",
+          workshop_id: sess.workshop_id || activeWorkshopId
+        });
       }
     }
 
@@ -2479,9 +2486,11 @@
     if (logoutBtn) {
       logoutBtn.addEventListener("click", async () => {
         if (sbClient) {
-          await sbClient.auth.signOut();
+          try {
+            await sbClient.auth.signOut();
+          } catch (_) {}
         }
-        clearMemberSession();
+        clearWorkshopSession();
         if (passInput) passInput.value = "";
         showLogin();
       });
